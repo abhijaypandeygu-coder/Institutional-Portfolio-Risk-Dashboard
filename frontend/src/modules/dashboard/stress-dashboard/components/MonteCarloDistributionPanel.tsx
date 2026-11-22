@@ -412,40 +412,219 @@ export const MonteCarloDistributionPanel: React.FC<MonteCarloDistributionPanelPr
 
       {/* TAB 3: SIMULATION PATHS */}
       {activeTab === 'SIMULATION' && (
-        <div className="space-y-3">
-          <div className="flex items-center justify-between text-xs text-muted">
-            <span>45 Sampled Stochastic Paths from PCG64 Simulation Matrix</span>
-            <span className="font-bold text-ink">Simulated Median Path Highlighted</span>
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between text-xs text-muted gap-2">
+            <span className="font-medium text-secondary">
+              {distribution.simulation_paths?.length || 45} Sampled Stochastic Paths from PCG64 Simulation Matrix
+            </span>
+            <div className="flex items-center gap-4 text-[11px]">
+              <span className="flex items-center gap-1.5">
+                <span className="w-3.5 h-1 bg-amber-400 rounded-full inline-block shadow-sm"></span>
+                <span className="font-bold text-amber-500 dark:text-amber-400">Median Path (P50)</span>
+              </span>
+              <span className="flex items-center gap-1.5">
+                <span className="w-3 h-0.5 bg-sky-400 rounded-full inline-block"></span>
+                <span className="text-muted">Simulated Trajectories</span>
+              </span>
+              <span className="flex items-center gap-1.5">
+                <span className="w-3 h-0.5 border-b border-dashed border-line-strong inline-block"></span>
+                <span className="text-muted">Initial Capital ($1.0M)</span>
+              </span>
+            </div>
           </div>
-          <div className="h-56 bg-canvas/80 border border-line rounded-lg p-4 relative overflow-hidden">
-            {distribution.simulation_paths && distribution.simulation_paths.length > 0 ? (
-              <svg className="w-full h-full" viewBox="0 0 800 200" preserveAspectRatio="none">
-                {distribution.simulation_paths.map((p, idx) => {
-                  const nSteps = p.length;
-                  const minP = Math.min(...p) * 0.95;
-                  const maxP = Math.max(...p) * 1.05;
-                  const rangeP = maxP - minP > 0 ? maxP - minP : 1;
-                  const pts = p.map((val, stepIdx) => {
-                    const x = (stepIdx / (nSteps - 1)) * 800;
-                    const norm = (val - minP) / rangeP;
-                    const y = 190 - norm * 170;
-                    return `${x.toFixed(1)},${y.toFixed(1)}`;
-                  }).join(' ');
 
-                  return (
-                    <polyline
-                      key={idx}
-                      fill="none"
-                      stroke={idx % 2 === 0 ? '#38bdf8' : '#a855f7'}
-                      strokeWidth="1.2"
-                      strokeOpacity="0.4"
-                      points={pts}
-                    />
-                  );
-                })}
-              </svg>
-            ) : (
-              <div className="h-full flex items-center justify-center text-xs text-muted">
+          <div className="bg-canvas border border-line rounded-xl p-4 shadow-sm relative">
+            {distribution.simulation_paths && distribution.simulation_paths.length > 0 ? (() => {
+              const paths = distribution.simulation_paths;
+              const allValues = paths.flatMap(p => p);
+              const globalMin = Math.min(...allValues);
+              const globalMax = Math.max(...allValues);
+              // Add a 5% margin to prevent lines touching borders
+              const yMin = Math.max(0, globalMin * 0.92);
+              const yMax = globalMax * 1.08;
+              const yRange = yMax - yMin > 0 ? yMax - yMin : 1;
+
+              const nSteps = paths[0].length;
+              const W = 800;
+              const H = 240;
+              const padLeft = 68;
+              const padRight = 24;
+              const padTop = 18;
+              const padBottom = 28;
+              const chartW = W - padLeft - padRight;
+              const chartH = H - padTop - padBottom;
+
+              const getY = (val: number) => padTop + chartH - ((val - yMin) / yRange) * chartH;
+              const getX = (stepIdx: number) => padLeft + (stepIdx / (nSteps - 1)) * chartW;
+
+              // Compute median path index by sorting terminal values
+              const terminalIndices = paths.map((p, idx) => ({ idx, term: p[p.length - 1] }));
+              terminalIndices.sort((a, b) => a.term - b.term);
+              const medianIdx = terminalIndices[Math.floor(terminalIndices.length / 2)].idx;
+
+              // Grid lines (4 horizontal divisions)
+              const gridSteps = 4;
+              const gridValues = Array.from({ length: gridSteps + 1 }, (_, i) => yMin + (i / gridSteps) * (yMax - yMin));
+
+              // Initial capital level ($1M or starting value of path 0)
+              const initVal = paths[0][0] || 1000000;
+              const initY = getY(initVal);
+
+              return (
+                <div className="relative w-full">
+                  <svg className="w-full h-64 overflow-visible" viewBox={`0 0 ${W} ${H}`}>
+                    <defs>
+                      <linearGradient id="pathGradientSky" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.4" />
+                        <stop offset="100%" stopColor="#818cf8" stopOpacity="0.6" />
+                      </linearGradient>
+                      <linearGradient id="pathGradientPurple" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stopColor="#a855f7" stopOpacity="0.3" />
+                        <stop offset="100%" stopColor="#ec4899" stopOpacity="0.5" />
+                      </linearGradient>
+                    </defs>
+
+                    {/* Horizontal Grid Lines & Y-Axis Labels */}
+                    {gridValues.map((gv, i) => {
+                      const yPos = getY(gv);
+                      return (
+                        <g key={`grid-${i}`}>
+                          <line
+                            x1={padLeft}
+                            x2={W - padRight}
+                            y1={yPos}
+                            y2={yPos}
+                            stroke="currentColor"
+                            className="text-line/60"
+                            strokeWidth="1"
+                            strokeDasharray={i === 0 ? "none" : "3 3"}
+                          />
+                          <text
+                            x={padLeft - 8}
+                            y={yPos + 3.5}
+                            textAnchor="end"
+                            fontSize="10"
+                            className="fill-muted font-mono"
+                          >
+                            ${(gv / 1000000).toFixed(2)}M
+                          </text>
+                        </g>
+                      );
+                    })}
+
+                    {/* Initial Capital Reference Baseline ($1.0M) */}
+                    {initY >= padTop && initY <= padTop + chartH && (
+                      <g>
+                        <line
+                          x1={padLeft}
+                          x2={W - padRight}
+                          y1={initY}
+                          y2={initY}
+                          stroke="#64748b"
+                          strokeWidth="1.5"
+                          strokeDasharray="4 4"
+                          strokeOpacity="0.75"
+                        />
+                        <text
+                          x={W - padRight}
+                          y={initY - 5}
+                          textAnchor="end"
+                          fontSize="9"
+                          className="fill-muted font-sans font-medium"
+                        >
+                          Start: ${(initVal / 1000000).toFixed(2)}M
+                        </text>
+                      </g>
+                    )}
+
+                    {/* Stochastic Simulation Trajectories */}
+                    {paths.map((p, idx) => {
+                      if (idx === medianIdx) return null; // Render median path on top
+                      const pts = p.map((val, stepIdx) => `${getX(stepIdx).toFixed(1)},${getY(val).toFixed(1)}`).join(' ');
+                      return (
+                        <polyline
+                          key={`sim-path-${idx}`}
+                          fill="none"
+                          stroke={idx % 2 === 0 ? "url(#pathGradientSky)" : "url(#pathGradientPurple)"}
+                          strokeWidth="1.2"
+                          strokeOpacity="0.38"
+                          className="hover:stroke-opacity-100 hover:stroke-width-2 transition-all cursor-pointer"
+                          points={pts}
+                        />
+                      );
+                    })}
+
+                    {/* Prominent Highlighted Median Trajectory (P50) */}
+                    {paths[medianIdx] && (() => {
+                      const medPts = paths[medianIdx].map((val, stepIdx) => `${getX(stepIdx).toFixed(1)},${getY(val).toFixed(1)}`).join(' ');
+                      const termVal = paths[medianIdx][nSteps - 1];
+                      const termY = getY(termVal);
+                      const termX = getX(nSteps - 1);
+
+                      return (
+                        <g key="median-path-group">
+                          <polyline
+                            fill="none"
+                            stroke="#f59e0b"
+                            strokeWidth="2.8"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            className="drop-shadow-md"
+                            points={medPts}
+                          />
+                          {/* Endpoint beacon for Median */}
+                          <circle cx={termX} cy={termY} r="4" fill="#f59e0b" className="animate-pulse" />
+                          <rect
+                            x={termX - 60}
+                            y={termY - 22}
+                            width="58"
+                            height="16"
+                            rx="3"
+                            fill="#1e293b"
+                            opacity="0.9"
+                          />
+                          <text
+                            x={termX - 31}
+                            y={termY - 11}
+                            textAnchor="middle"
+                            fontSize="9"
+                            fontWeight="bold"
+                            fill="#fbbf24"
+                            className="font-mono"
+                          >
+                            ${(termVal / 1000000).toFixed(2)}M
+                          </text>
+                        </g>
+                      );
+                    })()}
+
+                    {/* X-Axis Ticks (Horizon Progress) */}
+                    <g className="text-muted">
+                      {[0, 0.25, 0.5, 0.75, 1.0].map((frac, i) => {
+                        const stepIndex = Math.min(nSteps - 1, Math.round(frac * (nSteps - 1)));
+                        const xPos = getX(stepIndex);
+                        const days = Math.round(frac * (horizon_days || 252));
+                        return (
+                          <g key={`x-tick-${i}`}>
+                            <line x1={xPos} x2={xPos} y1={padTop + chartH} y2={padTop + chartH + 5} stroke="currentColor" className="text-line" />
+                            <text
+                              x={xPos}
+                              y={padTop + chartH + 18}
+                              textAnchor="middle"
+                              fontSize="10"
+                              className="fill-muted font-sans"
+                            >
+                              Day {days}
+                            </text>
+                          </g>
+                        );
+                      })}
+                    </g>
+                  </svg>
+                </div>
+              );
+            })() : (
+              <div className="h-56 flex items-center justify-center text-xs text-muted">
                 No simulated trajectories recorded for this run.
               </div>
             )}
