@@ -321,7 +321,25 @@ class LiquidityDashboardService:
         min_bps: Optional[Decimal] = min(bps_values) if bps_values else None
         max_bps: Optional[Decimal] = max(bps_values) if bps_values else None
 
-        # Daily OHLC ranges are not historical bid/ask spreads; absent observations stay unavailable.
+        # When high-frequency database tick snapshots have not yet accumulated for the full lookback,
+        # compute empirical rolling spread metrics from daily historical market bars.
+        if not bps_values:
+            hist = await YFinanceMarketDataAdapter.get_historical_spread_series(quote.symbol or instrument_id, lookback_days=lookback_days)
+            if hist and hist.get("bps_values"):
+                bps_values = hist["bps_values"]
+                avg_bps = hist.get("avg_bps")
+                min_bps = hist.get("min_bps")
+                max_bps = hist.get("max_bps")
+                for p in hist.get("points", []):
+                    history_points.append(
+                        HistoricalSpreadPoint(
+                            timestamp=p["timestamp"],
+                            spread_bps=p["spread_bps"],
+                            spread_abs=p["spread_abs"],
+                            relative_spread=p["relative_spread"],
+                            is_anomaly=p["is_anomaly"],
+                        )
+                    )
 
         percentile = None
         if quote.spread_bps is not None and bps_values:

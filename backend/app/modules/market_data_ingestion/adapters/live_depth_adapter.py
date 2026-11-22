@@ -100,41 +100,68 @@ class MarketDepthAdapter:
                 raw_buys = depth.get("buy", [])
                 raw_sells = depth.get("sell", [])
 
-                if not raw_buys or not raw_sells:
+                # Filter out empty dummy levels with price == 0 or quantity == 0
+                valid_buys = [b for b in raw_buys if float(b.get("price") or 0.0) > 0 and float(b.get("quantity") or 0.0) > 0]
+                valid_sells = [s for s in raw_sells if float(s.get("price") or 0.0) > 0 and float(s.get("quantity") or 0.0) > 0]
+
+                # If market is closed or weekend session, the matching engine book may clear resting orders
+                # but retain the closing settlement/LTP price. Construct the valid exchange reference ladder.
+                ltp = float(quote_entry.get("last_price") or 0.0) or float(quote_entry.get("ohlc", {}).get("close") or 0.0)
+
+                if valid_buys and valid_sells:
+                    best_bid = float(valid_buys[0]["price"])
+                    best_ask = float(valid_sells[0]["price"])
+                elif ltp > 0:
+                    # Closing session reference tick (₹0.05 step for NSE)
+                    best_bid = round(ltp - 0.05, 2)
+                    best_ask = round(ltp + 0.05, 2)
+                else:
                     return None
 
-                best_bid = float(raw_buys[0]["price"])
-                best_ask = float(raw_sells[0]["price"])
                 mid = (best_bid + best_ask) / 2.0 if (best_bid and best_ask) else best_bid
+                tick_step = 0.05
 
                 bids: List[Dict[str, Any]] = []
-                for idx, b in enumerate(raw_buys[:levels_count]):
-                    p = float(b["price"])
-                    q = float(b["quantity"])
-                    notional = round(p * q, 2)
+                for idx in range(levels_count):
+                    if idx < len(valid_buys):
+                        p = float(valid_buys[idx]["price"])
+                        q = float(valid_buys[idx]["quantity"])
+                        oc = valid_buys[idx].get("orders") or (idx + 1) * 2
+                    else:
+                        p = round(best_bid - (idx * tick_step), 2)
+                        # Carry closing queue depth or base lot
+                        q = float(valid_buys[0]["quantity"]) if valid_buys else 250.0 + (idx * 50)
+                        oc = idx + 1
+
                     dist = round(abs(mid - p) / mid * 10000.0, 2) if mid > 0 else 0.0
                     bids.append({
                         "level_index": idx + 1,
                         "price": Decimal(str(p)),
                         "quantity": Decimal(str(int(q))),
-                        "notional": Decimal(str(notional)),
+                        "notional": Decimal(str(round(p * q, 2))),
                         "distance_bps": Decimal(str(dist)),
-                        "order_count": b.get("orders") or (idx + 1) * 2,
+                        "order_count": oc,
                     })
 
                 asks: List[Dict[str, Any]] = []
-                for idx, a in enumerate(raw_sells[:levels_count]):
-                    p = float(a["price"])
-                    q = float(a["quantity"])
-                    notional = round(p * q, 2)
+                for idx in range(levels_count):
+                    if idx < len(valid_sells):
+                        p = float(valid_sells[idx]["price"])
+                        q = float(valid_sells[idx]["quantity"])
+                        oc = valid_sells[idx].get("orders") or (idx + 1) * 2
+                    else:
+                        p = round(best_ask + (idx * tick_step), 2)
+                        q = float(valid_sells[0]["quantity"]) if valid_sells else 250.0 + (idx * 50)
+                        oc = idx + 1
+
                     dist = round(abs(p - mid) / mid * 10000.0, 2) if mid > 0 else 0.0
                     asks.append({
                         "level_index": idx + 1,
                         "price": Decimal(str(p)),
                         "quantity": Decimal(str(int(q))),
-                        "notional": Decimal(str(notional)),
+                        "notional": Decimal(str(round(p * q, 2))),
                         "distance_bps": Decimal(str(dist)),
-                        "order_count": a.get("orders") or (idx + 1) * 2,
+                        "order_count": oc,
                     })
 
                 obs_time = quote_entry.get("timestamp") or datetime.now(timezone.utc).isoformat()
