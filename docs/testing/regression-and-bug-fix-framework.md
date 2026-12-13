@@ -23,6 +23,7 @@ Every confirmed defect in [regression_governance.py](../../backend/app/modules/q
 | `BUG-M29-004` | `M24`/`M29` | `MODERATE` | Uncleaned `app.dependency_overrides[get_db]` leaked closed async DB sessions into subsequent endpoints | `c0df75f` (`tests/conftest.py`) | `test_regression_bug_m29_004_dependency_overrides_do_not_leak_across_requests` | API Regression | `PASSED` |
 | `BUG-M03-005` | `M03`/`M05` | `MODERATE` | Local `date.today()` vs UTC observation timestamp diverged across UTC/IST midnight rollover | `c0df75f` (`test_price_validation.py`) | `test_regression_bug_m03_005_corporate_action_movement_aligns_on_utc_observation_date` | Unit Regression | `PASSED` |
 | `BUG-M13-006` | `M13` | `MODERATE` | `Query(default=date.today)` passed uncalled C method object instead of `date`, causing `422` & `PydanticJsonSchemaWarning` (reproduced failing first, then fixed) | `systematic_risk/router.py:187` (`Optional[date] = Query(default=None)`) + `docs/api/openapi.json` | `test_regression_bug_m13_006_systematic_risk_coverage_default_date_and_clean_openapi` | Contract & API Regression | `PASSED` (`0` warnings) |
+| `BUG-M20-007` | `M20` | `HIGH` | Concurrent `CalculationEngineService.submit_run` burst sharing an `idempotency_key` hit TOCTOU `IntegrityError` instead of deduplicating | `calculation_engine/service.py` (loop-safe `_get_idempotency_lock` + `IntegrityError` fallback) & SQLite `WAL` (`core/database.py`) | `test_regression_bug_m20_007_concurrent_idempotent_calculation_submissions_deduplicate` | Concurrency Regression | `PASSED` |
 
 ---
 

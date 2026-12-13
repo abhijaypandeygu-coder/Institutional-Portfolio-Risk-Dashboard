@@ -139,6 +139,23 @@ CONFIRMED_DEFECT_REGISTRY: Dict[str, DefectRecord] = {
         status=DefectStatus.RESOLVED,
         release_blocker=True,
     ),
+    "BUG-M20-007": DefectRecord(
+        defect_id="BUG-M20-007",
+        title="Concurrent CalculationRunSubmitRequest burst with shared idempotency_key triggered TOCTOU IntegrityError",
+        severity=DefectSeverity.HIGH,
+        affected_module="M20",
+        downstream_modules=["M09", "M12", "M13", "M17", "M20", "M22"],
+        root_cause_category=RootCauseCategory.CONCURRENCY_OR_STATE_LEAK,
+        root_cause_summary=(
+            "CalculationEngineService.submit_run checked SELECT by idempotency_key without concurrent serialization "
+            "or IntegrityError fallback, causing simultaneous duplicate submissions to fail instead of deduplicating."
+        ),
+        fix_reference="calculation_engine/service.py:submit_run",
+        regression_test_id="test_regression_bug_m20_007_concurrent_idempotent_calculation_submissions_deduplicate",
+        test_layer="CONCURRENCY_REGRESSION",
+        status=DefectStatus.RESOLVED,
+        release_blocker=True,
+    ),
 }
 
 

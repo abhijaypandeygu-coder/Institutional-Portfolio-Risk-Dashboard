@@ -1,5 +1,6 @@
 """SQLAlchemy 2.x Database engine, sessionmaker, and Base."""
 from typing import AsyncGenerator
+from sqlalchemy import event
 from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker, AsyncSession
 from sqlalchemy.orm import declarative_base
 from backend.app.core.config import settings
@@ -10,12 +11,20 @@ engine_kwargs = {
 }
 
 if "sqlite" in settings.DATABASE_URL:
-    engine_kwargs["connect_args"] = {"check_same_thread": False}
+    engine_kwargs["connect_args"] = {"check_same_thread": False, "timeout": 30}
 
 engine = create_async_engine(
     settings.DATABASE_URL,
     **engine_kwargs
 )
+
+if "sqlite" in settings.DATABASE_URL and ":memory:" not in settings.DATABASE_URL:
+    @event.listens_for(engine.sync_engine, "connect")
+    def _configure_sqlite_wal(dbapi_conn, _connection_record) -> None:
+        cursor = dbapi_conn.cursor()
+        cursor.execute("PRAGMA journal_mode=WAL")
+        cursor.execute("PRAGMA busy_timeout=30000")
+        cursor.close()
 
 AsyncSessionLocal = async_sessionmaker(
     bind=engine,

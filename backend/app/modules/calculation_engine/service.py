@@ -1,8 +1,24 @@
 """Service layer for M20 Calculation Engine, DAG, Snapshots & Recalculation."""
+import asyncio
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
+import weakref
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
+
+_IDEMPOTENCY_LOCKS: "weakref.WeakKeyDictionary[asyncio.AbstractEventLoop, asyncio.Lock]" = (
+    weakref.WeakKeyDictionary()
+)
+
+
+def _get_idempotency_lock() -> asyncio.Lock:
+    loop = asyncio.get_running_loop()
+    lock = _IDEMPOTENCY_LOCKS.get(loop)
+    if lock is None:
+        lock = asyncio.Lock()
+        _IDEMPOTENCY_LOCKS[loop] = lock
+    return lock
 
 from backend.app.modules.calculation_engine.dag_engine import (
     find_downstream_impacted,
@@ -70,7 +86,18 @@ class CalculationEngineService:
     async def submit_run(
         db: AsyncSession, req: CalculationRunSubmitRequest
     ) -> CalculationRun:
-        # Idempotency check
+        if req.idempotency_key:
+            async with _get_idempotency_lock():
+                return await CalculationEngineService._submit_run_inner(db, req, commit_for_idempotency=True)
+        return await CalculationEngineService._submit_run_inner(db, req, commit_for_idempotency=False)
+
+    @staticmethod
+    async def _submit_run_inner(
+        db: AsyncSession,
+        req: CalculationRunSubmitRequest,
+        *,
+        commit_for_idempotency: bool = False,
+    ) -> CalculationRun:
         if req.idempotency_key:
             existing = (
                 await db.execute(
@@ -104,31 +131,47 @@ class CalculationEngineService:
             input_references=req.input_references,
             parameters=req.parameters,
         )
-        db.add(run)
-        await db.flush()
+        try:
+            db.add(run)
+            await db.flush()
 
-        for up_id in req.upstream_run_ids:
-            db.add(
-                CalculationDependencyEdge(
-                    upstream_run_id=up_id,
-                    downstream_run_id=run.run_id,
+            for up_id in req.upstream_run_ids:
+                db.add(
+                    CalculationDependencyEdge(
+                        upstream_run_id=up_id,
+                        downstream_run_id=run.run_id,
+                    )
                 )
-            )
-        await db.flush()
+            await db.flush()
 
-        # Validate entire DAG has no cycles
-        all_runs = [
-            r.run_id
-            for r in (await db.execute(select(CalculationRun))).scalars().all()
-        ]
-        all_edges = [
-            (e.upstream_run_id, e.downstream_run_id)
-            for e in (await db.execute(select(CalculationDependencyEdge))).scalars().all()
-        ]
-        topological_sort_dag(all_runs, all_edges)
+            # Validate entire DAG has no cycles
+            all_runs = [
+                r.run_id
+                for r in (await db.execute(select(CalculationRun))).scalars().all()
+            ]
+            all_edges = [
+                (e.upstream_run_id, e.downstream_run_id)
+                for e in (await db.execute(select(CalculationDependencyEdge))).scalars().all()
+            ]
+            topological_sort_dag(all_runs, all_edges)
 
-        await db.refresh(run)
-        return run
+            if commit_for_idempotency:
+                await db.commit()
+            await db.refresh(run)
+            return run
+        except IntegrityError:
+            await db.rollback()
+            if req.idempotency_key:
+                winner = (
+                    await db.execute(
+                        select(CalculationRun).where(
+                            CalculationRun.idempotency_key == req.idempotency_key
+                        )
+                    )
+                ).scalar_one_or_none()
+                if winner is not None:
+                    return winner
+            raise
 
     @staticmethod
     async def start_run(db: AsyncSession, run_id: str) -> CalculationRun:

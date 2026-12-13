@@ -249,6 +249,35 @@ async def test_regression_bug_m13_006_systematic_risk_coverage_default_date_and_
 
 
 @pytest.mark.regression
+@pytest.mark.bug_fix_regression
+async def test_regression_bug_m20_007_concurrent_idempotent_calculation_submissions_deduplicate():
+    """BUG-M20-007: Concurrent CalculationEngineService.submit_run burst with shared idempotency_key must deduplicate to 1 run_id without IntegrityError."""
+    import asyncio
+    await init_db()
+    tag = uuid.uuid4().hex[:6].upper()
+    calc_type = f"REG_CONC_{tag}"
+    idem = f"REG_IDEM_{tag}"
+
+    transport = httpx.ASGITransport(app=app)
+    async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+        await client.post(
+            "/api/v1/calculations/definitions",
+            json={"calculation_type": calc_type, "owner_module": "M12", "description": "BUG-M20-007 guard"},
+        )
+        responses = await asyncio.gather(
+            *(
+                client.post(
+                    "/api/v1/calculations",
+                    json={"calculation_type": calc_type, "portfolio_id": f"PORT_{tag}", "idempotency_key": idem},
+                )
+                for _ in range(6)
+            )
+        )
+        assert all(r.status_code == 200 for r in responses)
+        assert len({r.json()["run_id"] for r in responses}) == 1
+
+
+@pytest.mark.regression
 def test_all_registered_defects_have_matching_regression_test_functions():
     """Verify every defect in CONFIRMED_DEFECT_REGISTRY maps to an executable test function in this module."""
     g = globals()

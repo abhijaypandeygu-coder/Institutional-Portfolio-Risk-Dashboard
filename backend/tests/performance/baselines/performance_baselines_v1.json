@@ -1,0 +1,24 @@
+{
+  "baseline_version": "1.0.0",
+  "environment_note": "Local-first single-host modular monolith (SQLite async test DB / CI ubuntu-latest thresholds)",
+  "thresholds": {
+    "API_MIXED_WORKLOAD_NORMAL": {
+      "version": "1.0.0",
+      "max_p95_ms": 6500.0,
+      "max_error_rate": 0.0,
+      "max_rss_delta_mb": 150.0
+    },
+    "DB_CONCURRENT_READ_WRITE": {
+      "version": "1.0.0",
+      "max_p95_ms": 800.0,
+      "max_error_rate": 0.0,
+      "max_rss_delta_mb": 80.0
+    },
+    "CALC_LARGE_PORTFOLIO_SUITE": {
+      "version": "1.0.0",
+      "max_p95_ms": 250.0,
+      "max_error_rate": 0.0,
+      "max_rss_delta_mb": 100.0
+    }
+  }
+}
