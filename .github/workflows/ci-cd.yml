@@ -9,6 +9,20 @@ on:
 jobs:
   backend-validation:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:15-alpine
+        env:
+          POSTGRES_USER: test_user
+          POSTGRES_PASSWORD: test_integration_password_2026
+          POSTGRES_DB: portfolio_risk_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U test_user -d portfolio_risk_test"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=5
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -21,15 +35,27 @@ jobs:
       - name: Run fast isolated unit test gate
         run: |
           python -m pytest backend/tests/unit -v
+      - name: Run PostgreSQL Alembic migration & dialect integration gate
+        env:
+          TEST_POSTGRES_URL: postgresql+asyncpg://test_user:test_integration_password_2026@localhost:5432/portfolio_risk_test
+          SYNC_DATABASE_URL: postgresql+psycopg2://test_user:test_integration_password_2026@localhost:5432/portfolio_risk_test
+        run: |
+          alembic upgrade head
+          python -m pytest backend/tests/integration/database -m postgres_integration -v
+      - name: Run cross-module pipeline & contract integration gate
+        run: |
+          python -m pytest backend/tests/integration/database backend/tests/integration/contracts backend/tests/integration/pipelines --junitxml=junit-integration.xml -v
       - name: Run complete backend test suite with coverage
         run: |
           python -m pytest backend/tests --cov=backend/app --cov-report=term-missing --cov-report=xml:coverage.xml -q
-      - name: Upload coverage artifact
+      - name: Upload coverage and integration reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: backend-coverage
-          path: coverage.xml
+          name: backend-test-reports
+          path: |
+            coverage.xml
+            junit-integration.xml
       - name: Verify FastAPI app boot & routes
         run: python -c "from backend.app.main import app; assert len(app.routes) > 1000"
 
