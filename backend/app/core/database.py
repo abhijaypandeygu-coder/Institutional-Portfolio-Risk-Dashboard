@@ -164,6 +164,9 @@ async def init_db() -> None:
     import backend.app.modules.enterprise_security.sso_mfa  # noqa: F401
     import backend.app.modules.enterprise_security.abac_sod  # noqa: F401
     import backend.app.modules.enterprise_security.posture_residency  # noqa: F401
+    import backend.app.modules.operational_resilience.registry_ha  # noqa: F401
+    import backend.app.modules.operational_resilience.backup_dr  # noqa: F401
+    import backend.app.modules.operational_resilience.alerts_incidents_ops  # noqa: F401
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
         await conn.run_sync(_ensure_additive_columns)

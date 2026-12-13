@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
-import { LayoutDashboard, ShieldAlert, ShieldCheck, ChartNoAxesCombined, FlaskConical, Cable, Database, Scale, BarChart3, Coins, Cpu, Landmark, Lock, Search, Command, ChevronDown, PanelLeft, UserRound } from 'lucide-react';
-export type DashboardView = 'overview' | 'alerts' | 'liquidity' | 'stress' | 'providers' | 'coverage' | 'data_quality' | 'risk_framework' | 'factor_benchmark' | 'valuation' | 'calculations' | 'governance' | 'security' | 'profile';
+import { LayoutDashboard, ShieldAlert, ShieldCheck, ChartNoAxesCombined, FlaskConical, Cable, Database, Scale, BarChart3, Coins, Cpu, Landmark, Lock, Activity, Search, Command, ChevronDown, PanelLeft, UserRound } from 'lucide-react';
+export type DashboardView = 'overview' | 'alerts' | 'liquidity' | 'stress' | 'providers' | 'coverage' | 'data_quality' | 'risk_framework' | 'factor_benchmark' | 'valuation' | 'calculations' | 'governance' | 'security' | 'resilience' | 'profile';
 const views = [
   { id: 'overview', name: 'Overview', icon: LayoutDashboard },
   { id: 'alerts', name: 'Risk Alerts', icon: ShieldAlert },
@@ -15,6 +15,7 @@ const views = [
   { id: 'calculations', name: 'Calculation Engine', icon: Cpu },
   { id: 'governance', name: 'Governance & Audit', icon: Landmark },
   { id: 'security', name: 'Enterprise Security', icon: Lock },
+  { id: 'resilience', name: 'Operational Resilience', icon: Activity },
   { id: 'profile', name: 'Personal profile', icon: UserRound },
 ] as const;
 type Props = { view: DashboardView; onView: (v: DashboardView) => void; portfolio: string; onPortfolio: (id: string) => void; portfolios: { portfolio_id: string; portfolio_name: string }[]; onSearch: () => void; children: React.ReactNode };

@@ -388,6 +388,9 @@ from backend.app.modules.regulatory_reporting.router import (
 from backend.app.modules.enterprise_security.router import (
     router as enterprise_security_router,
 )
+from backend.app.modules.operational_resilience.router import (
+    router as operational_resilience_router,
+)
 
 
 @asynccontextmanager
@@ -591,6 +594,7 @@ app.include_router(data_governance_router)
 app.include_router(model_inventory_router)
 app.include_router(regulatory_reporting_router)
 app.include_router(enterprise_security_router)
+app.include_router(operational_resilience_router)
 
 
 @app.get("/health", tags=["System"])
