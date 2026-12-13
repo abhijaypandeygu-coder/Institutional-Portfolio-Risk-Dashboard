@@ -47,6 +47,7 @@ import { IndependentValuationPage } from './modules/dashboard/IndependentValuati
 import { InstitutionalControlsPage } from './modules/dashboard/InstitutionalControlsPage';
 import { RiskModelGovernancePage } from './modules/dashboard/RiskModelGovernancePage';
 import { ScaleLatencyPage } from './modules/dashboard/ScaleLatencyPage';
+import { ProductionOpsPage } from './modules/dashboard/ProductionOpsPage';
 import { PortfolioOverviewPage } from './modules/dashboard/portfolio-overview/PortfolioOverviewPage';
 import { AlertsDashboardPage } from './modules/dashboard/alerts-dashboard/AlertsDashboardPage';
 import { LiquidityDashboardPage } from './modules/dashboard/liquidity-dashboard/LiquidityDashboardPage';
@@ -294,6 +295,7 @@ export const App: React.FC = () => {
 {activeTab === 'controls' && <InstitutionalControlsPage />}
 {activeTab === 'risk_models' && <RiskModelGovernancePage />}
 {activeTab === 'scale_latency' && <ScaleLatencyPage />}
+{activeTab === 'prod_ops' && <ProductionOpsPage />}
             </ErrorBoundary>
           </div>
         )}

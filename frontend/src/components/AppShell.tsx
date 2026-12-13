@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
-import { LayoutDashboard, ShieldAlert, ShieldCheck, ChartNoAxesCombined, FlaskConical, Cable, Database, Scale, BarChart3, Coins, Cpu, Landmark, Lock, Activity, CheckCircle2, Compass, BookOpenCheck, Wallet, BadgeCheck, Shield, GitBranch, Gauge, Search, Command, ChevronDown, PanelLeft, UserRound } from 'lucide-react';
-export type DashboardView = 'overview' | 'alerts' | 'liquidity' | 'stress' | 'providers' | 'coverage' | 'data_quality' | 'risk_framework' | 'factor_benchmark' | 'valuation' | 'calculations' | 'governance' | 'security' | 'resilience' | 'validation' | 'explainable_ux' | 'methodologies' | 'accounting' | 'ipv_controls' | 'controls' | 'risk_models' | 'scale_latency' | 'profile';
+import { LayoutDashboard, ShieldAlert, ShieldCheck, ChartNoAxesCombined, FlaskConical, Cable, Database, Scale, BarChart3, Coins, Cpu, Landmark, Lock, Activity, CheckCircle2, Compass, BookOpenCheck, Wallet, BadgeCheck, Shield, GitBranch, Gauge, Rocket, Search, Command, ChevronDown, PanelLeft, UserRound } from 'lucide-react';
+export type DashboardView = 'overview' | 'alerts' | 'liquidity' | 'stress' | 'providers' | 'coverage' | 'data_quality' | 'risk_framework' | 'factor_benchmark' | 'valuation' | 'calculations' | 'governance' | 'security' | 'resilience' | 'validation' | 'explainable_ux' | 'methodologies' | 'accounting' | 'ipv_controls' | 'controls' | 'risk_models' | 'scale_latency' | 'prod_ops' | 'profile';
 const views = [
   { id: 'overview', name: 'Overview', icon: LayoutDashboard },
   { id: 'alerts', name: 'Risk Alerts', icon: ShieldAlert },
@@ -24,6 +24,7 @@ const views = [
   { id: 'controls', name: 'Institutional Controls', icon: Shield },
   { id: 'risk_models', name: 'Risk-Model Governance', icon: GitBranch },
   { id: 'scale_latency', name: 'Scale & Latency', icon: Gauge },
+  { id: 'prod_ops', name: 'Production Ops', icon: Rocket },
   { id: 'profile', name: 'Personal profile', icon: UserRound },
 ] as const;
 type Props = { view: DashboardView; onView: (v: DashboardView) => void; portfolio: string; onPortfolio: (id: string) => void; portfolios: { portfolio_id: string; portfolio_name: string }[]; onSearch: () => void; children: React.ReactNode };
