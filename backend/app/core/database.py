@@ -152,6 +152,7 @@ async def init_db() -> None:
     import backend.app.modules.credit_counterparty_risk.models  # noqa: F401
     import backend.app.modules.portfolio_analytics.attribution.models  # noqa: F401
     import backend.app.modules.cross_asset_valuation.models  # noqa: F401
+    import backend.app.modules.calculation_engine.models  # noqa: F401
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
         await conn.run_sync(_ensure_additive_columns)

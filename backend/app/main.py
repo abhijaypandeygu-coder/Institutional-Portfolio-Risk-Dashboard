@@ -358,6 +358,9 @@ from backend.app.modules.portfolio_analytics.attribution.router import (
 from backend.app.modules.cross_asset_valuation.router import (
     router as cross_asset_valuation_router,
 )
+from backend.app.modules.calculation_engine.router import (
+    router as calculation_engine_router,
+)
 
 
 @asynccontextmanager
@@ -551,6 +554,7 @@ app.include_router(lookthrough_router)
 app.include_router(active_risk_router)
 app.include_router(attribution_router)
 app.include_router(cross_asset_valuation_router)
+app.include_router(calculation_engine_router)
 
 
 @app.get("/health", tags=["System"])
