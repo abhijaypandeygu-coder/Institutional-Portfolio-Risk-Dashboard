@@ -41,7 +41,10 @@ jobs:
           SYNC_DATABASE_URL: postgresql+psycopg2://test_user:test_integration_password_2026@localhost:5432/portfolio_risk_test
         run: |
           alembic upgrade head
-          python -m pytest backend/tests/integration/database -m postgres_integration -v
+          python -m pytest backend/tests/integration/database backend/tests/contracts/schemas_and_db -m postgres_integration -v
+      - name: Run M29 contract & schema compatibility gate
+        run: |
+          python -m pytest backend/tests/contracts --junitxml=junit-contracts.xml -v
       - name: Run cross-module pipeline & contract integration gate
         run: |
           python -m pytest backend/tests/integration/database backend/tests/integration/contracts backend/tests/integration/pipelines --junitxml=junit-integration.xml -v
@@ -55,6 +58,7 @@ jobs:
           name: backend-test-reports
           path: |
             coverage.xml
+            junit-contracts.xml
             junit-integration.xml
       - name: Verify FastAPI app boot & routes
         run: python -c "from backend.app.main import app; assert len(app.routes) > 1000"

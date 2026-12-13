@@ -1,0 +1,46 @@
+{
+  "registry_version": "1.0.0",
+  "owner_module": "M29",
+  "contracts": [
+    {
+      "contract_id": "CTR-API-ERROR-V1",
+      "version": "1.0.0",
+      "required_error_keys": ["code", "message", "details", "request_id"]
+    },
+    {
+      "contract_id": "CTR-MOD-M01-M02-V1",
+      "version": "1.0.0",
+      "required_fields": ["id", "feed_code", "feed_name", "category", "asset_class", "transport_protocol", "desired_state"]
+    },
+    {
+      "contract_id": "CTR-MOD-M02-M03-V1",
+      "version": "1.0.0",
+      "required_fields": ["instrument_id", "feed_id"]
+    },
+    {
+      "contract_id": "CTR-MOD-M08-M09-V1",
+      "version": "1.0.0",
+      "required_fields": ["position_id", "snapshot_version", "position_side", "net_signed_quantity"]
+    },
+    {
+      "contract_id": "CTR-CALC-M20-RUN-V1",
+      "version": "1.0.0",
+      "required_fields": ["calculation_type"]
+    },
+    {
+      "contract_id": "CTR-UX-METRIC-V1",
+      "version": "1.0.0",
+      "required_fields": ["metric_id", "metric_name", "owning_module", "unit", "sign_convention", "value_state", "freshness_state", "model_id", "model_version", "methodology", "validation_status", "definition"]
+    },
+    {
+      "contract_id": "CTR-RPT-EXPORT-V1",
+      "version": "1.0.0",
+      "required_fields": ["source", "formats"]
+    },
+    {
+      "contract_id": "CTR-PRV-EXT-ENVELOPE-V1",
+      "version": "1.0.0",
+      "required_fields": ["provider", "operation", "quality_status", "data"]
+    }
+  ]
+}
