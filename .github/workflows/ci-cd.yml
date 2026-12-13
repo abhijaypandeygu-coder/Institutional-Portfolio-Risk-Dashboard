@@ -18,6 +18,9 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
+      - name: Run fast isolated unit test gate
+        run: |
+          python -m pytest backend/tests/unit -v
       - name: Run complete backend test suite with coverage
         run: |
           python -m pytest backend/tests --cov=backend/app --cov-report=term-missing --cov-report=xml:coverage.xml -q
