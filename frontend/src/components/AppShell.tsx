@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
-import { LayoutDashboard, ShieldAlert, ShieldCheck, ChartNoAxesCombined, FlaskConical, Cable, Database, Scale, BarChart3, Coins, Cpu, Landmark, Lock, Activity, CheckCircle2, Compass, BookOpenCheck, Wallet, BadgeCheck, Search, Command, ChevronDown, PanelLeft, UserRound } from 'lucide-react';
-export type DashboardView = 'overview' | 'alerts' | 'liquidity' | 'stress' | 'providers' | 'coverage' | 'data_quality' | 'risk_framework' | 'factor_benchmark' | 'valuation' | 'calculations' | 'governance' | 'security' | 'resilience' | 'validation' | 'explainable_ux' | 'methodologies' | 'accounting' | 'ipv_controls' | 'profile';
+import { LayoutDashboard, ShieldAlert, ShieldCheck, ChartNoAxesCombined, FlaskConical, Cable, Database, Scale, BarChart3, Coins, Cpu, Landmark, Lock, Activity, CheckCircle2, Compass, BookOpenCheck, Wallet, BadgeCheck, Shield, Search, Command, ChevronDown, PanelLeft, UserRound } from 'lucide-react';
+export type DashboardView = 'overview' | 'alerts' | 'liquidity' | 'stress' | 'providers' | 'coverage' | 'data_quality' | 'risk_framework' | 'factor_benchmark' | 'valuation' | 'calculations' | 'governance' | 'security' | 'resilience' | 'validation' | 'explainable_ux' | 'methodologies' | 'accounting' | 'ipv_controls' | 'controls' | 'profile';
 const views = [
   { id: 'overview', name: 'Overview', icon: LayoutDashboard },
   { id: 'alerts', name: 'Risk Alerts', icon: ShieldAlert },
@@ -21,6 +21,7 @@ const views = [
   { id: 'methodologies', name: 'Formal Methodologies', icon: BookOpenCheck },
   { id: 'accounting', name: 'Accounting & Positions', icon: Wallet },
   { id: 'ipv_controls', name: 'IPV & Price Controls', icon: BadgeCheck },
+  { id: 'controls', name: 'Institutional Controls', icon: Shield },
   { id: 'profile', name: 'Personal profile', icon: UserRound },
 ] as const;
 type Props = { view: DashboardView; onView: (v: DashboardView) => void; portfolio: string; onPortfolio: (id: string) => void; portfolios: { portfolio_id: string; portfolio_name: string }[]; onSearch: () => void; children: React.ReactNode };

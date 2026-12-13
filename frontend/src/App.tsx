@@ -44,6 +44,7 @@ import { ExplainableRiskPage } from './modules/dashboard/ExplainableRiskPage';
 import { MethodologyGovernancePage } from './modules/dashboard/MethodologyGovernancePage';
 import { AccountingLedgerPage } from './modules/dashboard/AccountingLedgerPage';
 import { IndependentValuationPage } from './modules/dashboard/IndependentValuationPage';
+import { InstitutionalControlsPage } from './modules/dashboard/InstitutionalControlsPage';
 import { PortfolioOverviewPage } from './modules/dashboard/portfolio-overview/PortfolioOverviewPage';
 import { AlertsDashboardPage } from './modules/dashboard/alerts-dashboard/AlertsDashboardPage';
 import { LiquidityDashboardPage } from './modules/dashboard/liquidity-dashboard/LiquidityDashboardPage';
@@ -288,6 +289,7 @@ export const App: React.FC = () => {
 {activeTab === 'methodologies' && <MethodologyGovernancePage />}
 {activeTab === 'accounting' && <AccountingLedgerPage portfolioId={selectedPortfolio} />}
 {activeTab === 'ipv_controls' && <IndependentValuationPage />}
+{activeTab === 'controls' && <InstitutionalControlsPage />}
             </ErrorBoundary>
           </div>
         )}
