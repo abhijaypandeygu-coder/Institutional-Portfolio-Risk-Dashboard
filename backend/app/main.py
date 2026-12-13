@@ -418,6 +418,9 @@ from backend.app.modules.operational_resilience.scale_router import (
 from backend.app.modules.operational_resilience.prod_ops_router import (
     router as prod_ops_router,
 )
+from backend.app.modules.market_data_quality.reconciliation.control_totals_router import (
+    router as recon_control_totals_router,
+)
 
 
 @asynccontextmanager
@@ -631,6 +634,7 @@ app.include_router(institutional_controls_router)
 app.include_router(risk_model_governance_router)
 app.include_router(scale_latency_router)
 app.include_router(prod_ops_router)
+app.include_router(recon_control_totals_router)
 
 
 @app.get("/health", tags=["System"])
