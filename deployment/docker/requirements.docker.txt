@@ -1,7 +1,7 @@
 # Docker-Pinned Production Runtime Dependency Set
 # Verified against Python 3.10+
 fastapi==0.111.1
-uvicorn==0.30.6
+uvicorn[standard]==0.30.6
 starlette==0.37.2
 pydantic==2.12.5
 pydantic-settings==2.12.0
@@ -11,6 +11,8 @@ PyYAML==6.0.3
 SQLAlchemy==2.0.54
 alembic==1.20.0
 asyncpg==0.32.0
+# Sync driver required by backend/alembic/env.py (postgresql+psycopg2) — M29.07.10 drift fix
+psycopg2-binary==2.9.13
 aiosqlite==0.22.1
 greenlet==3.3.1
 numpy==1.26.4

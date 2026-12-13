@@ -5,8 +5,40 @@ on:
     branches: [ main ]
   pull_request:
     branches: [ main ]
+  schedule:
+    - cron: '0 3 * * 1'  # M29.07 weekly dependency/vulnerability audit
 
 jobs:
+  dependency-and-dead-code-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install dependencies (clean environment)
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pip-audit
+      - name: pip check (M29.07.10)
+        run: python -m pip check
+      - name: pip-audit on Docker-pinned runtime set (M29.07.11)
+        run: pip-audit -r deployment/docker/requirements.docker.txt || echo "::warning::pip-audit reported advisories - review required"
+      - name: M29.07 audit test gate
+        run: python -m pytest backend/tests/quality_audit --junitxml=junit-audit.xml -v
+      - name: Regenerate audit report and SBOM
+        run: python -m backend.app.modules.quality_validation.dead_code_and_dependency_audit
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: m29-07-audit
+          path: |
+            junit-audit.xml
+            docs/audits/
+
   backend-validation:
     runs-on: ubuntu-latest
     services:

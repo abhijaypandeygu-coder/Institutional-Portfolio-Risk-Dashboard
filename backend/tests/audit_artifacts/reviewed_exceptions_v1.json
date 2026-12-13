@@ -1,0 +1,5 @@
+{
+  "schema_version": "m29.07/exceptions/v1",
+  "policy": "Each suppression must carry fingerprint, category, symbol, justification, reviewer and review_date. Suppressions are re-reviewed when the fingerprint disappears or the code changes.",
+  "exceptions": []
+}
