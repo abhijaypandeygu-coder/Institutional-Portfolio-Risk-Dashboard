@@ -77,3 +77,34 @@ jobs:
         run: |
           npm ci
           npm run build
+
+  e2e-validation:
+    runs-on: ubuntu-latest
+    needs: [backend-validation, frontend-validation]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install backend and frontend dependencies
+        run: |
+          pip install -r requirements.txt
+          cd frontend && npm ci && npx playwright install --with-deps chromium
+      - name: Run Playwright E2E suite
+        working-directory: frontend
+        env:
+          CI: "true"
+          NO_PROXY: "127.0.0.1,localhost"
+        run: npm run test:e2e
+      - name: Upload Playwright E2E reports and traces
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-e2e-artifacts
+          path: |
+            frontend/e2e-results/
+            frontend/e2e-report/
+            frontend/test-results/
