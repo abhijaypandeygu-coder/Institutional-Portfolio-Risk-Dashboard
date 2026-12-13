@@ -403,6 +403,9 @@ from backend.app.modules.risk_governance.methodologies.router import (
 from backend.app.modules.portfolio_management.accounting_ledger.router import (
     router as accounting_ledger_router,
 )
+from backend.app.modules.cross_asset_valuation.ipv_router import (
+    router as ipv_controls_router,
+)
 
 
 @asynccontextmanager
@@ -611,6 +614,7 @@ app.include_router(quality_validation_router)
 app.include_router(explainable_ux_router)
 app.include_router(methodologies_router)
 app.include_router(accounting_ledger_router)
+app.include_router(ipv_controls_router)
 
 
 @app.get("/health", tags=["System"])
