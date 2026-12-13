@@ -17,22 +17,16 @@ jobs:
       - name: Install backend dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r backend/requirements.txt || pip install fastapi sqlalchemy aiosqlite pydantic pytest hypothesis numpy pandas scipy
-      - name: Run institutional test suites
+          pip install -r requirements.txt
+      - name: Run complete backend test suite with coverage
         run: |
-          python -m pytest \
-            backend/tests/integration/test_enterprise_security.py \
-            backend/tests/integration/test_operational_resilience.py \
-            backend/tests/integration/test_quantitative_validation_m29.py \
-            backend/tests/integration/test_explainable_ux_m25.py \
-            backend/tests/integration/test_formal_methodology_m21.py \
-            backend/tests/integration/test_position_accounting_m08.py \
-            backend/tests/integration/test_independent_valuation_m09.py \
-            backend/tests/integration/test_institutional_controls.py \
-            backend/tests/integration/test_risk_model_governance_m21.py \
-            backend/tests/integration/test_scale_and_latency_m30.py \
-            backend/tests/integration/test_production_operations_m28.py \
-            backend/tests/integration/test_documentation_integrity.py -v
+          python -m pytest backend/tests --cov=backend/app --cov-report=term-missing --cov-report=xml:coverage.xml -q
+      - name: Upload coverage artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-coverage
+          path: coverage.xml
       - name: Verify FastAPI app boot & routes
         run: python -c "from backend.app.main import app; assert len(app.routes) > 1000"
 

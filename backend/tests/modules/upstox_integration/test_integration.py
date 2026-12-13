@@ -128,6 +128,7 @@ async def test_all_integrated_routes_enforce_operator_role():
 
 
 def test_official_protobuf_decoding_keeps_actual_depth():
+    pytest.importorskip("upstox_client", reason="Optional upstox-python-sdk is not installed")
     from upstox_client.feeder.proto.MarketDataFeedV3_pb2 import FeedResponse
     response=FeedResponse()
     market=response.feeds[KEY].fullFeed.marketFF

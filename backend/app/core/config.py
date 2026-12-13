@@ -1,7 +1,12 @@
 """Core application settings and environment loader for M01 and M02."""
-from typing import List, Optional
-from pydantic import Field
+import os
+import secrets
+from typing import Optional
+from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+_PRODUCTION_ENVIRONMENTS = {"production", "production_local", "staging", "prod"}
+_FORBIDDEN_SECRET_PREFIXES = ("dev_secret", "admin_dev", "operator_dev", "readonly_dev", "change_me", "your_")
 
 
 class Settings(BaseSettings):
@@ -11,7 +16,7 @@ class Settings(BaseSettings):
     LOG_LEVEL: str = Field(default="INFO", description="Standard logging level")
     APP_HOST: str = Field(default="0.0.0.0", description="API bind host")
     APP_PORT: int = Field(default=8000, description="API bind port")
-    SECRET_KEY: str = Field(default="dev_secret_key_change_in_production_2026", description="Signing key")
+    SECRET_KEY: Optional[str] = Field(default=None, description="Signing key (required via env in production)")
 
     # Database URLs
     DATABASE_URL: str = Field(
@@ -23,10 +28,10 @@ class Settings(BaseSettings):
         description="Sync database connection string"
     )
 
-    # API Keys for RBAC (Admin, Operator, ReadOnly)
-    API_KEY_ADMIN: str = Field(default="admin_dev_secret_key_2026", description="Admin API key")
-    API_KEY_OPERATOR: str = Field(default="operator_dev_secret_key_2026", description="Operator API key")
-    API_KEY_READ_ONLY: str = Field(default="readonly_dev_secret_key_2026", description="Read-only API key")
+    # API Keys for RBAC (Admin, Operator, ReadOnly) - required via env in production
+    API_KEY_ADMIN: Optional[str] = Field(default=None, description="Admin API key")
+    API_KEY_OPERATOR: Optional[str] = Field(default=None, description="Operator API key")
+    API_KEY_READ_ONLY: Optional[str] = Field(default=None, description="Read-only API key")
 
     # Secret Reference Provider Backend: 'ENV', 'VAULT', 'KEYRING'
     SECRETS_PROVIDER_BACKEND: str = Field(default="ENV", description="Secrets provider backend driver")
@@ -57,6 +62,33 @@ class Settings(BaseSettings):
         env_file_encoding="utf-8",
         extra="ignore"
     )
+
+    @model_validator(mode="after")
+    def _validate_environment_secrets(self) -> "Settings":
+        env_name = (self.ENVIRONMENT or "development").strip().lower()
+        secret_fields = ("SECRET_KEY", "API_KEY_ADMIN", "API_KEY_OPERATOR", "API_KEY_READ_ONLY")
+
+        if env_name in _PRODUCTION_ENVIRONMENTS:
+            missing = [name for name in secret_fields if not getattr(self, name)]
+            if missing:
+                raise ValueError(
+                    f"Production environment '{self.ENVIRONMENT}' requires environment variables: {', '.join(missing)}"
+                )
+            for name in secret_fields:
+                val = str(getattr(self, name) or "").strip()
+                if len(val) < 16 or val.lower().startswith(_FORBIDDEN_SECRET_PREFIXES):
+                    raise ValueError(
+                        f"Insecure or placeholder value for '{name}' in '{self.ENVIRONMENT}' environment"
+                    )
+            if env_name == "production" and "sqlite" in self.DATABASE_URL.lower():
+                raise ValueError("Production environment requires a non-SQLite DATABASE_URL")
+            if "DATABASE_URL" not in os.environ and self.model_config.get("env_file") is None:
+                raise ValueError("DATABASE_URL must be configured via environment in production")
+        else:
+            for name in secret_fields:
+                if not getattr(self, name):
+                    setattr(self, name, secrets.token_urlsafe(32))
+        return self
 
 
 settings = Settings()

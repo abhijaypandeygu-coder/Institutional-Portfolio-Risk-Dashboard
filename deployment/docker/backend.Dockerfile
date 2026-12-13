@@ -8,8 +8,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     curl \
     && rm -rf /var/lib/apt/lists/*
 
-COPY requirements.txt .
-RUN pip install --no-cache-dir --user -r requirements.txt
+ARG INSTALL_UPSTOX=false
+
+COPY deployment/docker/requirements.docker.txt ./requirements.docker.txt
+COPY backend/requirements-upstox.txt ./requirements-upstox.txt
+RUN pip install --no-cache-dir --user -r requirements.docker.txt \
+    && if [ "$INSTALL_UPSTOX" = "true" ]; then pip install --no-cache-dir --user -r requirements-upstox.txt; fi
 
 FROM python:3.10-slim as runner
 

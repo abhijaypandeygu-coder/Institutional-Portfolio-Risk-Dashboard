@@ -274,7 +274,7 @@ def test_extreme_movement_and_exchange_bands():
     ref_service.register_corporate_action(
         CorporateActionAdjustment(
             instrument_id="RELIANCE",
-            effective_date=date.today(),
+            effective_date=datetime.now(timezone.utc).date(),
             action_type="SPLIT",
             ratio=Decimal("0.5"),
         )

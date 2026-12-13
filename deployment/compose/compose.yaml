@@ -6,7 +6,7 @@ services:
     container_name: hft_postgres
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-hft_user}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-hft_secure_dev_2026}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in environment}
       POSTGRES_DB: ${POSTGRES_DB:-portfolio_risk}
     ports:
       - "5432:5432"
@@ -28,11 +28,14 @@ services:
       postgres:
         condition: service_healthy
     environment:
-      - ENVIRONMENT=production_local
+      - ENVIRONMENT=production
       - APP_HOST=0.0.0.0
       - APP_PORT=8000
-      - DATABASE_URL=postgresql+asyncpg://${POSTGRES_USER:-hft_user}:${POSTGRES_PASSWORD:-hft_secure_dev_2026}@postgres:5432/${POSTGRES_DB:-portfolio_risk}
-      - SECRET_KEY=${SECRET_KEY:-local_production_key_2026}
+      - DATABASE_URL=postgresql+asyncpg://${POSTGRES_USER:-hft_user}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set}@postgres:5432/${POSTGRES_DB:-portfolio_risk}
+      - SECRET_KEY=${SECRET_KEY:?SECRET_KEY must be set in environment}
+      - API_KEY_ADMIN=${API_KEY_ADMIN:?API_KEY_ADMIN must be set in environment}
+      - API_KEY_OPERATOR=${API_KEY_OPERATOR:?API_KEY_OPERATOR must be set in environment}
+      - API_KEY_READ_ONLY=${API_KEY_READ_ONLY:?API_KEY_READ_ONLY must be set in environment}
     ports:
       - "8000:8000"
     restart: unless-stopped

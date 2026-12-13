@@ -769,10 +769,12 @@ class LiquidityDashboardService:
                     snap = (await self.db.execute(select(PositionSnapshot).where(
                         PositionSnapshot.position_id == book.position_id
                     ).order_by(desc(PositionSnapshot.snapshot_version)).limit(1))).scalar_one_or_none()
-                    qty = snap.net_signed_quantity if snap else Decimal(0)
+                    mark = next((v for v in vals if v.account_id == book.account_id and v.listing_id == book.listing_id), None)
+                    if mark is None and vals:
+                        mark = next((v for v in vals if v.account_id == book.account_id), None)
+                    qty = snap.net_signed_quantity if snap is not None else (mark.signed_quantity if mark is not None else Decimal(0))
                     is_member = True
                     pos_shares += qty
-                    mark = next((v for v in vals if v.account_id == book.account_id and v.listing_id == book.listing_id), None)
                     price = quote.mid_price
                     if price is None and mark is not None and mark.signed_quantity:
                         price = abs(mark.signed_market_value_native / mark.signed_quantity)
@@ -923,16 +925,23 @@ class LiquidityDashboardService:
         holdings: List[HoldingLiquiditySummary] = []
 
         quantities = {}
+        val_by_key = {(v.instrument_id, v.account_id): v for v in valuations}
         books = (await self.db.execute(select(PositionBook).where(PositionBook.portfolio_id == portfolio_id))).scalars().all()
-        book_instruments = {book.instrument_id for book in books}
+        book_instruments = set()
         for book in books:
             if book.position_status == PositionStatus.CLOSED:
                 continue
             snap = (await self.db.execute(select(PositionSnapshot).where(
                 PositionSnapshot.position_id == book.position_id
             ).order_by(desc(PositionSnapshot.snapshot_version)).limit(1))).scalar_one_or_none()
-            quantity = snap.net_signed_quantity if snap else Decimal(0)
-            quantities[book.instrument_id] = quantities.get(book.instrument_id, Decimal(0)) + quantity
+            if snap is not None:
+                book_instruments.add(book.instrument_id)
+                quantities[book.instrument_id] = quantities.get(book.instrument_id, Decimal(0)) + snap.net_signed_quantity
+            else:
+                val = val_by_key.get((book.instrument_id, book.account_id))
+                if val is not None:
+                    book_instruments.add(book.instrument_id)
+                    quantities[book.instrument_id] = quantities.get(book.instrument_id, Decimal(0)) + val.signed_quantity
         for valuation in valuations:
             if valuation.instrument_id not in book_instruments:
                 quantities[valuation.instrument_id] = quantities.get(valuation.instrument_id, Decimal(0)) + valuation.signed_quantity

@@ -1,0 +1,10 @@
+[run]
+source = backend/app
+omit =
+    */tests/*
+    */__pycache__/*
+
+[report]
+show_missing = True
+skip_covered = True
+precision = 1

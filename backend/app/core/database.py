@@ -27,10 +27,34 @@ AsyncSessionLocal = async_sessionmaker(
 
 Base = declarative_base()
 
+_MODELS_IMPORTED = False
+_INITIALIZED_DB_URLS: set[str] = set()
 
-async def init_db() -> None:
-    """Initialize database tables."""
-    # Ensure all models are imported before creating tables
+
+async def init_db(force: bool = False) -> None:
+    """Initialize database tables idempotently."""
+    global _MODELS_IMPORTED
+    if not _MODELS_IMPORTED:
+        _import_all_models()
+        _MODELS_IMPORTED = True
+
+    db_key = str(engine.url)
+    if not force and db_key in _INITIALIZED_DB_URLS and engine.dialect.name == "sqlite":
+        async with engine.connect() as conn:
+            from sqlalchemy import text
+            res = await conn.execute(text("SELECT count(*) FROM sqlite_master WHERE type='table'"))
+            existing_count = res.scalar_one() or 0
+            if existing_count >= len(Base.metadata.tables):
+                return
+
+    async with engine.begin() as conn:
+        await conn.run_sync(Base.metadata.create_all)
+        await conn.run_sync(_ensure_additive_columns)
+    _INITIALIZED_DB_URLS.add(db_key)
+
+
+def _import_all_models() -> None:
+    """Ensure all SQLAlchemy models are registered on Base.metadata."""
     import backend.app.modules.feed_registry.models  # noqa: F401
     import backend.app.modules.market_data_ingestion.persistence.models  # noqa: F401
     import backend.app.modules.market_data_quality.missing_data.models  # noqa: F401
@@ -180,30 +204,29 @@ async def init_db() -> None:
     import backend.app.modules.operational_resilience.scale_and_latency  # noqa: F401
     import backend.app.modules.operational_resilience.production_ops  # noqa: F401
     import backend.app.modules.market_data_quality.reconciliation.control_totals  # noqa: F401
-    async with engine.begin() as conn:
-        await conn.run_sync(Base.metadata.create_all)
-        await conn.run_sync(_ensure_additive_columns)
+    _ensure_models_imported_tail = True
 
 
 def _ensure_additive_columns(sync_conn) -> None:
     """Idempotently add new nullable/defaulted columns to existing tables."""
     from sqlalchemy import inspect, text
 
+    ts_type = "TIMESTAMP" if sync_conn.dialect.name == "postgresql" else "DATETIME"
     inspector = inspect(sync_conn)
     additions = {
         "corporate_actions": [
             ("validation_status", "VARCHAR(32) NOT NULL DEFAULT 'VERIFIED'"),
             ("dedup_key", "VARCHAR(128)"),
-            ("source_publication_time", "DATETIME"),
-            ("source_ingestion_time", "DATETIME"),
-            ("knowledge_from", "DATETIME"),
-            ("knowledge_to", "DATETIME"),
+            ("source_publication_time", ts_type),
+            ("source_ingestion_time", ts_type),
+            ("knowledge_from", ts_type),
+            ("knowledge_to", ts_type),
         ],
         "external_identifier_mappings": [
             ("confidence_score", "FLOAT DEFAULT 1.0"),
             ("review_status", "VARCHAR(32) NOT NULL DEFAULT 'AUTO_VERIFIED'"),
             ("approved_by", "VARCHAR(64)"),
-            ("approved_at", "DATETIME"),
+            ("approved_at", ts_type),
         ],
     }
     existing_tables = set(inspector.get_table_names())
