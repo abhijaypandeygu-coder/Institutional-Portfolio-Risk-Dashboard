@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
-import { LayoutDashboard, ShieldAlert, ChartNoAxesCombined, FlaskConical, Cable, Database, Scale, BarChart3, Coins, Cpu, Search, Command, ChevronDown, PanelLeft, UserRound } from 'lucide-react';
-export type DashboardView = 'overview' | 'alerts' | 'liquidity' | 'stress' | 'providers' | 'coverage' | 'risk_framework' | 'factor_benchmark' | 'valuation' | 'calculations' | 'profile';
+import { LayoutDashboard, ShieldAlert, ShieldCheck, ChartNoAxesCombined, FlaskConical, Cable, Database, Scale, BarChart3, Coins, Cpu, Search, Command, ChevronDown, PanelLeft, UserRound } from 'lucide-react';
+export type DashboardView = 'overview' | 'alerts' | 'liquidity' | 'stress' | 'providers' | 'coverage' | 'data_quality' | 'risk_framework' | 'factor_benchmark' | 'valuation' | 'calculations' | 'profile';
 const views = [
   { id: 'overview', name: 'Overview', icon: LayoutDashboard },
   { id: 'alerts', name: 'Risk Alerts', icon: ShieldAlert },
@@ -8,6 +8,7 @@ const views = [
   { id: 'stress', name: 'Stress Testing', icon: FlaskConical },
   { id: 'providers', name: 'Data Feeds', icon: Cable },
   { id: 'coverage', name: 'Data Coverage', icon: Database },
+  { id: 'data_quality', name: 'Data Quality', icon: ShieldCheck },
   { id: 'risk_framework', name: 'Risk Framework', icon: Scale },
   { id: 'factor_benchmark', name: 'Factors & Attribution', icon: BarChart3 },
   { id: 'valuation', name: 'Cross-Asset Valuation', icon: Coins },

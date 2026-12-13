@@ -35,6 +35,7 @@ import { RiskMethodologyPage } from './modules/dashboard/RiskMethodologyPage';
 import { FactorBenchmarkPage } from './modules/dashboard/FactorBenchmarkPage';
 import { CrossAssetValuationPage } from './modules/dashboard/CrossAssetValuationPage';
 import { CalculationMonitorPage } from './modules/dashboard/CalculationMonitorPage';
+import { DataQualityPage } from './modules/dashboard/DataQualityPage';
 import { PortfolioOverviewPage } from './modules/dashboard/portfolio-overview/PortfolioOverviewPage';
 import { AlertsDashboardPage } from './modules/dashboard/alerts-dashboard/AlertsDashboardPage';
 import { LiquidityDashboardPage } from './modules/dashboard/liquidity-dashboard/LiquidityDashboardPage';
@@ -266,6 +267,7 @@ export const App: React.FC = () => {
               {activeTab === 'stress' && <StressTestingDashboardPage portfolioId={selectedPortfolio} />}
               {activeTab === 'providers' && <ExternalProvidersPage />}
               {activeTab === 'coverage' && <DataCoveragePage />}
+              {activeTab === 'data_quality' && <DataQualityPage />}
               {activeTab === 'risk_framework' && <RiskMethodologyPage portfolioId={selectedPortfolio} />}
               {activeTab === 'factor_benchmark' && <FactorBenchmarkPage portfolioId={selectedPortfolio} />}
               {activeTab === 'valuation' && <CrossAssetValuationPage />}

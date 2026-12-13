@@ -361,6 +361,21 @@ from backend.app.modules.cross_asset_valuation.router import (
 from backend.app.modules.calculation_engine.router import (
     router as calculation_engine_router,
 )
+from backend.app.modules.market_data_quality.rule_registry.router import (
+    router as dq_rule_registry_router,
+)
+from backend.app.modules.market_data_quality.sequence_completeness.router import (
+    router as dq_sequence_router,
+)
+from backend.app.modules.market_data_quality.source_authority.router import (
+    router as dq_source_authority_router,
+)
+from backend.app.modules.market_data_quality.reconciliation.router import (
+    router as dq_reconciliation_router,
+)
+from backend.app.modules.market_data_quality.overrides.router import (
+    router as dq_overrides_router,
+)
 
 
 @asynccontextmanager
@@ -555,6 +570,11 @@ app.include_router(active_risk_router)
 app.include_router(attribution_router)
 app.include_router(cross_asset_valuation_router)
 app.include_router(calculation_engine_router)
+app.include_router(dq_rule_registry_router)
+app.include_router(dq_sequence_router)
+app.include_router(dq_source_authority_router)
+app.include_router(dq_reconciliation_router)
+app.include_router(dq_overrides_router)
 
 
 @app.get("/health", tags=["System"])
