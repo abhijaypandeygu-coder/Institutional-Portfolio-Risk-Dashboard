@@ -176,6 +176,7 @@ async def init_db() -> None:
     import backend.app.modules.data_governance.institutional_controls  # noqa: F401
     import backend.app.modules.data_governance.config_control  # noqa: F401
     import backend.app.modules.risk_limits.ownership_governance  # noqa: F401
+    import backend.app.modules.risk_governance.governance_controls  # noqa: F401
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
         await conn.run_sync(_ensure_additive_columns)
