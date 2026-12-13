@@ -31,7 +31,8 @@ jobs:
             backend/tests/integration/test_institutional_controls.py \
             backend/tests/integration/test_risk_model_governance_m21.py \
             backend/tests/integration/test_scale_and_latency_m30.py \
-            backend/tests/integration/test_production_operations_m28.py -v
+            backend/tests/integration/test_production_operations_m28.py \
+            backend/tests/integration/test_documentation_integrity.py -v
       - name: Verify FastAPI app boot & routes
         run: python -c "from backend.app.main import app; assert len(app.routes) > 1000"
 
