@@ -171,6 +171,7 @@ async def init_db() -> None:
     import backend.app.modules.quality_validation.verification_and_shadow  # noqa: F401
     import backend.app.modules.dashboard_visualization.explainable_ux.contracts  # noqa: F401
     import backend.app.modules.risk_governance.methodologies.models  # noqa: F401
+    import backend.app.modules.portfolio_management.accounting_ledger.models  # noqa: F401
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
         await conn.run_sync(_ensure_additive_columns)
