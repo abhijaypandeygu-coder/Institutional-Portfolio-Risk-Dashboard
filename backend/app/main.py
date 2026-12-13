@@ -397,6 +397,9 @@ from backend.app.modules.quality_validation.router import (
 from backend.app.modules.dashboard_visualization.explainable_ux.router import (
     router as explainable_ux_router,
 )
+from backend.app.modules.risk_governance.methodologies.router import (
+    router as methodologies_router,
+)
 
 
 @asynccontextmanager
@@ -603,6 +606,7 @@ app.include_router(enterprise_security_router)
 app.include_router(operational_resilience_router)
 app.include_router(quality_validation_router)
 app.include_router(explainable_ux_router)
+app.include_router(methodologies_router)
 
 
 @app.get("/health", tags=["System"])

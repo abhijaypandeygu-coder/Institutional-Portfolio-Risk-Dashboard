@@ -41,6 +41,7 @@ import { EnterpriseSecurityPage } from './modules/dashboard/EnterpriseSecurityPa
 import { OperationalResiliencePage } from './modules/dashboard/OperationalResiliencePage';
 import { TestingValidationPage } from './modules/dashboard/TestingValidationPage';
 import { ExplainableRiskPage } from './modules/dashboard/ExplainableRiskPage';
+import { MethodologyGovernancePage } from './modules/dashboard/MethodologyGovernancePage';
 import { PortfolioOverviewPage } from './modules/dashboard/portfolio-overview/PortfolioOverviewPage';
 import { AlertsDashboardPage } from './modules/dashboard/alerts-dashboard/AlertsDashboardPage';
 import { LiquidityDashboardPage } from './modules/dashboard/liquidity-dashboard/LiquidityDashboardPage';
@@ -282,6 +283,7 @@ export const App: React.FC = () => {
 {activeTab === 'resilience' && <OperationalResiliencePage />}
 {activeTab === 'validation' && <TestingValidationPage />}
 {activeTab === 'explainable_ux' && <ExplainableRiskPage portfolioId={selectedPortfolio} />}
+{activeTab === 'methodologies' && <MethodologyGovernancePage />}
             </ErrorBoundary>
           </div>
         )}
