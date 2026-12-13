@@ -36,6 +36,7 @@ import { FactorBenchmarkPage } from './modules/dashboard/FactorBenchmarkPage';
 import { CrossAssetValuationPage } from './modules/dashboard/CrossAssetValuationPage';
 import { CalculationMonitorPage } from './modules/dashboard/CalculationMonitorPage';
 import { DataQualityPage } from './modules/dashboard/DataQualityPage';
+import { GovernanceCompliancePage } from './modules/dashboard/GovernanceCompliancePage';
 import { PortfolioOverviewPage } from './modules/dashboard/portfolio-overview/PortfolioOverviewPage';
 import { AlertsDashboardPage } from './modules/dashboard/alerts-dashboard/AlertsDashboardPage';
 import { LiquidityDashboardPage } from './modules/dashboard/liquidity-dashboard/LiquidityDashboardPage';
@@ -272,6 +273,7 @@ export const App: React.FC = () => {
               {activeTab === 'factor_benchmark' && <FactorBenchmarkPage portfolioId={selectedPortfolio} />}
               {activeTab === 'valuation' && <CrossAssetValuationPage />}
               {activeTab === 'calculations' && <CalculationMonitorPage />}
+              {activeTab === 'governance' && <GovernanceCompliancePage />}
             </ErrorBoundary>
           </div>
         )}

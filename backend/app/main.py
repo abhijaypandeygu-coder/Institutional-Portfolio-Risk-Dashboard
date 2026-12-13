@@ -376,6 +376,15 @@ from backend.app.modules.market_data_quality.reconciliation.router import (
 from backend.app.modules.market_data_quality.overrides.router import (
     router as dq_overrides_router,
 )
+from backend.app.modules.data_governance.router import (
+    router as data_governance_router,
+)
+from backend.app.modules.risk_governance.model_inventory.router import (
+    router as model_inventory_router,
+)
+from backend.app.modules.regulatory_reporting.router import (
+    router as regulatory_reporting_router,
+)
 
 
 @asynccontextmanager
@@ -575,6 +584,9 @@ app.include_router(dq_sequence_router)
 app.include_router(dq_source_authority_router)
 app.include_router(dq_reconciliation_router)
 app.include_router(dq_overrides_router)
+app.include_router(data_governance_router)
+app.include_router(model_inventory_router)
+app.include_router(regulatory_reporting_router)
 
 
 @app.get("/health", tags=["System"])
