@@ -23,9 +23,16 @@ class CorporateActionType(str, enum.Enum):
     STOCK_DIVIDEND = "STOCK_DIVIDEND"
     STOCK_SPLIT = "STOCK_SPLIT"
     REVERSE_SPLIT = "REVERSE_SPLIT"
+    RIGHTS_ISSUE = "RIGHTS_ISSUE"
     BONUS_ISSUE = "BONUS_ISSUE"
     MERGER = "MERGER"
+    ACQUISITION = "ACQUISITION"
     SPINOFF = "SPINOFF"
+    TENDER_OFFER = "TENDER_OFFER"
+    BUYBACK = "BUYBACK"
+    SYMBOL_CHANGE = "SYMBOL_CHANGE"
+    ISIN_CHANGE = "ISIN_CHANGE"
+    DELISTING = "DELISTING"
     CONVERSION = "CONVERSION"
     CANCELLATION = "CANCELLATION"
 
@@ -86,6 +93,12 @@ class CorporateAction(Base):
     current_version: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
     source_name: Mapped[str] = mapped_column(String(64), nullable=False, default="MANUAL")
     source_reference_id: Mapped[Optional[str]] = mapped_column(String(128), nullable=True)
+    validation_status: Mapped[str] = mapped_column(String(32), default="VERIFIED", nullable=False)
+    dedup_key: Mapped[Optional[str]] = mapped_column(String(128), unique=True, nullable=True, index=True)
+    source_publication_time: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
+    source_ingestion_time: Mapped[Optional[datetime]] = mapped_column(DateTime, default=datetime.utcnow, nullable=True)
+    knowledge_from: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, nullable=False)
+    knowledge_to: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
     description: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, nullable=False)

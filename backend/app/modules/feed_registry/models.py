@@ -27,10 +27,17 @@ from backend.app.core.database import Base
 
 class AssetClass(str, Enum):
     EQUITIES = "EQUITIES"
+    FIXED_INCOME = "FIXED_INCOME"
+    FX = "FX"
+    DERIVATIVES = "DERIVATIVES"
     FUTURES = "FUTURES"
     OPTIONS = "OPTIONS"
-    FX = "FX"
+    ETFS_FUNDS = "ETFS_FUNDS"
     COMMODITIES = "COMMODITIES"
+    PRIVATE_ASSETS = "PRIVATE_ASSETS"
+    ALTERNATIVES = "ALTERNATIVES"
+    BENCHMARKS_INDICES = "BENCHMARKS_INDICES"
+    ESG = "ESG"
 
 
 class FeedCategory(str, Enum):

@@ -30,6 +30,9 @@ import {
 } from 'lucide-react';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { ExternalProvidersPage } from './modules/dashboard/ExternalProvidersPage';
+import { DataCoveragePage } from './modules/dashboard/DataCoveragePage';
+import { RiskMethodologyPage } from './modules/dashboard/RiskMethodologyPage';
+import { FactorBenchmarkPage } from './modules/dashboard/FactorBenchmarkPage';
 import { PortfolioOverviewPage } from './modules/dashboard/portfolio-overview/PortfolioOverviewPage';
 import { AlertsDashboardPage } from './modules/dashboard/alerts-dashboard/AlertsDashboardPage';
 import { LiquidityDashboardPage } from './modules/dashboard/liquidity-dashboard/LiquidityDashboardPage';
@@ -260,6 +263,9 @@ export const App: React.FC = () => {
               )}
               {activeTab === 'stress' && <StressTestingDashboardPage portfolioId={selectedPortfolio} />}
               {activeTab === 'providers' && <ExternalProvidersPage />}
+              {activeTab === 'coverage' && <DataCoveragePage />}
+              {activeTab === 'risk_framework' && <RiskMethodologyPage portfolioId={selectedPortfolio} />}
+              {activeTab === 'factor_benchmark' && <FactorBenchmarkPage portfolioId={selectedPortfolio} />}
             </ErrorBoundary>
           </div>
         )}

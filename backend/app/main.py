@@ -308,6 +308,53 @@ from backend.app.modules.infrastructure_platform.logging.handlers.log_manager im
 from backend.app.modules.infrastructure_platform.logging.middleware.request_logging_middleware import (
     StructuredRequestLoggingMiddleware,
 )
+from backend.app.modules.feed_registry.coverage.router import router as data_coverage_router
+from backend.app.modules.instrument_reference_data.asset_class_specs.router import (
+    router as asset_class_specs_router,
+)
+from backend.app.modules.instrument_reference_data.benchmarks.router import (
+    router as benchmarks_router,
+)
+from backend.app.modules.instrument_reference_data.point_in_time.router import (
+    router as point_in_time_router,
+)
+from backend.app.modules.instrument_reference_data.esg.router import router as esg_router
+from backend.app.modules.market_reference_data.router import (
+    router as market_reference_router,
+)
+from backend.app.modules.portfolio_management.private_assets.router import (
+    router as private_assets_router,
+)
+from backend.app.modules.portfolio_management.accounting_coverage.router import (
+    router as accounting_coverage_router,
+)
+from backend.app.modules.risk_governance.parameters.router import (
+    router as risk_parameters_router,
+)
+from backend.app.modules.risk_governance.validation.router import (
+    router as risk_validation_router,
+)
+from backend.app.modules.derivatives_risk.router import (
+    router as derivatives_risk_router,
+)
+from backend.app.modules.credit_counterparty_risk.router import (
+    router as credit_counterparty_router,
+)
+from backend.app.modules.risk_governance.integrated_risk.router import (
+    router as integrated_risk_router,
+)
+from backend.app.modules.portfolio_analytics.benchmark_engine.router import (
+    router as benchmark_engine_router,
+)
+from backend.app.modules.portfolio_analytics.lookthrough.router import (
+    router as lookthrough_router,
+)
+from backend.app.modules.portfolio_analytics.active_risk.router import (
+    router as active_risk_router,
+)
+from backend.app.modules.portfolio_analytics.attribution.router import (
+    router as attribution_router,
+)
 
 
 @asynccontextmanager
@@ -483,6 +530,23 @@ app.include_router(liquidity_reports_router, prefix="/api/v1/reports/liquidity",
 app.include_router(export_engine_router, prefix="/api/v1", tags=["M14.06 - Export Engine"])
 app.include_router(audit_trail_router, prefix="/api/v1", tags=["M14.07 - Audit Trail"])
 app.include_router(report_archive_router, tags=["M14.08 - Historical Report Archive"])
+app.include_router(data_coverage_router)
+app.include_router(asset_class_specs_router)
+app.include_router(benchmarks_router)
+app.include_router(point_in_time_router)
+app.include_router(esg_router)
+app.include_router(market_reference_router)
+app.include_router(private_assets_router)
+app.include_router(accounting_coverage_router)
+app.include_router(risk_parameters_router)
+app.include_router(risk_validation_router)
+app.include_router(derivatives_risk_router)
+app.include_router(credit_counterparty_router)
+app.include_router(integrated_risk_router)
+app.include_router(benchmark_engine_router)
+app.include_router(lookthrough_router)
+app.include_router(active_risk_router)
+app.include_router(attribution_router)
 
 
 @app.get("/health", tags=["System"])

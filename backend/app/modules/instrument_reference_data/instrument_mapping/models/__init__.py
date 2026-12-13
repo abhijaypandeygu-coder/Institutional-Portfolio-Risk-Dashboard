@@ -25,6 +25,12 @@ class NamespaceType(str, enum.Enum):
     BROKER_SYMBOL = "BROKER_SYMBOL"
     BROKER_SECURITY_ID = "BROKER_SECURITY_ID"
     ISIN = "ISIN"
+    FIGI = "FIGI"
+    CUSIP = "CUSIP"
+    SEDOL = "SEDOL"
+    LEI = "LEI"
+    MIC = "MIC"
+    TICKER = "TICKER"
     OTHER = "OTHER"
 
 
@@ -123,6 +129,10 @@ class ExternalIdentifierMapping(Base):
     effective_to: Mapped[Optional[date]] = mapped_column(Date, nullable=True, index=True)
     recorded_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, nullable=False)
     mapping_version: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
+    confidence_score: Mapped[Optional[float]] = mapped_column(default=1.0, nullable=True)
+    review_status: Mapped[str] = mapped_column(String(32), default="AUTO_VERIFIED", nullable=False)
+    approved_by: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    approved_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
     source_reference: Mapped[Optional[str]] = mapped_column(String(128), nullable=True)
 
     namespace: Mapped["IdentifierNamespace"] = relationship("IdentifierNamespace", back_populates="mappings")

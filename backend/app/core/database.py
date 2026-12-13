@@ -138,8 +138,55 @@ async def init_db() -> None:
     import backend.app.modules.infrastructure_platform.testing_infrastructure.models.testing_models  # noqa: F401
     import backend.app.modules.infrastructure_platform.deployment.models.deployment_models  # noqa: F401
     import backend.app.modules.infrastructure_platform.operational_safety.models.safety_models  # noqa: F401
+    import backend.app.modules.feed_registry.coverage.models  # noqa: F401
+    import backend.app.modules.instrument_reference_data.asset_class_specs.models  # noqa: F401
+    import backend.app.modules.instrument_reference_data.benchmarks.models  # noqa: F401
+    import backend.app.modules.instrument_reference_data.point_in_time.models  # noqa: F401
+    import backend.app.modules.instrument_reference_data.esg.models  # noqa: F401
+    import backend.app.modules.market_reference_data.models  # noqa: F401
+    import backend.app.modules.portfolio_management.private_assets.models  # noqa: F401
+    import backend.app.modules.portfolio_management.accounting_coverage.models  # noqa: F401
+    import backend.app.modules.risk_governance.parameters.models  # noqa: F401
+    import backend.app.modules.risk_governance.validation.models  # noqa: F401
+    import backend.app.modules.derivatives_risk.models  # noqa: F401
+    import backend.app.modules.credit_counterparty_risk.models  # noqa: F401
+    import backend.app.modules.portfolio_analytics.attribution.models  # noqa: F401
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
+        await conn.run_sync(_ensure_additive_columns)
+
+
+def _ensure_additive_columns(sync_conn) -> None:
+    """Idempotently add new nullable/defaulted columns to existing tables."""
+    from sqlalchemy import inspect, text
+
+    inspector = inspect(sync_conn)
+    additions = {
+        "corporate_actions": [
+            ("validation_status", "VARCHAR(32) NOT NULL DEFAULT 'VERIFIED'"),
+            ("dedup_key", "VARCHAR(128)"),
+            ("source_publication_time", "DATETIME"),
+            ("source_ingestion_time", "DATETIME"),
+            ("knowledge_from", "DATETIME"),
+            ("knowledge_to", "DATETIME"),
+        ],
+        "external_identifier_mappings": [
+            ("confidence_score", "FLOAT DEFAULT 1.0"),
+            ("review_status", "VARCHAR(32) NOT NULL DEFAULT 'AUTO_VERIFIED'"),
+            ("approved_by", "VARCHAR(64)"),
+            ("approved_at", "DATETIME"),
+        ],
+    }
+    existing_tables = set(inspector.get_table_names())
+    for table_name, cols in additions.items():
+        if table_name not in existing_tables:
+            continue
+        existing_cols = {c["name"] for c in inspector.get_columns(table_name)}
+        for col_name, col_ddl in cols:
+            if col_name not in existing_cols:
+                sync_conn.execute(
+                    text(f"ALTER TABLE {table_name} ADD COLUMN {col_name} {col_ddl}")
+                )
 
 
 async def get_db() -> AsyncGenerator[AsyncSession, None]:
