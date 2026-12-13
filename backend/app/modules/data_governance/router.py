@@ -1,9 +1,13 @@
 """FastAPI Router for M22 Data Governance, Lineage, Certification, Approvals & Changes."""
-from typing import List
+from typing import Any, Dict, List, Optional
 from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.app.core.database import get_db
+from backend.app.modules.data_governance.evidence_and_audit import (
+    GovernanceAuditAndEvidenceService,
+)
 from backend.app.modules.data_governance.schemas import (
     ApprovalCreate,
     ApprovalDecisionRequest,
@@ -127,3 +131,61 @@ async def verify_change(
     change_id: str, payload: ChangeActionRequest, db: AsyncSession = Depends(get_db)
 ):
     return await DataGovernanceService.verify_change(db, change_id, payload.actor_id)
+
+
+class AuditEventCreateRequest(BaseModel):
+    event_type: str
+    event_category: str
+    actor_id: str
+    source_module: str
+    target_entity_type: str
+    target_entity_id: str
+    operation: str
+    reason: Optional[str] = None
+    before_state: Optional[Dict[str, Any]] = None
+    after_state: Optional[Dict[str, Any]] = None
+
+
+@router.post("/audit-events")
+async def record_governance_audit_event(
+    payload: AuditEventCreateRequest, db: AsyncSession = Depends(get_db)
+):
+    ev = await GovernanceAuditAndEvidenceService.record_audit_event(
+        db, **payload.model_dump()
+    )
+    return {
+        "event_id": ev.event_id,
+        "event_hash": ev.event_hash,
+        "prev_hash": ev.prev_hash,
+        "event_timestamp": ev.event_timestamp,
+    }
+
+
+@router.get("/audit-integrity/checks")
+async def verify_audit_integrity(db: AsyncSession = Depends(get_db)):
+    return await GovernanceAuditAndEvidenceService.verify_audit_chain(db)
+
+
+@router.get("/entities/{entity_type}/{entity_id}/audit-history")
+async def get_entity_audit_history(
+    entity_type: str, entity_id: str, db: AsyncSession = Depends(get_db)
+):
+    events = await GovernanceAuditAndEvidenceService.get_entity_audit_history(
+        db, entity_type, entity_id
+    )
+    return [
+        {
+            "event_id": e.event_id,
+            "event_type": e.event_type,
+            "actor_id": e.actor_id,
+            "operation": e.operation,
+            "event_hash": e.event_hash,
+            "event_timestamp": e.event_timestamp,
+        }
+        for e in events
+    ]
+
+
+@router.get("/calculations/{run_id}/provenance")
+async def get_calculation_provenance(run_id: str, db: AsyncSession = Depends(get_db)):
+    return await GovernanceAuditAndEvidenceService.get_calculation_provenance(db, run_id)

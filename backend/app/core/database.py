@@ -158,6 +158,7 @@ async def init_db() -> None:
     import backend.app.modules.market_data_quality.reconciliation.models  # noqa: F401
     import backend.app.modules.market_data_quality.overrides.models  # noqa: F401
     import backend.app.modules.data_governance.models  # noqa: F401
+    import backend.app.modules.data_governance.evidence_and_audit  # noqa: F401
     import backend.app.modules.risk_governance.model_inventory.models  # noqa: F401
     import backend.app.modules.regulatory_reporting.models  # noqa: F401
     async with engine.begin() as conn:

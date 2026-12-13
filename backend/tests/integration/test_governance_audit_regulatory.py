@@ -6,6 +6,8 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_asyn
 
 from backend.app.core.database import Base
 import backend.app.modules.data_governance.models  # noqa: F401
+import backend.app.modules.data_governance.evidence_and_audit  # noqa: F401
+import backend.app.modules.calculation_engine.models  # noqa: F401
 import backend.app.modules.risk_governance.model_inventory.models  # noqa: F401
 import backend.app.modules.regulatory_reporting.models  # noqa: F401
 
@@ -325,3 +327,84 @@ async def test_m23_regulatory_reporting_validation_sod_and_resubmission(db_sessi
         ReportSubmitRequest(submitted_by="cco_india", submission_evidence_ref="SEBI_ACK_2026_Q2_992_REV"),
     )
     assert rep2_resub.status == RegulatoryReportStatus.RESUBMITTED.value
+
+
+@pytest.mark.asyncio
+async def test_m22_audit_hash_chain_redaction_evidence_and_provenance(db_session: AsyncSession):
+    from backend.app.modules.calculation_engine.schemas import (
+        CalculationRunCompleteRequest,
+        CalculationRunSubmitRequest,
+    )
+    from backend.app.modules.calculation_engine.service import CalculationEngineService
+    from backend.app.modules.data_governance.evidence_and_audit import (
+        GovernanceAuditAndEvidenceService,
+    )
+
+    ev1 = await GovernanceAuditAndEvidenceService.record_audit_event(
+        db_session,
+        event_type="FEED_CREDENTIAL_UPDATE",
+        event_category="SECURITY_EVENT",
+        actor_id="admin_1",
+        source_module="M01",
+        target_entity_type="FEED",
+        target_entity_id="UPSTOX_FEED",
+        operation="UPDATE",
+        after_state={"api_key": "super_secret_123", "status": "ACTIVE"},
+    )
+    assert ev1.after_state["api_key"] == "[REDACTED]"
+
+    ev2 = await GovernanceAuditAndEvidenceService.record_audit_event(
+        db_session,
+        event_type="LIMIT_UPDATED",
+        event_category="CONTROL_DECISION",
+        actor_id="cro_1",
+        source_module="M18",
+        target_entity_type="FEED",
+        target_entity_id="UPSTOX_FEED",
+        operation="APPROVE",
+    )
+    assert ev2.prev_hash == ev1.event_hash
+
+    check = await GovernanceAuditAndEvidenceService.verify_audit_chain(db_session)
+    assert check["chain_intact"] is True
+    assert check["total_events_checked"] == 2
+
+    hist = await GovernanceAuditAndEvidenceService.get_entity_audit_history(
+        db_session, "FEED", "UPSTOX_FEED"
+    )
+    assert len(hist) == 2
+
+    art = await GovernanceAuditAndEvidenceService.register_evidence(
+        db_session,
+        target_entity_type="MODEL_VERSION",
+        target_entity_id="MVER_1",
+        file_name="validation_report.pdf",
+        media_type="application/pdf",
+        file_size_bytes=204800,
+        sha256_checksum="a" * 64,
+        storage_uri="evidence/models/MVER_1/validation_report.pdf",
+        uploaded_by="validator_1",
+        legal_hold=True,
+    )
+    assert art.legal_hold is True
+
+    run = await CalculationEngineService.submit_run(
+        db_session,
+        CalculationRunSubmitRequest(
+            calculation_type="PORTFOLIO_ES",
+            portfolio_id="PORT_1",
+            model_id="MDL_ES",
+            model_version="2.0.0",
+            random_seed=42,
+            input_references={"prices": "DSV_123"},
+        ),
+    )
+    await CalculationEngineService.start_run(db_session, run.run_id)
+    await CalculationEngineService.complete_run(
+        db_session, run.run_id, CalculationRunCompleteRequest(outputs_summary={"es_99": 32500.0})
+    )
+    prov = await GovernanceAuditAndEvidenceService.get_calculation_provenance(
+        db_session, run.run_id
+    )
+    assert prov["reproducibility_classification"] == "EXACT_REPRODUCTION_CAPABLE"
+    assert prov["snapshot"]["output_hash"] is not None
