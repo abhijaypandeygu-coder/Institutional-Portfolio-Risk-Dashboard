@@ -35,6 +35,9 @@ jobs:
       - name: Run fast isolated unit test gate
         run: |
           python -m pytest backend/tests/unit -v
+      - name: Run Tier 1 bug-fix, financial baseline & performance regression gate
+        run: |
+          python -m pytest backend/tests/regression backend/tests/performance --junitxml=junit-regression.xml -v
       - name: Run PostgreSQL Alembic migration & dialect integration gate
         env:
           TEST_POSTGRES_URL: postgresql+asyncpg://test_user:test_integration_password_2026@localhost:5432/portfolio_risk_test
@@ -58,6 +61,7 @@ jobs:
           name: backend-test-reports
           path: |
             coverage.xml
+            junit-regression.xml
             junit-contracts.xml
             junit-integration.xml
       - name: Verify FastAPI app boot & routes

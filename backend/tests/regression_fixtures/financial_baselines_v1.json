@@ -1,0 +1,72 @@
+{
+  "corpus_version": "1.0.0",
+  "approval_policy": "INDEPENDENT_KNOWN_ANSWER_REQUIRED_FOR_BASELINE_UPDATES",
+  "fixtures": [
+    {
+      "fixture_id": "REG-FIN-EXPOSURE-001",
+      "module": "M11",
+      "methodology": "METH_EXP_GROSS_NET_V1",
+      "currency": "MIXED_BASE",
+      "expected": {
+        "long_exposure": "4955500.0",
+        "short_exposure": "782000.0",
+        "gross_exposure": "5737500.0",
+        "net_exposure": "4173500.0"
+      }
+    },
+    {
+      "fixture_id": "REG-FIN-BOND-ZCB-002",
+      "module": "M09",
+      "methodology": "METH_BOND_DCF_V1",
+      "currency": "USD",
+      "inputs": {
+        "face_value": 1000.0,
+        "coupon_rate": 0.0,
+        "years_to_maturity": 2.0,
+        "yield_to_maturity": 0.05,
+        "frequency": 0
+      },
+      "expected": {
+        "dirty_price": 907.0294784580499,
+        "macaulay_duration": 2.0
+      },
+      "abs_tolerance": 1e-9
+    },
+    {
+      "fixture_id": "REG-FIN-BSM-CALL-003",
+      "module": "M09/M14",
+      "methodology": "METH_BSM_GREEKS_V1",
+      "currency": "USD",
+      "inputs": {
+        "spot": 100.0,
+        "strike": 100.0,
+        "time_to_expiry_years": 1.0,
+        "risk_free_rate": 0.05,
+        "volatility": 0.20,
+        "option_type": "CALL",
+        "dividend_yield": 0.0
+      },
+      "expected": {
+        "price": 10.450583572185565
+      },
+      "abs_tolerance": 1e-8
+    },
+    {
+      "fixture_id": "REG-FIN-DIV-FACTOR-004",
+      "module": "M05",
+      "methodology": "CORP_ACTION_CASH_DIV_NET",
+      "currency": "INR",
+      "inputs": {
+        "pre_event_price": "2500.00",
+        "dividend_amount": "25.00",
+        "withholding_tax_rate": "0.10",
+        "use_net_basis": true
+      },
+      "expected": {
+        "effective_dividend": "22.500",
+        "price_factor": "0.991000000000",
+        "quantity_factor": "1.000000000000"
+      }
+    }
+  ]
+}

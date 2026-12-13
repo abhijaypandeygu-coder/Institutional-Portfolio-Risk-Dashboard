@@ -184,10 +184,10 @@ async def run_factor_scenario(
 @router.get("/portfolios/{portfolio_id}/coverage", response_model=PortfolioCoverageSummaryResponse)
 async def get_portfolio_model_coverage(
     portfolio_id: str,
-    as_of_date: date = Query(default=date.today),
+    as_of_date: Optional[date] = Query(default=None),
     db: AsyncSession = Depends(get_db),
 ):
     """Inspect holding-level model coverage, absolute weights, and missing factor diagnostics."""
     service = SystematicRiskService(db)
-    return await service.get_portfolio_coverage_summary(portfolio_id, as_of_date)
+    return await service.get_portfolio_coverage_summary(portfolio_id, as_of_date or date.today())
 
