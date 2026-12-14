@@ -6,7 +6,6 @@ effective number of equally weighted groups, cross-dimension aggregations (instr
 issuer, sector, industry, country, region), trend analysis, and policy threshold evaluation.
 """
 
-import uuid
 from datetime import datetime, timezone
 from decimal import Decimal, ROUND_HALF_UP
 from typing import Optional, List, Dict, Any, Tuple
@@ -24,16 +23,7 @@ from backend.app.modules.risk_management.concentration_analytics.models import (
     ConcentrationTrendStatus,
     ConcentrationInterpretationLevel,
 )
-from backend.app.modules.risk_management.concentration_analytics.schemas import (
-    ConcentrationCalculateRequest,
-    ConcentrationSummaryResponse,
-    ConcentrationContributorItemResponse,
-    ConcentrationRatiosResponse,
-    ConcentrationHHIResponse,
-    ConcentrationComparisonResponse,
-    ConcentrationPolicyCreateRequest,
-    ConcentrationPolicyResponse,
-)
+from backend.app.modules.risk_management.concentration_analytics.schemas import ConcentrationCalculateRequest, ConcentrationSummaryResponse, ConcentrationContributorItemResponse, ConcentrationComparisonResponse, ConcentrationPolicyCreateRequest, ConcentrationPolicyResponse
 from backend.app.modules.risk_management.concentration_analytics.repositories.repository import (
     ConcentrationRepository,
 )
@@ -86,7 +76,7 @@ class ConcentrationAnalyticsService:
         and exposure basis without duplicating upstream calculations.
         """
         # Step 1: Collect underlying grouped exposures
-        grouped_exposures, unknown_exposure_amt, total_exp_coverage = await self._build_grouped_exposure_universe(req)
+        grouped_exposures, unknown_exposure_amt, _ = await self._build_grouped_exposure_universe(req)
 
         # Step 2: Determine exposure magnitude based on exposure_basis
         # Returns list of dicts: {"group_id": ..., "group_key": ..., "group_name": ..., "long": ..., "short": ..., "net": ..., "gross": ..., "value": Decimal, "status": ...}
@@ -353,7 +343,7 @@ class ConcentrationAnalyticsService:
         """
         dim = req.grouping_dimension
         unknown_amt = Decimal("0.0")
-        total_coverage = Decimal("1.0")
+        Decimal("1.0")
 
         # 1. INSTRUMENT & ISSUER: Consume M06.04
         if dim in (ConcentrationGroupingDimension.INSTRUMENT, ConcentrationGroupingDimension.ISSUER):

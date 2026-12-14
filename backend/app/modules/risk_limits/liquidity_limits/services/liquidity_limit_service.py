@@ -13,7 +13,7 @@ from datetime import datetime
 from decimal import Decimal
 import time
 import uuid
-from typing import List, Dict, Any, Optional
+from typing import List, Dict, Optional
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -26,29 +26,11 @@ from backend.app.modules.risk_limits.liquidity_limits.models.liquidity_limit_mod
     LiquidityLimitBreachEvent,
     LiquidityDataExceptionRecord,
 )
-from backend.app.modules.risk_limits.liquidity_limits.schemas.liquidity_limit_schemas import (
-    LiquidityLimitConfigCreate,
-    LiquidityProfileCreate,
-    LiquidityAssignmentCreate,
-    LiquidityEvaluationRequest,
-    PositionLiquidityInput,
-    ProposedOrderLiquidityRequest,
-    ProposedOrderLiquidityResponse,
-)
+from backend.app.modules.risk_limits.liquidity_limits.schemas.liquidity_limit_schemas import LiquidityLimitConfigCreate, LiquidityProfileCreate, LiquidityAssignmentCreate, LiquidityEvaluationRequest, ProposedOrderLiquidityRequest, ProposedOrderLiquidityResponse
 from backend.app.modules.risk_limits.liquidity_limits.repositories.liquidity_limit_repository import (
     LiquidityLimitRepository,
 )
-from backend.app.modules.risk_limits.liquidity_limits.calculations.liquidity_limit_math import (
-    calculate_adv,
-    calculate_adtv,
-    calculate_liquidation_horizon,
-    calculate_liquidation_cost_metrics,
-    evaluate_minimum_limit,
-    evaluate_maximum_limit,
-    apply_stressed_liquidity_shocks,
-    calculate_liquidity_headroom_and_capacity,
-    simulate_proposed_order,
-)
+from backend.app.modules.risk_limits.liquidity_limits.calculations.liquidity_limit_math import calculate_adv, calculate_liquidation_horizon, calculate_liquidation_cost_metrics, evaluate_minimum_limit, evaluate_maximum_limit, apply_stressed_liquidity_shocks, simulate_proposed_order
 
 
 class LiquidityLimitService:
@@ -246,7 +228,7 @@ class LiquidityLimitService:
 
         for pos in request.positions:
             pos_side = pos.position_side.upper()
-            abs_qty = abs(pos.quantity)
+            abs(pos.quantity)
             pos_notional = abs(pos.market_value)
             est_cost = pos.estimated_liquidation_cost
 

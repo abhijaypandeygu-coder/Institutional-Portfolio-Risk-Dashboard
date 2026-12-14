@@ -16,7 +16,7 @@ import json
 import uuid
 from datetime import datetime, timezone
 from decimal import Decimal, ROUND_HALF_UP
-from typing import Dict, List, Any, Optional
+from typing import Dict, List, Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -44,17 +44,7 @@ from ..models.crash_models import (
     MarketCrashWarning,
     MarketCrashAuditLog
 )
-from ..schemas.crash_schemas import (
-    MarketCrashScenarioCreate,
-    MarketCrashScenarioResponse,
-    BenchmarkShockConfig,
-    NonlinearParameterConfig,
-    SimulationExecutionRequest,
-    SimulationSummaryResponse,
-    PositionResultResponse,
-    AttributionResultResponse,
-    WarningResponse
-)
+from ..schemas.crash_schemas import MarketCrashScenarioCreate, MarketCrashScenarioResponse, NonlinearParameterConfig, SimulationExecutionRequest, SimulationSummaryResponse, PositionResultResponse, AttributionResultResponse, WarningResponse
 from ..repositories.crash_repository import MarketCrashRepository
 
 

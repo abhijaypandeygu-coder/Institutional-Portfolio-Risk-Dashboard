@@ -40,13 +40,7 @@ from backend.app.modules.risk_limits.position_limits.schemas.position_limit_sche
 from backend.app.modules.risk_limits.position_limits.repositories.position_limit_repository import (
     PositionLimitRepository,
 )
-from backend.app.modules.risk_limits.position_limits.calculations.position_limit_math import (
-    calculate_position_weight,
-    calculate_directional_exposure,
-    calculate_limit_utilization,
-    aggregate_issuer_exposures,
-    simulate_proposed_order,
-)
+from backend.app.modules.risk_limits.position_limits.calculations.position_limit_math import calculate_position_weight, calculate_limit_utilization, aggregate_issuer_exposures, simulate_proposed_order
 
 
 class PositionLimitService:

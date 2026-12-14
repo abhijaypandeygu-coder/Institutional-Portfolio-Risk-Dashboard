@@ -4,7 +4,6 @@ Includes ISIN format/checksum validation, lifecycle states, and identification p
 """
 import re
 from enum import Enum
-from typing import Optional
 
 
 class InstrumentType(str, Enum):

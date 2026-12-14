@@ -12,7 +12,7 @@ Implements:
 from datetime import date
 from decimal import Decimal
 import math
-from typing import List, Tuple, Dict, Any, Optional
+from typing import List, Tuple, Dict, Any
 import numpy as np
 
 from backend.app.modules.market_risk.covariance.models import (
@@ -211,7 +211,6 @@ def repair_covariance_psd(
     """
     from backend.app.modules.market_risk.correlation.calculations.correlation_math import repair_psd_matrix
 
-    n = raw_matrix.shape[0]
     std_devs = np.sqrt(np.maximum(np.diag(raw_matrix), 1e-12))
     d_inv = 1.0 / std_devs
     
@@ -221,7 +220,7 @@ def repair_covariance_psd(
     raw_corr = 0.5 * (raw_corr + raw_corr.T)
 
     # Repair correlation
-    repaired_corr, t_info = repair_psd_matrix(raw_corr, method="EIGENVALUE_CLIPPING")
+    repaired_corr, _ = repair_psd_matrix(raw_corr, method="EIGENVALUE_CLIPPING")
 
     # Reconstruct covariance: Sigma* = D R* D
     repaired_cov = repaired_corr * np.outer(std_devs, std_devs)

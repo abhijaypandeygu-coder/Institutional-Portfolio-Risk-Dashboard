@@ -4,7 +4,7 @@ Pydantic v2 schemas for M12.05 — Alert Prioritization.
 
 from datetime import datetime
 from decimal import Decimal
-from typing import Optional, List, Dict, Any
+from typing import Optional, Dict, Any
 from pydantic import BaseModel, ConfigDict, Field
 
 

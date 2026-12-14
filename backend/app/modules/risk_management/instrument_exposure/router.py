@@ -4,9 +4,8 @@ Provides endpoints for calculating portfolio/group instrument exposures,
 querying summaries, rankings, comparisons, dominant holdings, and settings.
 """
 
-from datetime import datetime
-from typing import Optional, List
-from fastapi import APIRouter, Depends, HTTPException, Query, Path
+from typing import List
+from fastapi import APIRouter, Depends, Query, Path
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.app.core.database import get_db
@@ -14,14 +13,7 @@ from backend.app.modules.risk_management.instrument_exposure.models import (
     ExposureWeightBasis,
     ExposureRankingBasis,
 )
-from backend.app.modules.risk_management.instrument_exposure.schemas import (
-    InstrumentExposureCalculateRequest,
-    InstrumentExposureSummaryResponse,
-    InstrumentExposureItemResponse,
-    InstrumentExposureRankingsResponse,
-    InstrumentExposureComparisonResponse,
-    InstrumentExposureSettingsSchema,
-)
+from backend.app.modules.risk_management.instrument_exposure.schemas import InstrumentExposureCalculateRequest, InstrumentExposureSummaryResponse, InstrumentExposureItemResponse, InstrumentExposureRankingsResponse, InstrumentExposureComparisonResponse
 from backend.app.modules.risk_management.instrument_exposure.services.service import (
     InstrumentExposureService,
 )

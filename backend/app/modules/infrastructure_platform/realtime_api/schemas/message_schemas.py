@@ -1,8 +1,7 @@
 import enum
 from datetime import datetime, timezone
-from decimal import Decimal
-from typing import Optional, Dict, Any, List, Union
-from pydantic import BaseModel, Field, ConfigDict
+from typing import Optional, Dict, Any, List
+from pydantic import BaseModel, Field
 
 
 class RealtimeChannelType(str, enum.Enum):

@@ -6,12 +6,10 @@ sectors, industries, portfolio gross/net, countries, and regions.
 Calculates utilization, headroom, warning/breach states, and records breach audit histories.
 """
 
-import uuid
 from datetime import datetime, timezone
 from decimal import Decimal, ROUND_HALF_UP
-from typing import Optional, List, Dict, Any, Tuple
+from typing import List
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select
 
 from backend.app.modules.risk_management.exposure_limits.models import (
     ExposureLimitConfig,
@@ -24,16 +22,7 @@ from backend.app.modules.risk_management.exposure_limits.models import (
     ExposureLimitStatus,
     ExposureBreachEventType,
 )
-from backend.app.modules.risk_management.exposure_limits.schemas import (
-    ExposureLimitConfigCreateRequest,
-    ExposureLimitConfigResponse,
-    ExposureLimitEvaluateRequest,
-    ExposureLimitEvaluationItemResponse,
-    ExposureLimitEvaluationSummaryResponse,
-    ExposureLimitBreachHistoryItemResponse,
-    ExposureLimitSimulateRequest,
-    ExposureLimitSimulationResponse,
-)
+from backend.app.modules.risk_management.exposure_limits.schemas import ExposureLimitConfigCreateRequest, ExposureLimitConfigResponse, ExposureLimitEvaluateRequest, ExposureLimitEvaluationItemResponse, ExposureLimitEvaluationSummaryResponse, ExposureLimitSimulateRequest, ExposureLimitSimulationResponse
 from backend.app.modules.risk_management.exposure_limits.repositories.repository import (
     ExposureLimitRepository,
 )

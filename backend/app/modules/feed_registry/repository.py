@@ -2,10 +2,10 @@
 Module 01: Feed Registry & Configuration - Data Repository Layer.
 """
 from datetime import datetime, timezone
-from typing import Any, Dict, List, Optional
+from typing import List, Optional
 from uuid import UUID
 
-from sqlalchemy import delete, desc, func, select, update
+from sqlalchemy import desc, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 

@@ -2,8 +2,7 @@
 FastAPI router for M11.09 Pre-trade Risk Checks.
 """
 
-from typing import List, Optional
-from fastapi import APIRouter, Depends, Query, HTTPException
+from fastapi import APIRouter, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.app.core.database import get_db

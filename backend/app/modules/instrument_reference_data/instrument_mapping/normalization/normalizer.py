@@ -1,5 +1,4 @@
 import re
-from typing import Optional
 
 
 def normalize_identifier(

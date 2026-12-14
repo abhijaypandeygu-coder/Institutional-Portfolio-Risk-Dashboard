@@ -3,7 +3,7 @@ Release, Versioning, and Release Manifest Manager for M15.11.
 Maintains application version history, release manifests, and compatibility checks.
 """
 import uuid
-from typing import Dict, Any, List, Optional
+from typing import Dict, Any, List
 from datetime import datetime, timezone
 from backend.app.modules.infrastructure_platform.deployment.models.deployment_models import (
     ReleaseActivationStatus,

@@ -3,19 +3,12 @@ Module M07.01: Volatility Repository.
 Transaction-managed persistence for configurations, conventions, return series,
 volatility results, rolling series, and diagnostics.
 """
-from datetime import datetime, date
+from datetime import date
 from typing import List, Optional
-from sqlalchemy import select, and_, desc
+from sqlalchemy import select, desc
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from backend.app.modules.market_risk.historical_volatility.models import (
-    VolatilityAnnualizationConvention,
-    HistoricalVolatilityConfig,
-    HistoricalReturnObservation,
-    HistoricalVolatilityResult,
-    RollingVolatilityPoint,
-    VolatilityCalculationDiagnostic,
-)
+from backend.app.modules.market_risk.historical_volatility.models import VolatilityAnnualizationConvention, HistoricalVolatilityConfig, HistoricalVolatilityResult, RollingVolatilityPoint, VolatilityCalculationDiagnostic
 
 
 class VolatilityRepository:

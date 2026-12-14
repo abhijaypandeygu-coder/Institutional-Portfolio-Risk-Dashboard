@@ -4,7 +4,7 @@ Data access layer for groups, memberships, policies, overrides, consolidation ru
 """
 
 from datetime import datetime
-from typing import Optional, List, Sequence
+from typing import Optional, Sequence
 from sqlalchemy import select, and_, or_, desc, asc
 from sqlalchemy.ext.asyncio import AsyncSession
 from backend.app.modules.portfolio_management.multi_portfolio_management.models import (

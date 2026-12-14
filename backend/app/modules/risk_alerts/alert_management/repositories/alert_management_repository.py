@@ -3,9 +3,8 @@ Async SQLAlchemy repository for M12.06 — Alert Management.
 """
 
 from datetime import datetime
-from decimal import Decimal
 from typing import Optional, List, Dict, Any, Tuple
-from sqlalchemy import select, func, and_, or_, desc, update
+from sqlalchemy import select, func, and_, desc
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 

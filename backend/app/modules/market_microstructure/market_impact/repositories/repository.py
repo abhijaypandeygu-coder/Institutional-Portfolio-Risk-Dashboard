@@ -3,10 +3,8 @@ M09.04 Market Impact - Repository Layer.
 Async database operations for scenarios, configurations, depth walks, estimates, and models.
 """
 
-from datetime import datetime, timezone
-from decimal import Decimal
-from typing import Optional, List, Dict, Any
-from sqlalchemy import select, and_, desc
+from typing import Optional, List
+from sqlalchemy import select, desc
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.app.modules.market_microstructure.market_impact.models import (

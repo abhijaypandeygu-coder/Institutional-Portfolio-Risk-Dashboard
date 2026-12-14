@@ -11,7 +11,7 @@ Validates:
 7. REST API endpoint contracts.
 """
 
-from datetime import datetime, date, timedelta, timezone
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 import uuid
 import pytest

@@ -4,23 +4,12 @@ Data persistence and query layer for scoring policies, reliability, completeness
 freshness, composite snapshots, and eligibility decisions.
 """
 
-import uuid
 from decimal import Decimal
 from typing import Optional, List, Dict, Any
-from sqlalchemy import select, and_, func
+from sqlalchemy import select, and_
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from backend.app.modules.market_data_quality.quality_scoring.models import (
-    QualityScoringPolicy,
-    QualityScoreRun,
-    FeedReliabilityScore,
-    CompletenessScore,
-    FreshnessScore,
-    DataQualitySnapshot,
-    UseEligibilityProfile,
-    UseEligibilityDecision,
-    utc_now,
-)
+from backend.app.modules.market_data_quality.quality_scoring.models import QualityScoringPolicy, FeedReliabilityScore, CompletenessScore, FreshnessScore, DataQualitySnapshot, UseEligibilityDecision, utc_now
 from backend.app.modules.market_data_quality.quality_scoring.schemas import (
     QualityScoringPolicyCreate,
 )

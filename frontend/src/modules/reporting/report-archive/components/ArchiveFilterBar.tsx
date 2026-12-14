@@ -1,5 +1,4 @@
 import React from 'react';
-import { ReportArchiveType, ArchiveStatus } from '../../../../types/reportArchive';
 
 interface Props {
   portfolioId: string;

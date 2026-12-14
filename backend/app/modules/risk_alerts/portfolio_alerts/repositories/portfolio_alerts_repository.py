@@ -3,22 +3,11 @@ Async SQLAlchemy repository for M12.04 Portfolio Alerts.
 """
 
 from typing import Optional, List, Dict, Any
-from datetime import datetime
-from decimal import Decimal
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, update, and_, desc, func
+from sqlalchemy import select, and_, desc, func
 from sqlalchemy.orm import selectinload
 
-from backend.app.modules.risk_alerts.portfolio_alerts.models.portfolio_alerts_models import (
-    PortfolioAlertRule,
-    PortfolioAlertRuleVersion,
-    PortfolioAlertEvent,
-    PortfolioAlertEvidence,
-    PortfolioAlertOccurrence,
-    PortfolioAlertBaseline,
-    PortfolioAlertRuleEvaluation,
-    PortfolioAlertReconciliationLink,
-)
+from backend.app.modules.risk_alerts.portfolio_alerts.models.portfolio_alerts_models import PortfolioAlertRule, PortfolioAlertEvent, PortfolioAlertRuleEvaluation
 
 
 class PortfolioAlertsRepository:

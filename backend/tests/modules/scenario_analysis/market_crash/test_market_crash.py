@@ -19,16 +19,7 @@ from httpx import AsyncClient, ASGITransport
 
 from backend.app.main import app
 from backend.app.core.database import init_db
-from backend.app.modules.scenario_analysis.market_crash.calculations.crash_math import (
-    calculate_index_shock_return,
-    calculate_linear_beta_response,
-    calculate_downside_response,
-    calculate_base_currency_return,
-    revalue_position,
-    compute_portfolio_revaluation,
-    compute_coverage_metrics,
-    decompose_linear_nonlinear_impact
-)
+from backend.app.modules.scenario_analysis.market_crash.calculations.crash_math import calculate_index_shock_return, calculate_linear_beta_response, calculate_downside_response, calculate_base_currency_return, revalue_position, compute_portfolio_revaluation, compute_coverage_metrics
 
 
 def test_index_shock_calculations():

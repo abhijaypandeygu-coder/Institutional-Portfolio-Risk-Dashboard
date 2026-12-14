@@ -1,6 +1,5 @@
 """Service layer for M07-M08 Portfolio Accounting Data Coverage."""
 from datetime import date
-from decimal import Decimal
 from typing import List, Optional
 from sqlalchemy import and_, select
 from sqlalchemy.ext.asyncio import AsyncSession

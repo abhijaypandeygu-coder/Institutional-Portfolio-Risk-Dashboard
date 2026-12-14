@@ -7,47 +7,23 @@ Covers:
 - D. Reference Price Comparisons (Previous close, currencies, cross-source discrepancy between providers)
 - E. Service & REST API lifecycle (Validation endpoints, batch processing, rule versioning, anomalies, summary)
 """
-from datetime import date, datetime, timezone
+from datetime import datetime, timezone
 from decimal import Decimal
 import pytest
 from httpx import AsyncClient, ASGITransport
 
 from backend.app.core.database import AsyncSessionLocal, init_db
 from backend.app.main import app
-from backend.app.modules.market_data_quality.price_validation.framework.math_utils import (
-    calculate_absolute_difference,
-    calculate_cross_source_discrepancy,
-    calculate_percentage_change,
-    count_decimal_places,
-    is_ohlc_structurally_valid,
-    is_tick_size_valid,
-    to_decimal,
-)
-from backend.app.modules.market_data_quality.price_validation.integrations.m04_bridge import (
-    CorporateActionAdjustment,
-    ExchangePriceBand,
-    InstrumentMetadata,
-    InstrumentReferenceService,
-    ReferencePriceSnapshot,
-)
-from backend.app.modules.market_data_quality.price_validation.models import (
-    AnomalyIncidentStatus,
-    EnforcementAction,
-    RuleCategory,
-    ValidationSeverity,
-    ValidationStatus,
-)
+from backend.app.modules.market_data_quality.price_validation.framework.math_utils import is_ohlc_structurally_valid, to_decimal
+from backend.app.modules.market_data_quality.price_validation.integrations.m04_bridge import CorporateActionAdjustment, InstrumentReferenceService, ReferencePriceSnapshot
+from backend.app.modules.market_data_quality.price_validation.models import ValidationStatus
 from backend.app.modules.market_data_quality.price_validation.movement.movement_validator import (
     PriceMovementValidator,
 )
 from backend.app.modules.market_data_quality.price_validation.reference.reference_comparator import (
     ReferencePriceComparator,
 )
-from backend.app.modules.market_data_quality.price_validation.schemas import (
-    BatchPriceObservationInput,
-    CrossSourceCompareRequest,
-    PriceObservationInput,
-)
+from backend.app.modules.market_data_quality.price_validation.schemas import CrossSourceCompareRequest, PriceObservationInput
 from backend.app.modules.market_data_quality.price_validation.service import (
     PriceValidationService,
 )

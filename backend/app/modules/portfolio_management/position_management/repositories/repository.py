@@ -1,24 +1,10 @@
 """Database repository for M05.02 - Position Management."""
-from datetime import datetime, date
-from decimal import Decimal
-from typing import Optional, List, Dict, Any
-from sqlalchemy import select, and_, or_, func, desc
+from datetime import datetime
+from typing import Optional, List
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from backend.app.modules.portfolio_management.position_management.models import (
-    PositionBook,
-    PositionEvent,
-    PositionSnapshot,
-    PortfolioPositionAggregate,
-    PositionBorrowMetadata,
-    PositionTransfer,
-    PositionReconciliationRecord,
-    PositionSide,
-    PositionStatus,
-    PositionEventStatus,
-    TransferStatus,
-    ReconciliationStatus,
-)
+from backend.app.modules.portfolio_management.position_management.models import PositionBook, PositionEvent, PositionSnapshot, PortfolioPositionAggregate, PositionBorrowMetadata, PositionTransfer, PositionReconciliationRecord, PositionEventStatus
 
 
 class PositionRepository:

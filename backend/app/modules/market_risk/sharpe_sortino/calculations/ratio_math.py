@@ -8,17 +8,10 @@ Implements:
 - Zero denominator and degeneracy handling
 """
 import math
-from typing import Dict, Any, List, Optional
+from typing import Dict, Any
 import numpy as np
 
-from backend.app.modules.market_risk.sharpe_sortino.models import (
-    SharpeDenominatorPolicy,
-    SortinoTargetPolicy,
-    SortinoDenominatorPolicy,
-    RateConvention,
-    DayCountConvention,
-    RatioCalculationStatus,
-)
+from backend.app.modules.market_risk.sharpe_sortino.models import SharpeDenominatorPolicy, SortinoDenominatorPolicy, RateConvention, DayCountConvention, RatioCalculationStatus
 
 
 def convert_rate_to_period_return(

@@ -8,7 +8,6 @@ reconciliation residuals, multi-format artifacts (PDF, HTML, CSV), and cryptogra
 import csv
 import hashlib
 import io
-import math
 import uuid
 from datetime import date, datetime, timezone
 from decimal import Decimal
@@ -47,24 +46,6 @@ from backend.app.modules.reporting_attribution_audit.stress_testing.schemas.stre
 )
 
 # Upstream models
-from backend.app.modules.scenario_analysis.historical_scenarios.models.scenario_models import (
-    HistoricalScenarioEvent,
-    HistoricalScenarioReplayRun,
-    HistoricalScenarioReplayPosition,
-)
-from backend.app.modules.scenario_analysis.hypothetical_scenarios.models.hypothetical_models import (
-    HypotheticalScenarioTemplate,
-    HypotheticalScenarioRun,
-    HypotheticalScenarioPositionResult,
-)
-from backend.app.modules.risk_limits.portfolio_risk_limits.models.limit_models import (
-    PortfolioRiskLimit,
-    RiskLimitProfile,
-)
-from backend.app.modules.portfolio_management.position_management.models import (
-    PositionBook,
-    PositionStatus,
-)
 
 
 class StressTestingReportService:
@@ -394,7 +375,7 @@ class StressTestingReportService:
 
         sensitivities: List[StressReportSensitivity] = []
         prev_loss = Decimal("0")
-        for val_str, mult, pnl in shocks:
+        for val_str, _, pnl in shocks:
             loss = abs(pnl)
             inc_loss = loss - prev_loss
             prev_loss = loss

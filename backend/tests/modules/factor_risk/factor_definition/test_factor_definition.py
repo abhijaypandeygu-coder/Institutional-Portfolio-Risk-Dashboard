@@ -23,12 +23,10 @@ Covers:
    - POST /api/v1/factor-models & GET /api/v1/factor-models/{model_id}
 """
 import pytest
-from datetime import date
-from decimal import Decimal
 from httpx import AsyncClient, ASGITransport
 
 from backend.app.main import app
-from backend.app.core.database import init_db, AsyncSessionLocal
+from backend.app.core.database import init_db
 from backend.app.modules.factor_risk.factor_definition.definitions.canonical_recipes import (
     compute_deterministic_hash,
     get_canonical_market_recipe,
@@ -37,22 +35,7 @@ from backend.app.modules.factor_risk.factor_definition.definitions.canonical_rec
     get_canonical_momentum_recipe,
     get_canonical_quality_recipe,
 )
-from backend.app.modules.factor_risk.factor_definition.models import (
-    FactorFamily,
-    FactorType,
-    ConstructionType,
-    FactorLifecycleStatus,
-    MarketScope,
-)
-from backend.app.modules.factor_risk.factor_definition.services.service import (
-    FactorDefinitionService,
-)
-from backend.app.modules.factor_risk.factor_definition.schemas import (
-    CreateFactorDefinitionRequest,
-    CreateFactorVersionRequest,
-    GovernanceActionRequest,
-    CreateFactorModelRequest,
-)
+from backend.app.modules.factor_risk.factor_definition.models import MarketScope
 
 
 # ============================================================================

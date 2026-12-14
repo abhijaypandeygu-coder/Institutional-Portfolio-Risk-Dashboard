@@ -8,16 +8,7 @@ from datetime import datetime, timezone
 import uuid
 from typing import Optional, Dict, Any, List
 
-from sqlalchemy import (
-    String,
-    Integer,
-    Boolean,
-    DateTime,
-    JSON,
-    ForeignKey,
-    Index,
-    Text,
-)
+from sqlalchemy import String, Integer, Boolean, DateTime, JSON, Index
 from sqlalchemy.orm import Mapped, mapped_column
 from backend.app.core.database import Base
 

@@ -2,10 +2,8 @@
 Async SQLAlchemy repository for M12.05 — Alert Prioritization.
 """
 
-from datetime import datetime
-from decimal import Decimal
 from typing import Optional, List, Dict, Any
-from sqlalchemy import select, func, and_, or_, desc, update
+from sqlalchemy import select, func, desc
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 

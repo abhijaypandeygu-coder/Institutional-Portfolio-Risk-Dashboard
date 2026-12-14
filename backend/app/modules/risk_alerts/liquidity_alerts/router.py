@@ -3,7 +3,7 @@ FastAPI router for M12.03 Liquidity Alerts.
 Prefix: /api/v1/liquidity-alerts
 """
 
-from typing import Optional, List, Dict, Any
+from typing import Optional, List, Dict
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 

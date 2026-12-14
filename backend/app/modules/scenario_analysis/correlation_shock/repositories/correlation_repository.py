@@ -1,26 +1,12 @@
 """
 M10.05 Correlation Shock SQLAlchemy Repository.
 """
-from datetime import datetime, timezone
 from typing import List, Optional, Dict, Any
-from sqlalchemy import select, and_, desc
+from sqlalchemy import select, desc
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from backend.app.modules.scenario_analysis.correlation_shock.models import (
-    CorrelationShockScenario,
-    CorrelationShockScenarioVersion,
-    CorrelationShockScopeMember,
-    CorrelationShockPairRule,
-    CorrelationShockExecution,
-    CorrelationShockMatrixDiagnostic,
-    CorrelationShockRepair,
-    CorrelationShockRiskResult,
-    CorrelationShockRiskContribution,
-    CorrelationShockAuditLog,
-    ScenarioStatus,
-    ExecutionStatus,
-)
+from backend.app.modules.scenario_analysis.correlation_shock.models import CorrelationShockScenario, CorrelationShockScenarioVersion, CorrelationShockExecution, CorrelationShockAuditLog, ScenarioStatus
 
 
 class CorrelationShockRepository:

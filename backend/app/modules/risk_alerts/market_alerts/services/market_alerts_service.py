@@ -17,7 +17,7 @@ Implements all 12 feature requirements:
 """
 
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime
 from decimal import Decimal
 from typing import Optional, List, Dict, Any, Tuple
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -37,17 +37,7 @@ from backend.app.modules.risk_alerts.market_alerts.models.market_alerts_models i
     MarketDetectionProcessingLog,
 )
 from backend.app.modules.risk_alerts.market_alerts.repositories.market_alerts_repository import MarketAlertsRepository
-from backend.app.modules.risk_alerts.market_alerts.schemas.market_alerts_schemas import (
-    MarketAlertRuleCreate,
-    MarketAlertRuleUpdate,
-    PriceObservationInput,
-    PriceMovementEvaluationRequest,
-    VolatilityEvaluationRequest,
-    MarketBandEvaluationRequest,
-    TradingStatusEventRequest,
-    MarketWideEventRequest,
-    ReviewLabelCreate,
-)
+from backend.app.modules.risk_alerts.market_alerts.schemas.market_alerts_schemas import MarketAlertRuleCreate, MarketAlertRuleUpdate, PriceMovementEvaluationRequest, VolatilityEvaluationRequest, MarketBandEvaluationRequest, TradingStatusEventRequest, MarketWideEventRequest, ReviewLabelCreate
 from backend.app.modules.risk_alerts.market_alerts.calculations.market_alerts_math import (
     calculate_price_movement,
     calculate_historical_deviation,
@@ -476,7 +466,7 @@ class MarketAlertsService:
         rule_version_id = rule.versions[0].id if rule.versions else "V1"
         threshold_val = rule.threshold_value
 
-        rv_t, rv_ann = calculate_realized_volatility(req.interval_returns, req.annualization_factor)
+        _, rv_ann = calculate_realized_volatility(req.interval_returns, req.annualization_factor)
         spike_ratio, delta_rv, regime = calculate_volatility_spike(rv_ann, req.baseline_rv)
 
         if spike_ratio is None or spike_ratio < threshold_val:

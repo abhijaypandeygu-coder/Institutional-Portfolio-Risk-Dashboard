@@ -13,20 +13,7 @@ from sqlalchemy import select, and_, desc
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from backend.app.modules.factor_risk.systematic_risk.models import (
-    FactorRiskConfig,
-    FactorCovarianceSnapshot,
-    SystematicRiskRun,
-    InstrumentSystematicRisk,
-    PortfolioSystematicRisk,
-    FactorScenarioConfig,
-    FactorScenarioShock,
-    FactorScenarioRun,
-    FactorScenarioComponent,
-    FactorModelCoverageRecord,
-    CovarianceMethod,
-    SystematicTargetType,
-)
+from backend.app.modules.factor_risk.systematic_risk.models import FactorRiskConfig, FactorCovarianceSnapshot, SystematicRiskRun, InstrumentSystematicRisk, PortfolioSystematicRisk, FactorScenarioConfig, FactorScenarioRun, FactorModelCoverageRecord, CovarianceMethod, SystematicTargetType
 
 
 class SystematicRiskRepository:

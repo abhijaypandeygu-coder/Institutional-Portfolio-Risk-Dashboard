@@ -19,7 +19,7 @@ Verifies:
 7. REST API endpoint responses.
 """
 
-from datetime import date, datetime, timezone, timedelta
+from datetime import date, datetime, timezone
 from decimal import Decimal
 import pytest
 import pytest_asyncio
@@ -31,18 +31,8 @@ from backend.app.main import app
 from backend.app.modules.portfolio_management.portfolio_history.models import PortfolioBookSnapshot
 from backend.app.modules.portfolio_management.cash_management.models import CashMovement, CashMovementType
 from backend.app.modules.portfolio_management.position_valuation.models import PortfolioValuationSnapshot, ValuationStatus
-from backend.app.modules.reporting_attribution_audit.portfolio_performance.models.performance_report_models import (
-    ReportingPeriodType,
-    ReportingFrequency,
-    ReturnMethodology,
-    CashFlowTimingPolicy,
-    PerformanceDataStatus,
-    ReportGenerationStatus,
-)
-from backend.app.modules.reporting_attribution_audit.portfolio_performance.schemas.performance_report_schemas import (
-    PerformanceReportConfigCreate,
-    PerformanceReportGenerateRequest,
-)
+from backend.app.modules.reporting_attribution_audit.portfolio_performance.models.performance_report_models import ReportingPeriodType, ReturnMethodology
+from backend.app.modules.reporting_attribution_audit.portfolio_performance.schemas.performance_report_schemas import PerformanceReportGenerateRequest
 from backend.app.modules.reporting_attribution_audit.portfolio_performance.services.performance_report_service import (
     PortfolioPerformanceReportService,
 )
@@ -155,7 +145,7 @@ async def test_performance_report_service_lifecycle(test_db_session: AsyncSessio
     service = PortfolioPerformanceReportService(test_db_session)
     port_id = "PORT-M14-02"
     d1 = date(2026, 11, 1)
-    d2 = date(2026, 11, 2)
+    date(2026, 11, 2)
     d3 = date(2026, 11, 3)
 
     t1 = datetime(2026, 11, 1, 16, 0, 0, tzinfo=timezone.utc)

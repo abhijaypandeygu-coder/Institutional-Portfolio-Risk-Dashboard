@@ -4,7 +4,7 @@ FastAPI router for M12.08 — Alert History.
 
 from datetime import datetime
 import os
-from typing import Optional, List, Dict, Any
+from typing import Optional, List
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from fastapi.responses import FileResponse
 from sqlalchemy.ext.asyncio import AsyncSession

@@ -1,5 +1,4 @@
 import React from 'react';
-import { EventCategory, EventOutcome, EventSeverity } from '../../../../types/auditTrail';
 
 interface Props {
   selectedCategory: string;

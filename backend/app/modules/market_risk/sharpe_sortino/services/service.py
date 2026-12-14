@@ -9,26 +9,14 @@ Orchestrates:
 """
 from datetime import datetime, date, timezone
 from decimal import Decimal
-from typing import List, Dict, Any, Optional, Tuple
+from typing import List, Optional, Tuple
 from uuid import uuid4
 import numpy as np
 
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 
-from backend.app.modules.market_risk.sharpe_sortino.models import (
-    RiskFreeRateSeries,
-    RiskFreeRateObservation,
-    SharpeRatioResult,
-    SortinoRatioResult,
-    SharpeDenominatorPolicy,
-    SortinoTargetPolicy,
-    SortinoDenominatorPolicy,
-    RateConvention,
-    DayCountConvention,
-    RateMissingPolicy,
-    RatioCalculationStatus,
-)
+from backend.app.modules.market_risk.sharpe_sortino.models import RiskFreeRateSeries, SharpeRatioResult, SortinoRatioResult, SortinoTargetPolicy, RateConvention, DayCountConvention
 from backend.app.modules.market_risk.sharpe_sortino.schemas import (
     SharpeRatioRequest,
     SharpeRatioResponse,

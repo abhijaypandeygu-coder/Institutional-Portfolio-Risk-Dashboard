@@ -19,21 +19,11 @@ from httpx import AsyncClient, ASGITransport
 
 from backend.app.core.database import AsyncSessionLocal, init_db
 from backend.app.main import app
-from backend.app.modules.risk_alerts.alert_history.calculations.alert_history_math import (
-    calculate_alert_frequency,
-    calculate_interarrival_times,
-    calculate_lifecycle_duration_seconds,
-    calculate_rates_percentage,
-    calculate_rule_noise_score,
-    generate_recurrence_grouping_key,
-)
+from backend.app.modules.risk_alerts.alert_history.calculations.alert_history_math import calculate_alert_frequency, calculate_interarrival_times, calculate_lifecycle_duration_seconds, calculate_rates_percentage, calculate_rule_noise_score
 from backend.app.modules.risk_alerts.alert_history.services.alert_history_service import (
     AlertHistoryService,
 )
 from backend.app.modules.risk_alerts.models.risk_alerts_models import AlertEvent
-from backend.app.modules.risk_alerts.alert_history.schemas.alert_history_schemas import (
-    AlertExportCreateRequest,
-)
 
 
 @pytest.fixture(autouse=True)
@@ -114,7 +104,7 @@ async def test_historical_indexing_and_search():
         assert any(r.source_alert_id == alert_id for r in results)
 
         # Search by severity
-        results_crit, total_crit = await service.repo.search_historical_alerts(severity="CRITICAL")
+        _, total_crit = await service.repo.search_historical_alerts(severity="CRITICAL")
         assert total_crit >= 1
 
         # Check counts

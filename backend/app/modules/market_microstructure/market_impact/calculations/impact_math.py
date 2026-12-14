@@ -15,8 +15,7 @@ Provides deterministic implementations for:
 from datetime import datetime, timezone
 from decimal import Decimal
 import math
-from typing import List, Dict, Any, Optional, Tuple
-import numpy as np
+from typing import List, Dict, Any, Optional
 
 
 def _normalize_tz(dt: Optional[datetime]) -> Optional[datetime]:

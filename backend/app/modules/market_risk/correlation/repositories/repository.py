@@ -1,21 +1,12 @@
 """
 M07.05 Correlation Analysis Database Repository.
 """
-from datetime import datetime, timezone
-from typing import List, Optional, Dict, Any
+from datetime import datetime
+from typing import List, Optional
 from sqlalchemy import select, desc
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from backend.app.modules.market_risk.correlation.models import (
-    CorrelationConfiguration,
-    CorrelationCalculationRun,
-    CorrelationPairResult,
-    RollingCorrelationResult,
-    CorrelationMatrixMetadata,
-    CorrelationMatrixTransformation,
-    CorrelationRegimeEvent,
-    CorrelationRegimeStatus,
-)
+from backend.app.modules.market_risk.correlation.models import CorrelationConfiguration, CorrelationCalculationRun, CorrelationPairResult, CorrelationMatrixMetadata, CorrelationMatrixTransformation, CorrelationRegimeEvent, CorrelationRegimeStatus
 
 
 class CorrelationRepository:

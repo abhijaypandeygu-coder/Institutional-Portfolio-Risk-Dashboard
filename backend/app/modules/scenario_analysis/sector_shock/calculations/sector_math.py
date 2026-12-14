@@ -14,7 +14,6 @@ Pure quantitative logic for:
 
 from decimal import Decimal, ROUND_HALF_UP
 from typing import Dict, List, Optional, Tuple, Any
-import numpy as np
 
 
 # -------------------------------------------------------------------------

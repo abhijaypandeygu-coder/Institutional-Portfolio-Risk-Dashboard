@@ -1,5 +1,5 @@
 from datetime import date
-from typing import List, Optional
+from typing import List
 from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -14,7 +14,6 @@ from backend.app.modules.instrument_reference_data.instrument_lifecycle.schemas 
     InstrumentLifecycleSummary
 )
 from backend.app.modules.instrument_reference_data.instrument_lifecycle.services.service import InstrumentLifecycleService
-from backend.app.modules.instrument_reference_data.instrument_lifecycle.state_machine.transitions import ListingLifecycleStatus
 
 router = APIRouter(prefix="/instrument-lifecycle", tags=["Instrument Lifecycle"])
 

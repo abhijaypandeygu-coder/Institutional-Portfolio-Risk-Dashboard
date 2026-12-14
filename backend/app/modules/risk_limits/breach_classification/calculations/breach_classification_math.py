@@ -21,7 +21,7 @@ Implements institutional severity determination:
 """
 
 from decimal import Decimal, ROUND_HALF_UP
-from typing import Dict, Any, List, Optional, Tuple
+from typing import Any, Optional, Tuple
 
 
 # Severity constants

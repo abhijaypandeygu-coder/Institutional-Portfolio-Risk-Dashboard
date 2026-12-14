@@ -4,26 +4,14 @@ Repository for M12.07 — Notification Channels.
 
 from datetime import datetime
 from decimal import Decimal
-from typing import Optional, List, Dict, Any, Tuple
+from typing import Optional, List, Dict, Any
 import uuid
 
-from sqlalchemy import select, update, func, and_, or_, desc
+from sqlalchemy import select, update, and_, or_, desc
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from backend.app.modules.risk_alerts.notification_channels.models.notification_channels_models import (
-    NotificationChannelRegistry,
-    NotificationChannelConfigHistory,
-    UserNotificationChannelPreference,
-    NotificationPortfolioSubscription,
-    InAppNotification,
-    NotificationChannelDelivery,
-    NotificationChannelDeliveryAttempt,
-    NotificationChannelStatusHistory,
-    NotificationTemplate,
-    NotificationChannelOutbox,
-    NotificationDeadLetter,
-)
+from backend.app.modules.risk_alerts.notification_channels.models.notification_channels_models import NotificationChannelRegistry, NotificationChannelConfigHistory, UserNotificationChannelPreference, NotificationPortfolioSubscription, InAppNotification, NotificationChannelDelivery, NotificationChannelDeliveryAttempt, NotificationChannelStatusHistory, NotificationChannelOutbox, NotificationDeadLetter
 from backend.app.modules.risk_alerts.notification_channels.calculations.notification_channels_math import (
     calculate_delivery_success_rate,
 )

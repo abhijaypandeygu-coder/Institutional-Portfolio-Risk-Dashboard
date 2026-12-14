@@ -15,14 +15,12 @@ Covers all feature scopes:
 import asyncio
 from datetime import datetime, timezone
 from decimal import Decimal
-import uuid
 import pytest
 from httpx import ASGITransport, AsyncClient
 
 from backend.app.core.config import settings
 from backend.app.core.database import init_db
 from backend.app.main import app
-from backend.app.modules.market_data_ingestion.adapters.registry import ProviderAdapterRegistry
 from backend.app.modules.market_data_ingestion.adapters.simulator import SimulatedMarketDataAdapter
 from backend.app.modules.market_data_ingestion.normalization.normalizer import NormalizationEngine
 from backend.app.modules.market_data_ingestion.normalization.schemas import (
@@ -34,11 +32,7 @@ from backend.app.modules.market_data_ingestion.normalization.schemas import (
     OrderBookSnapshot,
     TradeEvent,
 )
-from backend.app.modules.market_data_ingestion.orderbook.reconstruction import (
-    OrderBookManager,
-    OrderBookSequenceError,
-    ReconstructedOrderBook,
-)
+from backend.app.modules.market_data_ingestion.orderbook.reconstruction import OrderBookSequenceError, ReconstructedOrderBook
 from backend.app.modules.market_data_ingestion.reliability.deduplication import ReliabilityEngine
 from backend.app.modules.market_data_ingestion.service import IngestionService
 

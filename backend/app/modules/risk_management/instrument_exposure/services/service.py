@@ -8,33 +8,11 @@ detecting dominant exposures, and comparing against historical snapshots.
 import uuid
 from datetime import datetime, timezone
 from decimal import Decimal
-from typing import Optional, List, Dict, Any, Tuple
+from typing import Optional, List, Dict, Any
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from backend.app.modules.risk_management.instrument_exposure.models import (
-    InstrumentExposureCalculationRun,
-    InstrumentExposureResult,
-    InstrumentListingExposureDetail,
-    InstrumentExposureComparison,
-    InstrumentExposureDominanceFlag,
-    InstrumentExposureSettings,
-    ExposureWeightBasis,
-    ExposureRankingBasis,
-    ValuationQualityStatus,
-    DenominatorStatus,
-    ExposureLifecycleIndicator,
-    DominanceSeverity,
-)
-from backend.app.modules.risk_management.instrument_exposure.schemas import (
-    InstrumentExposureCalculateRequest,
-    InstrumentExposureSummaryResponse,
-    InstrumentExposureItemResponse,
-    ListingExposureDetailResponse,
-    InstrumentExposureRankingsResponse,
-    InstrumentExposureComparisonResponse,
-    InstrumentExposureComparisonItemResponse,
-    InstrumentExposureDominanceFlagResponse,
-)
+from backend.app.modules.risk_management.instrument_exposure.models import InstrumentExposureCalculationRun, InstrumentExposureResult, InstrumentExposureComparison, InstrumentExposureDominanceFlag, ExposureWeightBasis, ValuationQualityStatus, DenominatorStatus, ExposureLifecycleIndicator, DominanceSeverity
+from backend.app.modules.risk_management.instrument_exposure.schemas import InstrumentExposureCalculateRequest, InstrumentExposureSummaryResponse, InstrumentExposureItemResponse, InstrumentExposureComparisonResponse, InstrumentExposureComparisonItemResponse
 from backend.app.modules.risk_management.instrument_exposure.repositories.repository import (
     InstrumentExposureRepository,
 )
@@ -73,7 +51,6 @@ class InstrumentExposureService:
         know_as_of = request.knowledge_as_of or now
         rep_curr = request.reporting_currency or "USD"
         weight_basis = request.weight_basis or ExposureWeightBasis.NAV
-        ranking_basis = request.ranking_basis or ExposureRankingBasis.GROSS
 
         settings = await self.repo.get_or_create_settings(portfolio_id)
 
@@ -685,8 +662,8 @@ class InstrumentExposureService:
         Calculates delta L, delta S, delta G, delta N, delta NAV weight pp,
         and derives lifecycle indicators.
         """
-        curr_snap = await self.hist_repo.get_snapshot_by_id(current_snapshot_id)
-        prior_snap = await self.hist_repo.get_snapshot_by_id(prior_snapshot_id)
+        await self.hist_repo.get_snapshot_by_id(current_snapshot_id)
+        await self.hist_repo.get_snapshot_by_id(prior_snapshot_id)
 
         curr_positions = await self.hist_repo.get_snapshot_positions(current_snapshot_id)
         prior_positions = await self.hist_repo.get_snapshot_positions(prior_snapshot_id)

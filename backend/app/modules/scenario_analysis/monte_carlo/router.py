@@ -3,7 +3,7 @@ FastAPI router for M10.07 Monte Carlo Scenarios.
 Mounts endpoints for scenario authoring, configuration, stochastic execution, and risk reporting.
 """
 
-from typing import List, Optional
+from typing import List
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 

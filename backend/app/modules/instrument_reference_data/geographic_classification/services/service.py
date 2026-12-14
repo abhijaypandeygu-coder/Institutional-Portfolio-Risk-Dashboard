@@ -2,19 +2,9 @@
 M04 Geographic Reference Data - Service layer.
 """
 
-from datetime import datetime, timezone
-from decimal import Decimal
-from typing import Optional, List, Dict, Any, Sequence
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from backend.app.modules.instrument_reference_data.geographic_classification.models import (
-    GeographicCountry,
-    GeographicRegion,
-    CountryRegionAssignment,
-    IssuerGeographicAssignment,
-    IssuerRevenueGeography,
-    GeographicAttributeType,
-)
+from backend.app.modules.instrument_reference_data.geographic_classification.models import GeographicCountry, GeographicRegion, CountryRegionAssignment, IssuerGeographicAssignment, IssuerRevenueGeography
 from backend.app.modules.instrument_reference_data.geographic_classification.schemas import (
     CountryCreateRequest,
     CountryResponse,

@@ -3,22 +3,12 @@ Repository layer for M04.02 Security Classification.
 Handles scheme queries, hierarchical taxonomy searches, bitemporal point-in-time queries,
 bulk analytical aggregations, and coverage statistics.
 """
-from datetime import datetime, timezone
-from typing import Optional, List, Dict, Any, Tuple
-from sqlalchemy import select, update, func, and_, or_, desc
+from datetime import datetime
+from typing import Optional, List, Dict, Any
+from sqlalchemy import select, func, or_, desc
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from backend.app.modules.instrument_reference_data.security_classification.models import (
-    ClassificationScheme,
-    ClassificationSchemeVersion,
-    ClassificationNode,
-    AssetCategory,
-    InstrumentClassificationAssignment,
-    InstrumentAssetCategoryAssignment,
-    ClassificationReviewCase,
-    ClassificationAuditEvent,
-    utc_now,
-)
+from backend.app.modules.instrument_reference_data.security_classification.models import ClassificationScheme, ClassificationSchemeVersion, ClassificationNode, InstrumentClassificationAssignment, InstrumentAssetCategoryAssignment, ClassificationAuditEvent, utc_now
 from backend.app.modules.instrument_reference_data.instrument_master.models import Instrument
 
 

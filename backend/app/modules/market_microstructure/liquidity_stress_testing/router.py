@@ -2,9 +2,8 @@
 FastAPI router for M09.06 Liquidity Stress Testing & Stressed Execution Cost Estimation.
 """
 
-from decimal import Decimal
-from typing import List, Optional
-from fastapi import APIRouter, Depends, HTTPException, status
+from typing import List
+from fastapi import APIRouter, Depends, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.app.core.database import get_db

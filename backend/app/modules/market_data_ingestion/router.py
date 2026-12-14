@@ -4,8 +4,7 @@ Provides endpoints for ingestion control, health, order book inspection,
 historical backfill, operational telemetry, and Alpha Vantage EOD/symbol queries.
 """
 from datetime import datetime, timezone
-from typing import Any, Dict, List, Optional
-from uuid import UUID
+from typing import List
 
 from fastapi import APIRouter, Depends, Query, status
 from pydantic import BaseModel, Field

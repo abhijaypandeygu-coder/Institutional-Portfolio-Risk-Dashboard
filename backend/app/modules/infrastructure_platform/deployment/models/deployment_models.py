@@ -1,18 +1,6 @@
 import enum
 from datetime import datetime, timezone
-from typing import Optional, Dict, Any
-from sqlalchemy import (
-    Column,
-    String,
-    Integer,
-    Float,
-    DateTime,
-    Boolean,
-    Text,
-    JSON,
-    Enum as SQLEnum,
-    Index,
-)
+from sqlalchemy import Column, String, Integer, DateTime, Boolean, Text, JSON, Enum as SQLEnum
 from backend.app.core.database import Base
 
 

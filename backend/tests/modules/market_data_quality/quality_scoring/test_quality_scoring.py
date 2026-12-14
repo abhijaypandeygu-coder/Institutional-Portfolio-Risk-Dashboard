@@ -11,19 +11,12 @@ Covers:
 import uuid
 import pytest
 from decimal import Decimal
-from datetime import datetime, timezone
 from httpx import AsyncClient, ASGITransport
 
 from backend.app.main import app
 from backend.app.core.database import AsyncSessionLocal, init_db
 from backend.app.modules.market_data_quality.quality_scoring.service import QualityScoringService
-from backend.app.modules.market_data_quality.quality_scoring.schemas import (
-    FeedReliabilityInput,
-    CompletenessEvaluationInput,
-    FreshnessEvaluationInput,
-    CompositeQualityRequest,
-    EligibilityEvaluationRequest,
-)
+from backend.app.modules.market_data_quality.quality_scoring.schemas import FeedReliabilityInput, CompletenessEvaluationInput, FreshnessEvaluationInput, EligibilityEvaluationRequest
 
 
 @pytest.fixture(autouse=True)

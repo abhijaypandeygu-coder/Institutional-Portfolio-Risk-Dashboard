@@ -11,39 +11,17 @@ Coordinates:
 8. Typed monitoring event generation & notification publishing
 """
 
-from datetime import date, datetime, timezone, timedelta
+from datetime import date, datetime, timezone
 from decimal import Decimal
 import hashlib
 import json
-import math
-from typing import Dict, List, Optional, Tuple, Any
+from typing import Dict, List, Optional, Any
 
-from sqlalchemy import select, and_, or_, desc
+from sqlalchemy import select, and_
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from backend.app.modules.factor_risk.factor_monitoring.models import (
-    FactorMonitoringConfig,
-    FactorExposureTarget,
-    FactorExposureTargetComponent,
-    FactorThresholdPolicy,
-    FactorMonitoringRun,
-    FactorExposureDriftResult,
-    FactorConcentrationResult,
-    FactorThresholdEvaluation,
-    FactorMonitoringBreach,
-    FactorMonitoringEvent,
-    MonitoringScope,
-    EvaluationFrequency,
-    DriftReferenceType,
-    DriftClassification,
-    ConcentrationStatus,
-    ThresholdMetricType,
-    ThresholdEvaluationStatus,
-    BreachSeverity,
-    BreachStatus,
-    MonitoringRunStatus,
-)
+from backend.app.modules.factor_risk.factor_monitoring.models import FactorMonitoringConfig, FactorExposureTarget, FactorExposureTargetComponent, FactorThresholdPolicy, FactorMonitoringRun, FactorExposureDriftResult, FactorConcentrationResult, FactorThresholdEvaluation, FactorMonitoringBreach, FactorMonitoringEvent, DriftClassification, ConcentrationStatus, ThresholdMetricType, ThresholdEvaluationStatus, BreachSeverity, BreachStatus, MonitoringRunStatus
 from backend.app.modules.factor_risk.factor_monitoring.schemas import (
     FactorMonitoringConfigCreate,
     FactorExposureTargetCreate,
@@ -51,30 +29,12 @@ from backend.app.modules.factor_risk.factor_monitoring.schemas import (
     FactorMonitoringRunRequest,
 )
 from backend.app.modules.factor_risk.factor_monitoring.repositories.repository import FactorMonitoringRepository
-from backend.app.modules.factor_risk.factor_monitoring.calculations.monitoring_math import (
-    compute_factor_exposure_drift,
-    decompose_exposure_drift_holdings_vs_loadings,
-    compute_exposure_based_concentration,
-    compute_risk_contribution_based_concentration,
-    evaluate_threshold_metric,
-    compute_monitoring_trend_statistics,
-)
-from backend.app.modules.factor_risk.factor_definition.models import (
-    FactorModelVersion,
-    FactorModelMembership,
-)
-from backend.app.modules.factor_risk.factor_exposure.models import (
-    PortfolioFactorExposureSnapshot,
-    InstrumentFactorLoading,
-    FactorReturnObservation,
-    FactorReturnSeries,
-)
+from backend.app.modules.factor_risk.factor_monitoring.calculations.monitoring_math import compute_factor_exposure_drift, compute_exposure_based_concentration, compute_risk_contribution_based_concentration, evaluate_threshold_metric
+from backend.app.modules.factor_risk.factor_definition.models import FactorModelVersion
+from backend.app.modules.factor_risk.factor_exposure.models import PortfolioFactorExposureSnapshot, InstrumentFactorLoading
 from backend.app.modules.factor_risk.factor_attribution.models import (
     FactorRiskAttributionRun,
     FactorRiskAttributionComponent,
-)
-from backend.app.modules.factor_risk.systematic_risk.models import (
-    PortfolioSystematicRisk,
 )
 
 

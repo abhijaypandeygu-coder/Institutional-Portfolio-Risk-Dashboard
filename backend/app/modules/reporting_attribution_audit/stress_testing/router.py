@@ -2,7 +2,7 @@
 M14.04 Stress Testing Reports Router.
 REST endpoints for creating, generating, querying, exporting, and verifying stress reports.
 """
-from typing import List, Optional
+from typing import List
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from sqlalchemy.ext.asyncio import AsyncSession
 

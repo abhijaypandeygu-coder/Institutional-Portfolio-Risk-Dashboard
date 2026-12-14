@@ -14,19 +14,14 @@ Tests:
    - Methodology side-by-side comparison.
    - Historical trend recording.
 """
-from datetime import datetime, date, timedelta, timezone
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 import pytest
 from httpx import AsyncClient, ASGITransport
 
 from backend.app.main import app
 from backend.app.core.database import init_db, AsyncSessionLocal
-from backend.app.modules.market_risk.expected_shortfall.models import (
-    ESMethodology,
-    ESQuantileMethod,
-    ESTailWeightingMethod,
-    ESTailStabilityStatus,
-)
+from backend.app.modules.market_risk.expected_shortfall.models import ESQuantileMethod, ESTailWeightingMethod
 from backend.app.modules.market_risk.expected_shortfall.calculations.es_math import (
     calculate_fractional_tail_expected_shortfall,
     calculate_scenario_tail_attributions,

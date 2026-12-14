@@ -9,26 +9,13 @@ Coordinates:
 6. Lookback-window comparisons (1M, 3M, 6M, 1Y, 3Y, Inception).
 """
 from datetime import datetime, timezone, date, timedelta
-from decimal import Decimal, ROUND_HALF_UP
+from decimal import Decimal
 import uuid
 from typing import List, Optional, Tuple, Dict, Any
-from sqlalchemy import select, and_, desc
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from backend.app.modules.market_risk.drawdown_analytics.models import (
-    DrawdownConfig,
-    DrawdownSeriesResult,
-    DrawdownEpisode,
-    MaximumDrawdownResult,
-    DrawdownRecoveryStatistics,
-    DrawdownDiagnostic,
-    DrawdownScopeType,
-    DrawdownValueSeriesType,
-    HighWaterMarkPolicy,
-    DrawdownEpisodeStatus,
-    CurrentDrawdownStatus,
-    DrawdownDataQualityStatus,
-)
+from backend.app.modules.market_risk.drawdown_analytics.models import DrawdownConfig, DrawdownSeriesResult, DrawdownEpisode, MaximumDrawdownResult, DrawdownRecoveryStatistics, DrawdownScopeType, HighWaterMarkPolicy, CurrentDrawdownStatus
 from backend.app.modules.market_risk.drawdown_analytics.schemas import (
     DrawdownConfigCreateRequest,
     DrawdownConfigResponse,
@@ -52,11 +39,6 @@ from backend.app.modules.market_risk.drawdown_analytics.repositories.repository 
 
 # Integrations with upstream modules
 from backend.app.modules.portfolio_management.portfolio_history.models import PortfolioBookSnapshot
-from backend.app.modules.portfolio_management.position_valuation.models import PositionValuation
-from backend.app.modules.portfolio_management.multi_portfolio_management.models import (
-    PortfolioGroup,
-    PortfolioGroupMembership,
-)
 from backend.app.modules.market_risk.historical_volatility.services.service import HistoricalVolatilityService
 from backend.app.modules.market_risk.historical_volatility.models import (
     VolatilityScopeType,
@@ -136,7 +118,7 @@ class DrawdownAnalyticsService:
 
             # Fallback synthetic series for testing if DB is fresh
             if len(obs) < 2:
-                base_val = Decimal("100000.00")
+                Decimal("100000.00")
                 # Realistic trajectory with 2 completed drawdown episodes and 1 current
                 # Peak 1: 100k -> 90k (10% DD) -> 102k (recovery)
                 # Peak 2: 102k -> 86.7k (15% DD) -> 105k (recovery)
@@ -318,7 +300,7 @@ class DrawdownAnalyticsService:
         instrument_id: Optional[str] = None,
         as_of: Optional[date] = None,
     ) -> CurrentDrawdownResponse:
-        series_id, rep_curr, pts_data, eps_data, _, _ = await self.run_drawdown_pipeline(
+        _, rep_curr, pts_data, _, _, _ = await self.run_drawdown_pipeline(
             scope_type=scope_type,
             portfolio_id=portfolio_id,
             portfolio_group_id=portfolio_group_id,
@@ -384,7 +366,7 @@ class DrawdownAnalyticsService:
         lookback_window_name: str = "SINCE_INCEPTION",
         as_of: Optional[date] = None,
     ) -> MaximumDrawdownResponse:
-        series_id, rep_curr, pts_data, eps_data, mdd_data, _ = await self.run_drawdown_pipeline(
+        _, rep_curr, pts_data, _, mdd_data, _ = await self.run_drawdown_pipeline(
             scope_type=scope_type,
             portfolio_id=portfolio_id,
             portfolio_group_id=portfolio_group_id,
@@ -428,7 +410,7 @@ class DrawdownAnalyticsService:
         offset: int = 0,
         as_of: Optional[date] = None,
     ) -> List[DrawdownEpisodeResponse]:
-        series_id, rep_curr, _, _, _, _ = await self.run_drawdown_pipeline(
+        series_id, _, _, _, _, _ = await self.run_drawdown_pipeline(
             scope_type=scope_type,
             portfolio_id=portfolio_id,
             portfolio_group_id=portfolio_group_id,
@@ -473,7 +455,7 @@ class DrawdownAnalyticsService:
         instrument_id: Optional[str] = None,
         as_of: Optional[date] = None,
     ) -> RecoveryStatisticsResponse:
-        series_id, rep_curr, _, eps_data, _, rec_stats = await self.run_drawdown_pipeline(
+        series_id, _, _, _, _, rec_stats = await self.run_drawdown_pipeline(
             scope_type=scope_type,
             portfolio_id=portfolio_id,
             instrument_id=instrument_id,
@@ -571,7 +553,7 @@ class DrawdownAnalyticsService:
         instrument_id: Optional[str] = None,
         as_of: Optional[date] = None,
     ) -> DrawdownSummaryResponse:
-        series_id, rep_curr, pts_data, eps_data, mdd_data, rec_stats = await self.run_drawdown_pipeline(
+        series_id, rep_curr, _, _, mdd_data, rec_stats = await self.run_drawdown_pipeline(
             scope_type=scope_type,
             portfolio_id=portfolio_id,
             portfolio_group_id=portfolio_group_id,

@@ -2,8 +2,7 @@
 FastAPI router for M12.07 — Notification Channels.
 """
 
-from datetime import datetime
-from typing import Optional, List, Dict, Any
+from typing import Optional, List
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -11,24 +10,7 @@ from backend.app.core.database import get_db
 from backend.app.modules.risk_alerts.notification_channels.services.notification_channels_service import (
     NotificationChannelsService,
 )
-from backend.app.modules.risk_alerts.notification_channels.schemas.notification_channels_schemas import (
-    ChannelRegisterRequest,
-    ChannelUpdateRequest,
-    ChannelResponse,
-    UserPreferenceUpdateRequest,
-    UserPreferenceResponse,
-    SubscriptionCreateRequest,
-    SubscriptionResponse,
-    InAppNotificationResponse,
-    NotificationCountsResponse,
-    DeliveryAttemptResponse,
-    DeliveryStatusHistoryResponse,
-    DeliveryResponse,
-    ManualRetryRequest,
-    DeadLetterResponse,
-    DeliveryMetricsResponse,
-    AlertNotificationIngestRequest,
-)
+from backend.app.modules.risk_alerts.notification_channels.schemas.notification_channels_schemas import ChannelRegisterRequest, ChannelResponse, UserPreferenceUpdateRequest, UserPreferenceResponse, SubscriptionCreateRequest, SubscriptionResponse, InAppNotificationResponse, NotificationCountsResponse, DeliveryAttemptResponse, DeliveryResponse, ManualRetryRequest, DeadLetterResponse, DeliveryMetricsResponse, AlertNotificationIngestRequest
 
 router = APIRouter(prefix="/notifications", tags=["M12.07 Notification Channels"])
 

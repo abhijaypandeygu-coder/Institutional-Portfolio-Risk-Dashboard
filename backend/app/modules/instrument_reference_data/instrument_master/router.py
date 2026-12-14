@@ -2,12 +2,12 @@
 FastAPI Router for M04.01 Instrument Master.
 Mounts endpoints under /api/v1/instruments.
 """
-from typing import Optional, List, Dict, Any
+from typing import Optional, List
 from fastapi import APIRouter, Depends, Query, Path, status, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.app.core.database import get_db
-from backend.app.core.security import get_current_user, require_role, UserRole, AuthenticatedUser
+from backend.app.core.security import require_role, UserRole, AuthenticatedUser
 from backend.app.modules.instrument_reference_data.instrument_master.schemas import (
     InstrumentCreateRequest,
     InstrumentUpdateRequest,

@@ -1,7 +1,6 @@
 import os
 import hashlib
 import base64
-from typing import Optional
 
 
 class MasterKekProvider:

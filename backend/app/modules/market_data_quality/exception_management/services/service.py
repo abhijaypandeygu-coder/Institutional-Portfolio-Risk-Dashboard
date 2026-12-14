@@ -10,56 +10,19 @@ Implements Feature Groups 1 to 8:
 """
 import uuid
 import hashlib
-from datetime import datetime, timezone
-from decimal import Decimal
-from typing import Optional, List, Dict, Any, Tuple
+from typing import Optional
 from fastapi import HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, update
 
-from backend.app.modules.market_data_quality.exception_management.models import (
-    ExceptionRecord,
-    ExceptionObservation,
-    ExceptionFinding,
-    QuarantineRecord,
-    RejectionRecord,
-    CorrectionProposal,
-    CorrectionFieldChange,
-    CorrectionApproval,
-    ReplayRequest,
-    ReplayRecordResult,
-    ExceptionNote,
-    ExceptionAuditEvent,
-    compute_payload_hash,
-)
-from backend.app.modules.market_data_quality.exception_management.schemas import (
-    FindingIntakeSchema,
-    ExceptionCreateRequest,
-    QuarantineCreateRequest,
-    QuarantineReleaseRequest,
-    RejectionCreateRequest,
-    CorrectionProposalCreate,
-    CorrectionApprovalRequest,
-    CorrectionRejectRequest,
-    ReplaySubmitRequest,
-)
+from backend.app.modules.market_data_quality.exception_management.models import ExceptionRecord, ExceptionObservation, ExceptionFinding, QuarantineRecord, RejectionRecord, CorrectionProposal, CorrectionFieldChange, CorrectionApproval, ReplayRequest, ReplayRecordResult, ExceptionNote, compute_payload_hash
+from backend.app.modules.market_data_quality.exception_management.schemas import ExceptionCreateRequest, QuarantineCreateRequest, QuarantineReleaseRequest, RejectionCreateRequest, CorrectionProposalCreate, CorrectionApprovalRequest, CorrectionRejectRequest, ReplaySubmitRequest
 from backend.app.modules.market_data_quality.exception_management.repositories.repository import (
     ExceptionRepository,
     utc_now,
 )
-from backend.app.modules.market_data_quality.exception_management.state_machine.transitions import (
-    WorkflowStatus,
-    RecordDisposition,
-    ApprovalStatus,
-    ReplayStatus,
-    validate_workflow_transition,
-    validate_disposition_transition,
-)
-from backend.app.modules.market_data_quality.exception_management.integrations.clients import (
-    IngestionQuarantineClient,
-    IngestionReplayClient,
-    QualityResultClient,
-)
+from backend.app.modules.market_data_quality.exception_management.state_machine.transitions import WorkflowStatus, RecordDisposition, ApprovalStatus, ReplayStatus, validate_workflow_transition
+from backend.app.modules.market_data_quality.exception_management.integrations.clients import IngestionQuarantineClient, IngestionReplayClient
 
 
 class ExceptionManagementService:

@@ -1,11 +1,8 @@
 import pytest
-import json
-import asyncio
-from datetime import datetime, timezone
 from fastapi.testclient import TestClient
 
 from backend.app.main import app
-from backend.app.modules.infrastructure_platform.realtime_api.gateway import gateway, RealtimeGateway
+from backend.app.modules.infrastructure_platform.realtime_api.gateway import RealtimeGateway
 from backend.app.modules.infrastructure_platform.realtime_api.schemas.message_schemas import (
     RealtimeChannelType,
     ClientMessageType,
@@ -137,7 +134,6 @@ def test_websocket_endpoint_protocol_handshake():
         assert ack_data["type"] == ServerMessageType.CONNECTION_ACK.value
         assert ack_data["status"] == "CONNECTED"
         assert "connection_id" in ack_data
-        conn_id = ack_data["connection_id"]
 
         # 2. Test Ping/Pong
         ws.send_json({"type": ClientMessageType.PING.value, "timestamp": 12345678})

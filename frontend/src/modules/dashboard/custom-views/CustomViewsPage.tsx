@@ -1,13 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import {
-  CustomViewResponse,
-  WidgetDefinition,
-  WidgetInstanceConfig,
-  LayoutConfig,
-  ViewVisibility,
-  ViewShareResponse,
-  ViewPermissionLevel,
-} from '../../../types/dashboard';
+import { CustomViewResponse, WidgetDefinition, WidgetInstanceConfig, LayoutConfig, ViewShareResponse } from '../../../types/dashboard';
 import { WidgetCatalogue } from './components/WidgetCatalogue';
 import { WidgetConfigurationPanel } from './components/WidgetConfigurationPanel';
 import { ViewSharingDialog } from './components/ViewSharingDialog';

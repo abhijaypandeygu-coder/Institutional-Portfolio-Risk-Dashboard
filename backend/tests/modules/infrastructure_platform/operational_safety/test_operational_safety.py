@@ -11,11 +11,7 @@ from backend.app.modules.infrastructure_platform.operational_safety.services imp
     ExecutionSafetyGateway,
     IncidentManager,
 )
-from backend.app.modules.infrastructure_platform.operational_safety.models.safety_models import (
-    ExecutionDecisionOutcome,
-    KillSwitchState,
-    KillSwitchScopeType,
-)
+from backend.app.modules.infrastructure_platform.operational_safety.models.safety_models import ExecutionDecisionOutcome, KillSwitchState
 
 
 @pytest.fixture(autouse=True)

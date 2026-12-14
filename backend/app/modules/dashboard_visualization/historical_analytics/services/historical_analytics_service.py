@@ -12,34 +12,20 @@ Institutional orchestration service for querying and aligning authoritative hist
 
 import math
 import uuid
-from datetime import datetime, timezone, timedelta, date
+from datetime import datetime, timezone, timedelta
 from decimal import Decimal
-from typing import Optional, List, Dict, Any, Tuple
-from sqlalchemy import select, and_, or_, desc, asc, func
+from typing import Optional, List, Dict, Any
+from sqlalchemy import select, or_
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import selectinload, joinedload
+from sqlalchemy.orm import selectinload
 
 # M05 Models
-from backend.app.modules.portfolio_management.portfolio_history.models import (
-    PortfolioBookSnapshot,
-    HistoricalPositionSnapshot,
-    HistoricalCashSnapshot,
-    HistoricalValuationSnapshot,
-    SnapshotSourceManifest,
-    PortfolioChangeRecord,
-)
-from backend.app.modules.portfolio_management.position_valuation.models import (
-    PortfolioValuationSnapshot,
-    PositionValuation,
-)
-from backend.app.modules.portfolio_management.transaction_management.models import (
-    Transaction,
-    TransactionType,
-    TradeSide,
-)
+from backend.app.modules.portfolio_management.portfolio_history.models import PortfolioBookSnapshot
+from backend.app.modules.portfolio_management.position_valuation.models import PortfolioValuationSnapshot
+from backend.app.modules.portfolio_management.transaction_management.models import Transaction
 
 # M07 Models
-from backend.app.modules.market_risk.value_at_risk.models import VaRResult, VaRModelConfig
+from backend.app.modules.market_risk.value_at_risk.models import VaRResult
 from backend.app.modules.market_risk.expected_shortfall.models import ExpectedShortfallResult
 from backend.app.modules.market_risk.historical_volatility.models import HistoricalVolatilityResult
 from backend.app.modules.market_risk.drawdown_analytics.models import DrawdownSeriesResult

@@ -33,12 +33,7 @@ from backend.app.modules.market_risk.risk_forecasting.calculations.forecasting_m
     evaluate_forecast_realized,
     compute_calibration_regression,
 )
-from backend.app.modules.market_risk.risk_forecasting.models import (
-    ForecastModelType,
-    ForecastCalculationScope,
-    ForecastStatus,
-    EvaluationStatus,
-)
+from backend.app.modules.market_risk.risk_forecasting.models import ForecastStatus
 from backend.app.modules.portfolio_management.portfolio_creation.models import (
     Portfolio,
     PortfolioTypeEnum,

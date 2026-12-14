@@ -3,29 +3,12 @@ import pytest
 from datetime import datetime, date
 from decimal import Decimal
 
-from backend.app.main import app
 from backend.app.core.database import AsyncSessionLocal, init_db
 from backend.app.modules.portfolio_management.portfolio_reconciliation.services.service import (
     PortfolioReconciliationService,
 )
-from backend.app.modules.portfolio_management.portfolio_reconciliation.models import (
-    StatementType,
-    ReconciliationType,
-    ReconciliationRunStatus,
-    BreakCategory,
-    BreakStatus,
-    BreakSeverity,
-    ResolutionType,
-)
-from backend.app.modules.portfolio_management.portfolio_reconciliation.schemas import (
-    StatementImportCreate,
-    ExternalPositionItem,
-    ExternalCashItem,
-    ReconciliationRunCreate,
-    BreakNoteCreate,
-    BreakAssignRequest,
-    BreakResolveRequest,
-)
+from backend.app.modules.portfolio_management.portfolio_reconciliation.models import StatementType, ReconciliationType, ReconciliationRunStatus, BreakCategory, BreakStatus, ResolutionType
+from backend.app.modules.portfolio_management.portfolio_reconciliation.schemas import StatementImportCreate, ExternalPositionItem, ExternalCashItem, ReconciliationRunCreate, BreakNoteCreate, BreakResolveRequest
 
 # Integrations to establish internal state
 from backend.app.modules.portfolio_management.position_management.services.service import (
@@ -233,7 +216,7 @@ async def test_break_investigation_and_resolution_workflow():
                 ],
             )
         )
-        run = await svc.run_reconciliation(
+        await svc.run_reconciliation(
             ReconciliationRunCreate(
                 portfolio_id=port_id,
                 account_id=acc_id,

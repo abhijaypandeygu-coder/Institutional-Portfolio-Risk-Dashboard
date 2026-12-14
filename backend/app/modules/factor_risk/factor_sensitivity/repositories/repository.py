@@ -9,16 +9,7 @@ from sqlalchemy import select, and_, desc
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from backend.app.modules.factor_risk.factor_sensitivity.models import (
-    FactorSensitivityModelConfig,
-    FactorSensitivityWindowConfig,
-    FactorSensitivityRun,
-    FactorSensitivityCoefficient,
-    FactorSensitivityModelDiagnostics,
-    FactorSensitivityStability,
-    FactorSensitivityBreakTest,
-    TargetType,
-)
+from backend.app.modules.factor_risk.factor_sensitivity.models import FactorSensitivityModelConfig, FactorSensitivityRun, FactorSensitivityCoefficient, FactorSensitivityStability, FactorSensitivityBreakTest, TargetType
 
 
 class FactorSensitivityRepository:

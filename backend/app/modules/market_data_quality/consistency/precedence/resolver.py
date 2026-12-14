@@ -3,21 +3,12 @@ M03.06.04 - Source Precedence and Conflict Resolution Manager.
 Resolves conflicts using effective-dated precedence rules and provides auditable manual overrides.
 """
 
-import uuid
-from decimal import Decimal
-from typing import Optional, Dict, Any, Tuple
+from typing import Optional, Tuple
 from sqlalchemy import select, and_
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from backend.app.modules.market_data_quality.consistency.models import (
-    SourcePrecedenceRule,
-    ConsistencyConflict,
-    ConsistencyResolutionHistory,
-)
-from backend.app.modules.market_data_quality.consistency.schemas import (
-    ObservationComparisonInput,
-    ConflictResolutionActionRequest,
-)
+from backend.app.modules.market_data_quality.consistency.models import SourcePrecedenceRule
+from backend.app.modules.market_data_quality.consistency.schemas import ObservationComparisonInput
 
 
 class PrecedenceResolver:

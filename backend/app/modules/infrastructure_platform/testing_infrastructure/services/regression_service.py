@@ -2,8 +2,7 @@
 Regression Comparison & Tolerance Verification Service.
 Compares actual mathematical and system outputs against immutable reference baselines.
 """
-from typing import Dict, Any, List, Optional
-import math
+from typing import Dict, Any, Optional
 
 
 class RegressionComparisonService:

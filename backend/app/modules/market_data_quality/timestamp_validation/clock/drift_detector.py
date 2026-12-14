@@ -6,8 +6,8 @@ Evaluates:
 - Multi-sample regression to compute Clock Drift Rate (ms/min)
 - Clock uncertainty and synchronization health telemetry
 """
-from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from dataclasses import dataclass
+from datetime import datetime
 from typing import Dict, List, Optional, Tuple
 
 from backend.app.modules.market_data_quality.timestamp_validation.models import (

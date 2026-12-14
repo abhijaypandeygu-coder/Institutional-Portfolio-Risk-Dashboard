@@ -1,17 +1,6 @@
 import { ModalSurface } from './ModalSurface';
 import React, { useState } from 'react';
-import { 
-  X, 
-  Download, 
-  FileSpreadsheet, 
-  FileText, 
-  Check, 
-  Loader2, 
-  ShieldAlert, 
-  Calendar,
-  Layers,
-  ArrowRight
-} from 'lucide-react';
+import { X, Download, FileSpreadsheet, FileText, Check, Loader2, ShieldAlert, Calendar } from 'lucide-react';
 
 interface ExportModalProps {
   isOpen: boolean;

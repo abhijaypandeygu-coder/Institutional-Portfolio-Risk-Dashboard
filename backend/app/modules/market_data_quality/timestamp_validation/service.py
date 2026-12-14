@@ -18,46 +18,18 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from backend.app.modules.market_data_quality.timestamp_validation.clock.drift_detector import (
     ClockDriftDetector,
 )
-from backend.app.modules.market_data_quality.timestamp_validation.foundation.parser import (
-    TimestampFoundation,
-    TimestampPrecision,
-)
+from backend.app.modules.market_data_quality.timestamp_validation.foundation.parser import TimestampFoundation
 from backend.app.modules.market_data_quality.timestamp_validation.freshness.stale_detector import (
     StaleTimestampDetector,
 )
 from backend.app.modules.market_data_quality.timestamp_validation.incidents.repository import (
     TimestampValidationRepository,
 )
-from backend.app.modules.market_data_quality.timestamp_validation.models import (
-    ClockOffsetSample,
-    ClockStatus,
-    FinalTimestampStatus,
-    FreshnessStatus,
-    OrderingStatus,
-    SessionStatus,
-    TimestampAnomalyIncident,
-    TimestampAnomalyStatus,
-    TimestampRuleCategory,
-    TimestampValidationEvidence,
-    TimestampValidationResult,
-    TimestampValidationRule,
-)
+from backend.app.modules.market_data_quality.timestamp_validation.models import ClockOffsetSample, ClockStatus, FinalTimestampStatus, FreshnessStatus, OrderingStatus, SessionStatus, TimestampAnomalyIncident, TimestampAnomalyStatus, TimestampValidationEvidence, TimestampValidationResult, TimestampValidationRule
 from backend.app.modules.market_data_quality.timestamp_validation.ordering.ordering_detector import (
     OutOfOrderDetector,
 )
-from backend.app.modules.market_data_quality.timestamp_validation.schemas import (
-    ClockStatusResponse,
-    SessionCheckRequest,
-    SessionCheckResponse,
-    TimestampAnomalyIncidentResponse,
-    TimestampEvidenceItem,
-    TimestampObservationInput,
-    TimestampQualitySummary,
-    TimestampRuleCreate,
-    TimestampRuleResponse,
-    TimestampRuleUpdate,
-    TimestampValidationResultResponse,
-)
+from backend.app.modules.market_data_quality.timestamp_validation.schemas import SessionCheckRequest, SessionCheckResponse, TimestampEvidenceItem, TimestampObservationInput, TimestampQualitySummary, TimestampRuleCreate, TimestampValidationResultResponse
 from backend.app.modules.market_data_quality.timestamp_validation.session.session_validator import (
     SessionAlignmentValidator,
 )
@@ -103,7 +75,7 @@ class TimestampValidationService:
         evidence_items: List[TimestampEvidenceItem] = []
 
         # Stage 0: Timestamp Foundation (Parsing & Normalization)
-        parsed_utc, precision, is_date_only = TimestampFoundation.parse_and_normalize(
+        parsed_utc, _, is_date_only = TimestampFoundation.parse_and_normalize(
             raw_val=obs.source_timestamp,
             exchange=obs.exchange,
         )

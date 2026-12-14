@@ -21,10 +21,7 @@ from backend.app.modules.market_data_quality.price_validation.integrations.m04_b
     InstrumentMetadata,
     InstrumentReferenceService,
 )
-from backend.app.modules.market_data_quality.price_validation.models import (
-    ValidationSeverity,
-    ValidationStatus,
-)
+from backend.app.modules.market_data_quality.price_validation.models import ValidationStatus
 from backend.app.modules.market_data_quality.price_validation.schemas import (
     EvidenceItem,
     PriceObservationInput,

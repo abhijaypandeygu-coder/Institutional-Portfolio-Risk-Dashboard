@@ -5,22 +5,11 @@ message/book update intensity, feed freshness, and anomaly lifecycle management.
 """
 
 import uuid
-from typing import List, Optional, Dict, Any
 from datetime import datetime, timezone
 from decimal import Decimal
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from ..models.monitoring_models import (
-    MicrostructureMonitoringConfig,
-    MicrostructureSpreadMonitoring,
-    MicrostructureDepthMonitoring,
-    MicrostructureDepthEvent,
-    MicrostructureUpdateIntensity,
-    MicrostructureFeedFreshness,
-    MicrostructureAnomalyEvent,
-    MicrostructureAnomalyEvidence,
-    MicrostructureAnomalyTransition
-)
+from ..models.monitoring_models import MicrostructureSpreadMonitoring, MicrostructureDepthMonitoring, MicrostructureDepthEvent, MicrostructureUpdateIntensity, MicrostructureFeedFreshness, MicrostructureAnomalyEvent, MicrostructureAnomalyTransition
 from ..schemas.monitoring_schemas import (
     MonitoringConfigCreate,
     MonitoringConfigResponse,
@@ -39,17 +28,7 @@ from ..schemas.monitoring_schemas import (
     CurrentMonitoringOverviewResponse
 )
 from ..repositories.monitoring_repository import MicrostructureMonitoringRepository
-from ..calculations.monitoring_math import (
-    to_decimal,
-    compute_spread_changes,
-    compute_spread_series_metrics,
-    compute_robust_z_score,
-    classify_spread_deterioration,
-    compute_depth_fluctuations,
-    compute_replenishment_metrics,
-    compute_update_intensity,
-    compute_staleness_metrics
-)
+from ..calculations.monitoring_math import compute_spread_changes, compute_spread_series_metrics, compute_robust_z_score, classify_spread_deterioration, compute_depth_fluctuations, compute_replenishment_metrics, compute_update_intensity, compute_staleness_metrics
 
 
 class MicrostructureMonitoringService:

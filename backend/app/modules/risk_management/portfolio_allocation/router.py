@@ -2,15 +2,10 @@
 FastAPI Router for M06.07 Portfolio Allocation.
 """
 
-from typing import Optional, List
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.app.core.database import get_db
-from backend.app.modules.risk_management.portfolio_allocation.models import (
-    AllocationGroupingDimension,
-    AllocationViewType,
-)
 from backend.app.modules.risk_management.portfolio_allocation.schemas import (
     PortfolioAllocationCalculateRequest,
     PortfolioAllocationSummaryResponse,

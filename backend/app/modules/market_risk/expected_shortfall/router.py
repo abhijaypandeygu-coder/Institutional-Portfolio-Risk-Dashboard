@@ -8,15 +8,11 @@ Mounted at:
 from datetime import date
 from decimal import Decimal
 from typing import List, Optional
-from fastapi import APIRouter, Depends, HTTPException, Query, Path
+from fastapi import APIRouter, Depends, Query, Path
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.app.core.database import get_db
-from backend.app.modules.market_risk.expected_shortfall.models import (
-    ESMethodology,
-    ESQuantileMethod,
-    ESTailWeightingMethod,
-)
+from backend.app.modules.market_risk.expected_shortfall.models import ESMethodology
 from backend.app.modules.market_risk.expected_shortfall.schemas import (
     ESConfigCreateRequest,
     ESConfigResponse,

@@ -3,7 +3,7 @@ Policies and rules for M04.02 Security Classification.
 Defines asset categories, verification rules, source priorities, and compatibility constraints.
 """
 from enum import Enum
-from typing import Dict, List, Set, Any
+from typing import Dict, Set
 
 
 class SchemeType(str, Enum):

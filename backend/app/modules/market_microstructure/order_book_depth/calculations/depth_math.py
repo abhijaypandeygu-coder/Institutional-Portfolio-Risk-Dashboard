@@ -22,8 +22,7 @@ Implements:
 from datetime import datetime, timezone
 from decimal import Decimal
 import math
-from typing import Any, Dict, List, Optional, Tuple, Union
-import numpy as np
+from typing import Any, Dict, List, Optional, Tuple
 
 
 def sort_and_validate_levels(
@@ -43,7 +42,7 @@ def sort_and_validate_levels(
     parsed_levels = []
     seen_prices = set()
 
-    for idx, lvl in enumerate(levels):
+    for _, lvl in enumerate(levels):
         raw_p = lvl.get("price")
         raw_q = lvl.get("quantity")
         if raw_p is None or raw_q is None:

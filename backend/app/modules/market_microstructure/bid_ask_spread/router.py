@@ -12,26 +12,13 @@ Endpoints:
 """
 
 from datetime import datetime
-from decimal import Decimal
 from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.app.core.database import get_db
 from backend.app.modules.market_microstructure.bid_ask_spread.services.service import SpreadCalculationOrchestrator
-from backend.app.modules.market_microstructure.bid_ask_spread.schemas import (
-    SpreadCalculationConfigCreate,
-    SpreadCalculationConfigResponse,
-    DirectSpreadCalculationRequest,
-    SpreadObservationResponse,
-    SpreadIntervalAggregateResponse,
-    SpreadStatisticsResponse,
-    SpreadQualitySummaryResponse,
-    VenueSpreadComparisonItem,
-    SpreadQualityResultResponse,
-    BookScope,
-    RelativeSpreadMethod,
-)
+from backend.app.modules.market_microstructure.bid_ask_spread.schemas import SpreadCalculationConfigCreate, SpreadCalculationConfigResponse, DirectSpreadCalculationRequest, SpreadObservationResponse, SpreadStatisticsResponse, VenueSpreadComparisonItem, SpreadQualityResultResponse, BookScope
 
 router = APIRouter(tags=["M09.01 - Bid-Ask Spread Analytics"])
 

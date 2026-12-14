@@ -154,3 +154,12 @@ def test_historical_snapshot_diff_flags_new_high_findings():
 def test_committed_baseline_has_no_new_high_severity_regressions(report):
     baseline = json.loads((ROOT / "docs/audits/m29_07_audit_baseline.json").read_text(encoding="utf-8"))
     assert audit.compare_audit_snapshots(baseline, report)["new_high_severity"] == []
+
+
+@pytest.mark.code_audit
+def test_zero_confirmed_unused_imports_and_unused_python_locals(report):
+    confirmed = [f for f in report["findings"] if f["classification"] == audit.CONFIRMED_UNUSED and not f.get("suppressed")]
+    unused_vars = [f for f in report["findings"] if f["category"] == "unused_variable" and not f.get("suppressed")]
+    assert confirmed == [], confirmed[:10]
+    assert unused_vars == [], unused_vars[:10]
+

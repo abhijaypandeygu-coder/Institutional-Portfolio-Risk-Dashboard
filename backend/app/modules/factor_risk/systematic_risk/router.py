@@ -9,15 +9,12 @@ Exposes endpoints for:
 - Holding-level and portfolio-level model coverage inspection
 """
 from datetime import date
-from typing import List, Dict, Any, Optional
+from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.app.core.database import get_db
-from backend.app.modules.factor_risk.systematic_risk.models import (
-    CovarianceMethod,
-    SystematicTargetType,
-)
+from backend.app.modules.factor_risk.systematic_risk.models import SystematicTargetType
 from backend.app.modules.factor_risk.systematic_risk.schemas import (
     CreateRiskConfigRequest,
     FactorRiskConfigResponse,

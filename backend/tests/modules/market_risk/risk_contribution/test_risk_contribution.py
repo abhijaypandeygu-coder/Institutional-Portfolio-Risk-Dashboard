@@ -23,7 +23,6 @@ Covers:
    - Health check registration verification
 """
 import pytest
-import pytest_asyncio
 import numpy as np
 import math
 from decimal import Decimal
@@ -37,12 +36,7 @@ from backend.app.modules.market_risk.risk_contribution.calculations.risk_contrib
     aggregate_group_contributions,
     calculate_weight_perturbation_scenario,
 )
-from backend.app.modules.market_risk.risk_contribution.models import (
-    RiskContributionStatus,
-    ReconciliationStatus,
-    WeightBasis,
-    GroupingDimension,
-)
+from backend.app.modules.market_risk.risk_contribution.models import RiskContributionStatus, ReconciliationStatus
 from backend.app.modules.portfolio_management.portfolio_creation.models import (
     Portfolio,
     PortfolioTypeEnum,

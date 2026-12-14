@@ -15,9 +15,6 @@ from backend.app.modules.scenario_analysis.monte_carlo.models.monte_carlo_models
 from backend.app.modules.scenario_analysis.liquidity_stress.models.liquidity_models import (
     LiquidityStressRun,
 )
-from backend.app.modules.scenario_analysis.correlation_shock.models.correlation_models import (
-    CorrelationShockExecution,
-)
 
 
 class ScenarioEngineAdapter:

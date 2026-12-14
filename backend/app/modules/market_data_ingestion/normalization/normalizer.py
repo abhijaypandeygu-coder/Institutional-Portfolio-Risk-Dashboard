@@ -5,20 +5,9 @@ MarketTick, OHLCVCandle, TradeEvent, OrderBookSnapshot, OrderBookDelta, Provider
 """
 from datetime import datetime, timezone
 from decimal import Decimal
-from typing import Any, Dict, Optional, Tuple, Union
+from typing import Any, Dict, Tuple, Union
 
-from backend.app.modules.market_data_ingestion.normalization.schemas import (
-    IngestionError,
-    MarketTick,
-    OHLCVCandle,
-    OrderBookDelta,
-    OrderBookLevel,
-    OrderBookOperation,
-    OrderBookSide,
-    OrderBookSnapshot,
-    ProviderHeartbeat,
-    TradeEvent,
-)
+from backend.app.modules.market_data_ingestion.normalization.schemas import MarketTick, OrderBookDelta, OrderBookLevel, OrderBookOperation, OrderBookSide, OrderBookSnapshot, ProviderHeartbeat, TradeEvent
 
 
 def parse_iso_datetime(dt_val: Union[str, datetime]) -> datetime:

@@ -1,22 +1,10 @@
 import uuid
 from datetime import date, datetime
 from decimal import Decimal
-from typing import Optional, List
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 
-from backend.app.modules.instrument_reference_data.price_reference.models import (
-    PriceReferenceObservation,
-    PreviousCloseResolution,
-    PriceBasisMetadata,
-    PriceCurrencyConversion,
-    PriceReferenceType,
-    PriceOrigin,
-    PriceBasis,
-    CurrencyBasis,
-    VerificationStatus,
-    ResolutionStatus
-)
+from backend.app.modules.instrument_reference_data.price_reference.models import PriceReferenceObservation, PreviousCloseResolution, PriceCurrencyConversion, PriceOrigin, CurrencyBasis, VerificationStatus, ResolutionStatus
 from backend.app.modules.instrument_reference_data.price_reference.schemas import (
     PriceReferenceObservationCreate,
     ResolvePreviousCloseRequest,

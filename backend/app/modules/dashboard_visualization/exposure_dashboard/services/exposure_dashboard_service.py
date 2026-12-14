@@ -14,7 +14,7 @@ Strictly adheres to Part B Section 3: NO financial calculations are duplicated h
 from datetime import datetime, timezone
 from decimal import Decimal
 import logging
-from typing import Optional, List, Dict, Any
+from typing import Optional, List
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 
@@ -32,10 +32,7 @@ from backend.app.modules.dashboard_visualization.exposure_dashboard.schemas.expo
     ConsolidatedExposureDashboardResponse,
 )
 from backend.app.modules.portfolio_management.portfolio_creation.models import Portfolio
-from backend.app.modules.portfolio_management.position_valuation.models import (
-    PortfolioValuationSnapshot,
-    PositionValuation,
-)
+from backend.app.modules.portfolio_management.position_valuation.models import PortfolioValuationSnapshot
 from backend.app.modules.portfolio_management.cash_management.models import (
     CashAccount,
     CashBalanceSnapshot,

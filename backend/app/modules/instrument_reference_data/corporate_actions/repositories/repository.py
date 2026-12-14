@@ -1,16 +1,7 @@
 from typing import Optional, List
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, desc
-from backend.app.modules.instrument_reference_data.corporate_actions.models import (
-    CorporateAction,
-    CorporateActionInstrument,
-    CorporateActionVersion,
-    CorporateActionDividend,
-    CorporateActionRatio,
-    CorporateActionMerger,
-    CorporateActionAdjustmentRun,
-    CorporateActionAdjustmentLineage
-)
+from sqlalchemy import select
+from backend.app.modules.instrument_reference_data.corporate_actions.models import CorporateAction, CorporateActionInstrument, CorporateActionVersion, CorporateActionAdjustmentRun, CorporateActionAdjustmentLineage
 
 
 class CorporateActionRepository:

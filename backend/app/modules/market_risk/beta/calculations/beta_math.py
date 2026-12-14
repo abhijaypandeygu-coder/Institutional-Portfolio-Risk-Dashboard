@@ -57,7 +57,7 @@ def calculate_ols_beta(
     x = returns_benchmark
 
     var_x = float(np.var(x, ddof=1))
-    var_y = float(np.var(y, ddof=1))
+    float(np.var(y, ddof=1))
 
     if var_x < 1e-12:
         return {

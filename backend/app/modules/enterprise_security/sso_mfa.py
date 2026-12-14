@@ -6,8 +6,8 @@ import struct
 import time
 import uuid
 from datetime import datetime, timezone
-from typing import Any, Dict, List, Optional
-from sqlalchemy import Boolean, DateTime, Integer, JSON, String, select
+from typing import Any, Dict, Optional
+from sqlalchemy import Boolean, DateTime, Integer, String, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import Mapped, mapped_column
 

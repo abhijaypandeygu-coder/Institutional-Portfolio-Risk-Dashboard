@@ -9,10 +9,8 @@ Provides pure, mathematically rigorous, auditable functions for:
 6. Single-Factor and Multi-Factor Scenario Sensitivity Shocks
 7. Holding-Level, Factor-Specific, and Portfolio-Level Model Coverage
 """
-from datetime import date
-from decimal import Decimal
 import math
-from typing import List, Dict, Any, Optional, Tuple, Set
+from typing import List, Dict, Any, Optional
 import numpy as np
 
 

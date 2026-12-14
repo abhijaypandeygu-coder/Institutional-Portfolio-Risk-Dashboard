@@ -11,7 +11,7 @@ Covers:
 7. End-to-End API Integration: Router endpoints for channels, inbox, preferences, subscriptions, deliveries, dead-letters, and metrics.
 """
 
-from datetime import datetime, timedelta
+from datetime import datetime
 from decimal import Decimal
 import uuid
 import pytest
@@ -19,25 +19,14 @@ from httpx import AsyncClient, ASGITransport
 
 from backend.app.core.database import AsyncSessionLocal, init_db
 from backend.app.main import app
-from backend.app.modules.risk_alerts.notification_channels.calculations.notification_channels_math import (
-    calculate_retry_delay,
-    is_in_quiet_period,
-    generate_delivery_idempotency_key,
-    evaluate_severity_eligibility,
-    evaluate_category_eligibility,
-    calculate_delivery_latency_ms,
-    calculate_delivery_success_rate,
-)
+from backend.app.modules.risk_alerts.notification_channels.calculations.notification_channels_math import calculate_retry_delay, is_in_quiet_period, generate_delivery_idempotency_key, evaluate_severity_eligibility, calculate_delivery_success_rate
 from backend.app.modules.risk_alerts.notification_channels.services.email_provider_adapter import (
     MockEmailProvider,
 )
 from backend.app.modules.risk_alerts.notification_channels.services.notification_channels_service import (
     NotificationChannelsService,
 )
-from backend.app.modules.risk_alerts.notification_channels.schemas.notification_channels_schemas import (
-    AlertNotificationIngestRequest,
-    ManualRetryRequest,
-)
+from backend.app.modules.risk_alerts.notification_channels.schemas.notification_channels_schemas import AlertNotificationIngestRequest
 
 
 @pytest.fixture(autouse=True)

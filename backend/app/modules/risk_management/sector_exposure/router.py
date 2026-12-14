@@ -6,8 +6,8 @@ coverage, unclassified holdings, and benchmark-relative active weights.
 
 from datetime import datetime
 from decimal import Decimal
-from typing import Optional, List
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from typing import Optional
+from fastapi import APIRouter, Depends, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.app.core.database import get_db

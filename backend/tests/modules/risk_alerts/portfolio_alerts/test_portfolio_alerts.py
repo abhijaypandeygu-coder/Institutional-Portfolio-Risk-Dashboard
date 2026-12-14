@@ -88,7 +88,7 @@ def test_concentration_and_hhi_math():
 
 def test_position_movement_classification():
     # New Long
-    mtype1, delta1, pct1 = classify_position_movement(Decimal("0"), Decimal("500"))
+    mtype1, delta1, _ = classify_position_movement(Decimal("0"), Decimal("500"))
     assert mtype1 == "NEW_LONG"
     assert delta1 == Decimal("500")
 
@@ -99,12 +99,12 @@ def test_position_movement_classification():
     assert pct2 == Decimal("60.00")
 
     # Closed
-    mtype3, delta3, pct3 = classify_position_movement(Decimal("800"), Decimal("0"))
+    mtype3, delta3, _ = classify_position_movement(Decimal("800"), Decimal("0"))
     assert mtype3 == "CLOSED"
     assert delta3 == Decimal("-800")
 
     # Reversal
-    mtype4, delta4, pct4 = classify_position_movement(Decimal("200"), Decimal("-100"))
+    mtype4, delta4, _ = classify_position_movement(Decimal("200"), Decimal("-100"))
     assert mtype4 == "REVERSAL"
     assert delta4 == Decimal("-300")
 

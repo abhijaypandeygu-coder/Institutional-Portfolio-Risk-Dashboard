@@ -34,25 +34,8 @@ import pytest
 from httpx import AsyncClient, ASGITransport
 
 from backend.app.main import app
-from backend.app.core.database import Base, engine, get_db, init_db, AsyncSessionLocal
-from backend.app.modules.factor_risk.systematic_risk.calculations.systematic_math import (
-    estimate_factor_covariance_matrix,
-    validate_covariance_matrix,
-    compute_instrument_systematic_risk,
-    compute_portfolio_systematic_risk,
-    compute_cross_security_systematic_variance,
-    compute_factor_shock_scenario,
-    compute_conditional_covariance_stress,
-    evaluate_model_coverage,
-)
-from backend.app.modules.factor_risk.systematic_risk.models import (
-    CovarianceMethod,
-    SystematicTargetType,
-    ModelCoverageStatus,
-    CoverageTier,
-    ScenarioType,
-    ShockUnit,
-)
+from backend.app.core.database import init_db, AsyncSessionLocal
+from backend.app.modules.factor_risk.systematic_risk.calculations.systematic_math import estimate_factor_covariance_matrix, compute_cross_security_systematic_variance, compute_factor_shock_scenario, compute_conditional_covariance_stress, evaluate_model_coverage
 
 
 # ============================================================================

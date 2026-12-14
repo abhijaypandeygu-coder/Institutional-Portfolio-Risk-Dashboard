@@ -36,14 +36,7 @@ from httpx import AsyncClient, ASGITransport
 
 from backend.app.main import app
 from backend.app.core.database import AsyncSessionLocal, init_db
-from backend.app.modules.market_microstructure.bid_ask_spread.calculations import (
-    compute_absolute_spread,
-    compute_midpoint_price,
-    compute_relative_spread,
-    compute_spread_in_ticks,
-    compute_observation_weighted_statistics,
-    compute_time_weighted_spread,
-)
+from backend.app.modules.market_microstructure.bid_ask_spread.calculations import compute_absolute_spread, compute_midpoint_price, compute_relative_spread, compute_spread_in_ticks, compute_time_weighted_spread
 from backend.app.modules.market_microstructure.bid_ask_spread.services.service import SpreadQualityService
 from backend.app.modules.market_data_ingestion.persistence.models import NormalizedMarketTick
 
@@ -146,7 +139,7 @@ def test_spread_quality_validation():
     eval_time = datetime(2026, 2, 2, 10, 0, 0, tzinfo=timezone.utc)
 
     # 1. Fresh synchronized quote
-    status, checks, skew, age = SpreadQualityService.validate_quote_state(
+    status, _, skew, age = SpreadQualityService.validate_quote_state(
         best_bid=Decimal("100.00"),
         best_ask=Decimal("100.10"),
         bid_timestamp=eval_time,

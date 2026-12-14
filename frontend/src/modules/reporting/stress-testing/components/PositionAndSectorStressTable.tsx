@@ -1,13 +1,5 @@
 import React, { useState } from 'react';
-import {
-  Table,
-  Search,
-  ArrowUpDown,
-  Building,
-  TrendingDown,
-  TrendingUp,
-  Layers,
-} from 'lucide-react';
+import { Search, Building, Layers } from 'lucide-react';
 import {
   PositionStressResult,
   SectorStressBreakdown,

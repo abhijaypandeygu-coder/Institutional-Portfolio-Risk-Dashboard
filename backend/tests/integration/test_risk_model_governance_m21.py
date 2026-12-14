@@ -1,4 +1,4 @@
-from datetime import date, timedelta
+from datetime import date
 
 import pytest
 from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker

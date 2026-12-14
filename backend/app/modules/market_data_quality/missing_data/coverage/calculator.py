@@ -3,9 +3,8 @@ Module 03.01: Missing Data Detection - Quantitative Coverage Window Calculator.
 Computes expected vs observed data availability units, calculates coverage percentages,
 and classifies completeness without division-by-zero errors or false 100% metrics.
 """
-from datetime import datetime, timezone
+from datetime import datetime
 from typing import Any, Dict, Optional
-from uuid import uuid4
 
 from backend.app.modules.market_data_quality.missing_data.models import (
     CoverageStatus,

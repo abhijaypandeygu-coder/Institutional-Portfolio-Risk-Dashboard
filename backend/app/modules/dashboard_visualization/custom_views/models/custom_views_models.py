@@ -11,7 +11,7 @@ Provides persistent storage for:
 
 from datetime import datetime, timezone
 import uuid
-from typing import Optional, Dict, Any, List
+from typing import Optional, Dict, Any
 
 from sqlalchemy import (
     String,
@@ -23,7 +23,7 @@ from sqlalchemy import (
     Index,
     Text,
 )
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy.orm import Mapped, mapped_column
 from backend.app.core.database import Base
 
 

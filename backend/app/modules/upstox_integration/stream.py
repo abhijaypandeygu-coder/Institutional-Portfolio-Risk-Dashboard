@@ -1,8 +1,6 @@
 """TLS-verified V3 stream. Uses official SDK protobuf types, not its socket transport."""
 import asyncio
-import copy
 import json
-import time
 import uuid
 from datetime import datetime, timezone
 from urllib.parse import urlparse

@@ -1,20 +1,6 @@
 import { ModalSurface } from './ModalSurface';
 import React, { useState, useEffect } from 'react';
-import { 
-  X, 
-  Plus, 
-  ShieldCheck, 
-  ShieldAlert, 
-  AlertTriangle, 
-  CheckCircle2, 
-  Loader2, 
-  TrendingUp, 
-  ArrowRight,
-  Layers,
-  Search,
-  Globe,
-  RefreshCw
-} from 'lucide-react';
+import { X, Plus, ShieldCheck, ShieldAlert, AlertTriangle, CheckCircle2, Loader2, TrendingUp, ArrowRight, Search, RefreshCw } from 'lucide-react';
 
 interface OrderModalProps {
   isOpen: boolean;

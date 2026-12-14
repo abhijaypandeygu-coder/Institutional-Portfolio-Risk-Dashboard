@@ -13,9 +13,7 @@ Tables:
 import uuid
 from datetime import datetime, timezone
 from enum import Enum
-from sqlalchemy import (
-    Column, String, Integer, Boolean, DateTime, ForeignKey, Text, JSON, Float, BigInteger, Index, UniqueConstraint
-)
+from sqlalchemy import Column, String, Integer, Boolean, DateTime, ForeignKey, JSON, Float, BigInteger, Index, UniqueConstraint
 from sqlalchemy.dialects.postgresql import UUID as PG_UUID
 from sqlalchemy.orm import relationship
 from backend.app.core.database import Base

@@ -7,7 +7,7 @@ and horizon scaling.
 from decimal import Decimal, ROUND_HALF_UP
 import math
 import numpy as np
-from typing import List, Tuple, Optional, Dict
+from typing import List, Tuple, Optional
 from scipy.stats import norm, t as student_t
 
 from backend.app.modules.market_risk.value_at_risk.models import (

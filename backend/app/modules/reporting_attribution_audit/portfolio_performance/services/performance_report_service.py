@@ -5,59 +5,19 @@ Authoritative upstream providers and aggregation service for M14.02 — Portfoli
 from datetime import date, datetime, timezone, timedelta
 from decimal import Decimal
 import hashlib
-import json
 import math
 import uuid
 from typing import Optional, Dict, Any, List, Tuple
-from sqlalchemy import select, and_, desc, asc
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from fastapi import HTTPException, status
 
 from backend.app.modules.portfolio_management.portfolio_history.models import PortfolioBookSnapshot
 from backend.app.modules.portfolio_management.cash_management.models import CashMovement, CashMovementType
 from backend.app.modules.portfolio_management.position_valuation.models import PortfolioValuationSnapshot
-from backend.app.modules.reporting_attribution_audit.portfolio_performance.models.performance_report_models import (
-    PerformanceReportConfiguration,
-    PerformanceReportRun,
-    PerformanceReturnObservation,
-    PerformancePnLComponent,
-    PerformanceBenchmarkObservation,
-    PerformanceCaveat,
-    PerformanceReportArtifact,
-    PerformanceReportVersion,
-    ReportingPeriodType,
-    ReportingFrequency,
-    ReturnMethodology,
-    CashFlowTimingPolicy,
-    BenchmarkReturnType,
-    BenchmarkCurrencyPolicy,
-    PerformanceDataStatus,
-    ReportGenerationStatus,
-)
-from backend.app.modules.reporting_attribution_audit.portfolio_performance.schemas.performance_report_schemas import (
-    PerformanceReportConfigCreate,
-    PerformanceReportConfigUpdate,
-    PerformanceReportGenerateRequest,
-    CanonicalPerformanceReport,
-    PerformanceSummarySchema,
-    PnLBreakdownSchema,
-    CashFlowSummarySchema,
-    BenchmarkSummarySchema,
-    ReturnObservationSchema,
-    PnLComponentSchema,
-    BenchmarkObservationSchema,
-    PerformanceCaveatSchema,
-    PerformanceArtifactSchema,
-    PerformanceReportRunResponse,
-    PerformanceIntegrityVerificationResponse,
-)
-from backend.app.modules.reporting_attribution_audit.portfolio_performance.services.return_math import (
-    calculate_subperiod_twr,
-    calculate_modified_dietz,
-    compound_returns,
-    annualize_return,
-    calculate_xirr,
-)
+from backend.app.modules.reporting_attribution_audit.portfolio_performance.models.performance_report_models import PerformanceReportConfiguration, PerformanceReportRun, PerformanceReturnObservation, PerformancePnLComponent, PerformanceBenchmarkObservation, PerformanceCaveat, PerformanceReportArtifact, PerformanceReportVersion, ReportingPeriodType, ReportingFrequency, ReturnMethodology, PerformanceDataStatus, ReportGenerationStatus
+from backend.app.modules.reporting_attribution_audit.portfolio_performance.schemas.performance_report_schemas import PerformanceReportConfigCreate, PerformanceReportGenerateRequest, CanonicalPerformanceReport, PerformanceSummarySchema, PnLBreakdownSchema, CashFlowSummarySchema, BenchmarkSummarySchema, ReturnObservationSchema, PnLComponentSchema, BenchmarkObservationSchema, PerformanceCaveatSchema, PerformanceArtifactSchema, PerformanceReportRunResponse, PerformanceIntegrityVerificationResponse
+from backend.app.modules.reporting_attribution_audit.portfolio_performance.services.return_math import calculate_subperiod_twr, calculate_modified_dietz, compound_returns, annualize_return
 
 
 class PortfolioPerformanceReportService:

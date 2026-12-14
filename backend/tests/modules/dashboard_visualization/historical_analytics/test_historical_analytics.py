@@ -11,40 +11,20 @@ Verifies:
 
 import pytest
 import pytest_asyncio
-from datetime import datetime, timezone, timedelta, date
+from datetime import datetime, timezone, timedelta
 from decimal import Decimal
 from httpx import AsyncClient, ASGITransport
 from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker, AsyncSession
 
 from backend.app.core.database import Base
 from backend.app.main import app
-from backend.app.modules.dashboard_visualization.historical_analytics.schemas import (
-    HistoricalMode,
-    ConsistencyStatus,
-    HistoricalPortfolioValueResponse,
-    HistoricalPnLResponse,
-    HistoricalRiskTrendResponse,
-    HistoricalEventsResponse,
-    PointInTimeStateResponse,
-    HistoricalVersionComparisonResponse,
-    HistoricalPreferenceUpdate,
-    HistoricalSavedViewCreate,
-)
+from backend.app.modules.dashboard_visualization.historical_analytics.schemas import ConsistencyStatus
 from backend.app.modules.dashboard_visualization.historical_analytics.services import (
     HistoricalAnalyticsService,
 )
 
 # Upstream models
-from backend.app.modules.portfolio_management.portfolio_history.models import (
-    PortfolioBookSnapshot,
-    HistoricalPositionSnapshot,
-    HistoricalCashSnapshot,
-    SnapshotSourceManifest,
-)
-from backend.app.modules.portfolio_management.position_valuation.models import (
-    PortfolioValuationSnapshot,
-    ValuationStatus,
-)
+from backend.app.modules.portfolio_management.portfolio_history.models import PortfolioBookSnapshot, HistoricalPositionSnapshot, HistoricalCashSnapshot
 from backend.app.modules.portfolio_management.transaction_management.models import (
     Transaction,
     TransactionType,
@@ -93,7 +73,7 @@ async def test_historical_analytics_service_and_reconstruction(test_db_session: 
     service = HistoricalAnalyticsService(test_db_session)
     now = datetime.now(timezone.utc)
     t_day1 = now - timedelta(days=2)
-    t_day2 = now - timedelta(days=1)
+    _t_day2 = now - timedelta(days=1)
     port_id = "PORT-HIST-01"
 
     # 1. Seed M05.07 PortfolioBookSnapshot

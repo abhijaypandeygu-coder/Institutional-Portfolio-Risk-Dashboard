@@ -2,7 +2,7 @@
 M14.03 Risk Attribution Reports Router.
 REST endpoints for configuration, generation, attribution data, exports, and integrity.
 """
-from typing import List, Optional
+from typing import List
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from sqlalchemy.ext.asyncio import AsyncSession
 

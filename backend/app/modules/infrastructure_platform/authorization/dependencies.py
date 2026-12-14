@@ -1,4 +1,3 @@
-from typing import Optional, Callable
 from fastapi import Depends, HTTPException, Request, status
 from sqlalchemy.ext.asyncio import AsyncSession
 

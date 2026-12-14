@@ -9,9 +9,7 @@ Defines persistence models for:
 from datetime import datetime, timezone
 from enum import Enum
 import uuid
-from sqlalchemy import (
-    Column, String, Integer, Float, DateTime, JSON, Boolean, Text, Index, UniqueConstraint, ForeignKey
-)
+from sqlalchemy import Column, String, Integer, Float, DateTime, JSON, Boolean
 from sqlalchemy.dialects.postgresql import UUID as PG_UUID
 from backend.app.core.database import Base
 

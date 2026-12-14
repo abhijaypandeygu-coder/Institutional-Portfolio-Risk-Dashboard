@@ -4,8 +4,7 @@ Core business logic and severity evaluation engine for M11.07 — Breach Classif
 
 import uuid
 from datetime import datetime
-from decimal import Decimal
-from typing import Optional, List, Dict, Any, Tuple
+from typing import Optional, List, Tuple
 
 from backend.app.modules.risk_limits.breach_classification.models.breach_classification_models import (
     ClassificationPolicy,
@@ -27,18 +26,7 @@ from backend.app.modules.risk_limits.breach_classification.schemas.breach_classi
     ClassifyBreachRequest,
     ReclassificationRequest,
 )
-from backend.app.modules.risk_limits.breach_classification.calculations.breach_classification_math import (
-    to_decimal,
-    calculate_portfolio_materiality,
-    resolve_higher_severity,
-    evaluate_severity_rule,
-    SEVERITY_WARNING,
-    SEVERITY_CRITICAL,
-    SEVERITY_EMERGENCY,
-    STATUS_CLASSIFIED,
-    STATUS_UNCLASSIFIED,
-    SEVERITY_RANKS,
-)
+from backend.app.modules.risk_limits.breach_classification.calculations.breach_classification_math import calculate_portfolio_materiality, resolve_higher_severity, evaluate_severity_rule, SEVERITY_WARNING, SEVERITY_CRITICAL, SEVERITY_EMERGENCY, STATUS_CLASSIFIED, SEVERITY_RANKS
 from backend.app.modules.risk_limits.breach_detection.models.breach_detection_models import BreachEvent
 
 
@@ -74,7 +62,7 @@ class BreachClassificationService:
             updated_at=now,
         )
 
-        created_policy = await self.repo.create_policy(policy)
+        await self.repo.create_policy(policy)
 
         # Create initial version if supplied
         if data.initial_version:

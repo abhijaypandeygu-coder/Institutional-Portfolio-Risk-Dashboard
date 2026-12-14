@@ -8,35 +8,18 @@ from decimal import Decimal
 import hashlib
 import io
 import os
-from typing import Optional, List, Dict, Any, Tuple
-import uuid
+from typing import Dict, Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 
-from backend.app.modules.risk_alerts.alert_history.models.alert_history_models import (
-    HistoricalAlertIndex,
-    HistoricalAlertEventIndex,
-    AlertRecurrenceGroup,
-    AlertRecurrenceMember,
-    AlertRuleAnalytics,
-    AlertExportJob,
-    AlertExportDownloadHistory,
-    AlertHistoryIntegrityIssue,
-)
+from backend.app.modules.risk_alerts.alert_history.models.alert_history_models import HistoricalAlertIndex, AlertExportJob
 from backend.app.modules.risk_alerts.alert_history.repositories.alert_history_repository import (
     AlertHistoryRepository,
 )
-from backend.app.modules.risk_alerts.alert_history.calculations.alert_history_math import (
-    calculate_lifecycle_duration_seconds,
-    calculate_rates_percentage,
-)
+from backend.app.modules.risk_alerts.alert_history.calculations.alert_history_math import calculate_lifecycle_duration_seconds
 from backend.app.modules.risk_alerts.models.risk_alerts_models import AlertEvent
-from backend.app.modules.risk_alerts.alert_management.models.alert_management_models import (
-    AlertWorkflowState,
-    AlertWorkflowEvent,
-    AlertClosure,
-)
+from backend.app.modules.risk_alerts.alert_management.models.alert_management_models import AlertWorkflowState, AlertWorkflowEvent
 
 
 class AlertHistoryService:
@@ -247,7 +230,7 @@ class AlertHistoryService:
         await self.session.flush()
 
         filters = job.requested_filters_json
-        alerts, total = await self.repo.search_historical_alerts(
+        alerts, _ = await self.repo.search_historical_alerts(
             portfolio_id=filters.get("portfolio_id"),
             instrument_id=filters.get("instrument_id"),
             severity=filters.get("severity"),

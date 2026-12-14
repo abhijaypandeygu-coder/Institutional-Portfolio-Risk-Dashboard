@@ -5,18 +5,8 @@ SQLAlchemy ORM models for M09.05 Slippage Estimation.
 from datetime import datetime
 from decimal import Decimal
 from typing import Optional
-from sqlalchemy import (
-    String,
-    DateTime,
-    Numeric,
-    Boolean,
-    Integer,
-    ForeignKey,
-    Text,
-    Index,
-    UniqueConstraint,
-)
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy import String, DateTime, Numeric, Boolean, Integer, Index, UniqueConstraint
+from sqlalchemy.orm import Mapped, mapped_column
 
 from backend.app.core.database import Base
 

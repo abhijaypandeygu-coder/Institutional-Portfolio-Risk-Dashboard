@@ -1,9 +1,7 @@
 """Tests for M05.05 Transaction Management."""
 import pytest
-from datetime import datetime, date
 from decimal import Decimal
 
-from backend.app.main import app
 from backend.app.core.database import AsyncSessionLocal, init_db
 from backend.app.modules.portfolio_management.transaction_management.services.service import TransactionManagementService
 from backend.app.modules.portfolio_management.transaction_management.models import (
@@ -67,7 +65,7 @@ async def test_multiple_executions_and_average_price_aggregation():
         assert exec1.executed_quantity == Decimal("30.000000")
 
         # 3. Fill 2: 20 shares at 502 INR
-        exec2 = await svc.record_execution(
+        await svc.record_execution(
             tx.transaction_id,
             TradeExecutionCreate(
                 executed_quantity=Decimal("20.000000"),
@@ -78,7 +76,7 @@ async def test_multiple_executions_and_average_price_aggregation():
         )
 
         # 4. Fill 3: 50 shares at 501 INR (completes remaining)
-        exec3 = await svc.record_execution(
+        await svc.record_execution(
             tx.transaction_id,
             TradeExecutionCreate(
                 executed_quantity=Decimal("50.000000"),

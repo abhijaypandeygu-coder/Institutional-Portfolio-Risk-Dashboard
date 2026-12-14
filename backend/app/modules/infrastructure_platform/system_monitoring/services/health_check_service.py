@@ -1,7 +1,6 @@
 import time
-import os
 from datetime import datetime, timezone
-from typing import Dict, Any, List
+from typing import Dict
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -29,11 +28,9 @@ class HealthCheckService:
 
         # 1. Database Dependency (REQUIRED)
         db_start = time.perf_counter()
-        db_healthy = False
         try:
             await self.db.execute(text("SELECT 1"))
             db_lat = round((time.perf_counter() - db_start) * 1000.0, 2)
-            db_healthy = True
             dependencies["database"] = DependencyHealthDetail(
                 status=HealthStatus.HEALTHY,
                 latency_ms=db_lat,

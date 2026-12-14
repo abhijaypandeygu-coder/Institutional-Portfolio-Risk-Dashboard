@@ -7,7 +7,7 @@ Validates that:
 """
 
 from decimal import Decimal, InvalidOperation
-from typing import List, Optional, Tuple, Dict, Any
+from typing import List, Optional, Tuple, Any
 from backend.app.modules.market_data_quality.order_book.schemas import OrderBookLevelInput
 
 

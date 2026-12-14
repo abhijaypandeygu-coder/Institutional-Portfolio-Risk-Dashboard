@@ -31,10 +31,7 @@ from backend.app.modules.factor_risk.factor_monitoring.schemas import (
     BreachAcknowledgeRequest,
 )
 from backend.app.modules.factor_risk.factor_monitoring.services.service import FactorMonitoringService
-from backend.app.modules.factor_risk.factor_monitoring.models import (
-    BreachSeverity,
-    BreachStatus,
-)
+from backend.app.modules.factor_risk.factor_monitoring.models import BreachSeverity
 
 router = APIRouter(prefix="/api/v1/factor-monitoring", tags=["M08.08 - Factor Monitoring"])
 portfolio_router = APIRouter(prefix="/api/v1/portfolios/{portfolio_id}/factor-monitoring", tags=["M08.08 - Portfolio Factor Monitoring"])

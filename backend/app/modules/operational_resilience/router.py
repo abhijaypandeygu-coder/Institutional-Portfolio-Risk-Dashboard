@@ -4,8 +4,7 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from typing import Any, Dict, List
 
-from fastapi import APIRouter, Depends, HTTPException, status
-from pydantic import BaseModel
+from fastapi import APIRouter, Depends, status
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -13,24 +12,9 @@ from backend.app.core.database import get_db
 from backend.app.modules.infrastructure_platform.authorization.dependencies import (
     require_permission,
 )
-from backend.app.modules.operational_resilience.registry_ha import (
-    OperationalService,
-    ResilienceRegistryService,
-    SloMeasurementRecord,
-)
-from backend.app.modules.operational_resilience.backup_dr import (
-    BackupAndDrService,
-    BackupRecord,
-    DisasterRecoveryPlan,
-    RestoreTestRun,
-)
-from backend.app.modules.operational_resilience.alerts_incidents_ops import (
-    CapacityForecast,
-    MaintenanceWindow,
-    OperationalAlert,
-    OperationalIncident,
-    OperationsControlService,
-)
+from backend.app.modules.operational_resilience.registry_ha import OperationalService, ResilienceRegistryService
+from backend.app.modules.operational_resilience.backup_dr import BackupRecord, DisasterRecoveryPlan, RestoreTestRun
+from backend.app.modules.operational_resilience.alerts_incidents_ops import CapacityForecast, MaintenanceWindow, OperationalAlert, OperationalIncident
 
 router = APIRouter(tags=["M30 Operational Resilience & M28 Observability"])
 

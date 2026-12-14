@@ -7,7 +7,7 @@ from decimal import Decimal
 from typing import Optional, List, Dict, Any, Tuple
 import uuid
 
-from sqlalchemy import select, update, func, and_, or_, desc
+from sqlalchemy import select, func, and_, desc
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -20,12 +20,6 @@ from backend.app.modules.risk_alerts.alert_history.models.alert_history_models i
     AlertExportJob,
     AlertExportDownloadHistory,
     AlertHistoryIntegrityIssue,
-)
-from backend.app.modules.risk_alerts.models.risk_alerts_models import AlertEvent, AlertLifecycleEvent
-from backend.app.modules.risk_alerts.alert_management.models.alert_management_models import (
-    AlertWorkflowState,
-    AlertWorkflowEvent,
-    AlertClosure,
 )
 from backend.app.modules.risk_alerts.alert_history.calculations.alert_history_math import (
     generate_recurrence_grouping_key,

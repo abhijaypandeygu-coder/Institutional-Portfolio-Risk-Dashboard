@@ -12,26 +12,14 @@ Orchestrates:
 from datetime import datetime, date, timezone
 from decimal import Decimal
 import time
-from typing import List, Dict, Any, Optional, Tuple
+from typing import List, Dict, Optional, Tuple
 from uuid import uuid4
 import numpy as np
 
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 
-from backend.app.modules.market_risk.covariance.models import (
-    CovarianceConfiguration,
-    CovarianceCalculationRun,
-    CovariancePairResult,
-    CovarianceMatrixMetadata,
-    CovarianceMatrixTransformation,
-    PortfolioCovarianceResult,
-    CovarianceEstimator,
-    DenominatorPolicy,
-    CovarianceScopeType,
-    WeightBasis,
-    MatrixPSDStatus,
-)
+from backend.app.modules.market_risk.covariance.models import CovarianceCalculationRun, CovariancePairResult, CovarianceMatrixMetadata, CovarianceMatrixTransformation, PortfolioCovarianceResult, CovarianceScopeType, WeightBasis, MatrixPSDStatus
 from backend.app.modules.market_risk.covariance.schemas import (
     PairwiseCovarianceRequest,
     PairwiseCovarianceResponse,
@@ -65,7 +53,6 @@ from backend.app.modules.market_risk.historical_volatility.calculations.volatili
 from backend.app.modules.market_risk.correlation.calculations.correlation_math import align_two_series
 from backend.app.modules.instrument_reference_data.instrument_master.models import Instrument
 from backend.app.modules.portfolio_management.position_management.models import PositionBook
-from backend.app.modules.portfolio_management.portfolio_history.models import PortfolioBookSnapshot
 
 
 class CovarianceService:
@@ -157,7 +144,7 @@ class CovarianceService:
             if len(returns_b) > request.lookback_days:
                 returns_b = returns_b[-request.lookback_days:]
 
-        aligned_dates, x, y = align_two_series(returns_a, returns_b)
+        _, x, y = align_two_series(returns_a, returns_b)
 
         calc = calculate_sample_covariance(
             x,
@@ -230,7 +217,7 @@ class CovarianceService:
     async def calculate_matrix(
         self, request: MatrixCovarianceRequest
     ) -> CovarianceMatrixResponse:
-        start_time = time.perf_counter()
+        time.perf_counter()
         as_of_dt = datetime.combine(request.as_of or date.today(), datetime.min.time(), tzinfo=timezone.utc)
 
         asset_ids = request.asset_ids or []
@@ -496,7 +483,7 @@ class CovarianceService:
     async def calculate_rolling(
         self, request: RollingCovarianceRequest
     ) -> RollingCovarianceResponse:
-        as_of_dt = datetime.combine(request.as_of or date.today(), datetime.min.time(), tzinfo=timezone.utc)
+        datetime.combine(request.as_of or date.today(), datetime.min.time(), tzinfo=timezone.utc)
 
         asset_a, asset_b = (
             (request.asset_a_id, request.asset_b_id)

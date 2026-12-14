@@ -1,8 +1,5 @@
 import React from 'react';
-import {
-  PointInTimeStateResponse,
-  ProvenanceManifestResponse,
-} from '../../../../types/dashboard';
+import { PointInTimeStateResponse } from '../../../../types/dashboard';
 
 interface HistoricalStateInspectorProps {
   state?: PointInTimeStateResponse | null;

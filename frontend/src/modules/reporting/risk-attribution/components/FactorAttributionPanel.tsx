@@ -1,5 +1,5 @@
 import React from 'react';
-import { Cpu, Sliders, CheckCircle2, AlertTriangle, Layers } from 'lucide-react';
+import { Cpu } from 'lucide-react';
 import { FactorContribution } from '../../../../types/riskAttribution';
 
 interface FactorAttributionPanelProps {

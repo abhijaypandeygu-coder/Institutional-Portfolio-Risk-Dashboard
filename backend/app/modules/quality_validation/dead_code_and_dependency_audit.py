@@ -211,7 +211,11 @@ def _string_names(tree: ast.Module) -> set[str]:
     return out
 
 
-def analyze_python_source(source: str, rel_path: str) -> list[Finding]:
+def analyze_python_source(
+    source: str,
+    rel_path: str,
+    reexported_symbols: set[str] | None = None,
+) -> list[Finding]:
     """Analyse one module: unused imports, unused private helpers, unreachable code."""
     findings: list[Finding] = []
     try:
@@ -224,6 +228,19 @@ def analyze_python_source(source: str, rel_path: str) -> list[Finding]:
     used = collector.loaded | _string_names(tree)
     is_init = rel_path.endswith("__init__.py")
     side_effect = rel_path in SIDE_EFFECT_FILES
+    reexported = reexported_symbols or set()
+    parents: dict[ast.AST, ast.AST] = {}
+    for parent in ast.walk(tree):
+        for child in ast.iter_child_nodes(parent):
+            parents[child] = parent
+
+    def _inside_try(node: ast.AST) -> bool:
+        cur = parents.get(node)
+        while cur is not None:
+            if isinstance(cur, ast.Try):
+                return True
+            cur = parents.get(cur)
+        return False
 
     # .02 unused imports
     for node in ast.walk(tree):
@@ -232,6 +249,7 @@ def analyze_python_source(source: str, rel_path: str) -> list[Finding]:
         if isinstance(node, ast.ImportFrom) and node.module == "__future__":
             continue
         line = lines[node.lineno - 1] if node.lineno - 1 < len(lines) else ""
+        in_try = _inside_try(node)
         for alias in node.names:
             if alias.name == "*":
                 continue
@@ -240,8 +258,10 @@ def analyze_python_source(source: str, rel_path: str) -> list[Finding]:
                 continue
             if "noqa" in line or side_effect:
                 cls, why = FRAMEWORK, "Import retained for side-effect registration (noqa / registration file)"
-            elif is_init or alias.asname == alias.name:
-                cls, why = PUBLIC_UNUSED, "Re-export from package __init__ / explicit re-export"
+            elif is_init or alias.asname == alias.name or bound in reexported:
+                cls, why = PUBLIC_UNUSED, "Re-export from package __init__ or imported by dependent module"
+            elif in_try:
+                cls, why = DYNAMIC, "Optional dependency availability probe inside try block"
             elif "/tests/" in f"/{rel_path}" and bound in {"pytest"}:
                 cls, why = FRAMEWORK, "pytest import used implicitly by fixtures/markers"
             else:
@@ -256,6 +276,8 @@ def analyze_python_source(source: str, rel_path: str) -> list[Finding]:
             decos = [ast.unparse(d) for d in getattr(node, "decorator_list", [])]
             if any(h in d for d in decos for h in FRAMEWORK_DECORATOR_HINTS):
                 cls = FRAMEWORK
+            elif node.name in reexported:
+                cls = PUBLIC_UNUSED
             elif side_effect or "getattr(" in source:
                 cls = DYNAMIC
             else:
@@ -302,11 +324,28 @@ def analyze_python_source(source: str, rel_path: str) -> list[Finding]:
     return findings
 
 
+def _module_name(rel_path: str) -> str:
+    mod = rel_path[:-3].replace("/", ".")
+    return mod[:-9] if mod.endswith(".__init__") else mod
+
+
 def scan_python(root: Path = REPO_ROOT) -> list[Finding]:
+    files = [(p, _rel(p, root), p.read_text(encoding="utf-8", errors="replace"))
+             for base in PY_ROOTS for p in _iter_files(root, base, (".py",))]
+    reexports: dict[str, set[str]] = {}
+    for _, _, text in files:
+        try:
+            tree = ast.parse(text)
+        except SyntaxError:
+            continue
+        for node in ast.walk(tree):
+            if isinstance(node, ast.ImportFrom) and node.module and node.level == 0:
+                bucket = reexports.setdefault(node.module, set())
+                for alias in node.names:
+                    bucket.add(alias.name)
     findings: list[Finding] = []
-    for base in PY_ROOTS:
-        for p in _iter_files(root, base, (".py",)):
-            findings.extend(analyze_python_source(p.read_text(encoding="utf-8", errors="replace"), _rel(p, root)))
+    for _, rel, text in files:
+        findings.extend(analyze_python_source(text, rel, reexports.get(_module_name(rel))))
     return findings
 
 

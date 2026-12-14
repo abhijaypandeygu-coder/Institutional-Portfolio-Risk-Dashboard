@@ -11,25 +11,11 @@ Orchestrates:
 from datetime import datetime, date
 from decimal import Decimal
 import uuid
-from typing import List, Dict, Any, Optional
+from typing import List
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from backend.app.modules.factor_risk.factor_definition.models import (
-    FactorDefinition,
-    FactorDefinitionVersion,
-    FactorCharacteristic,
-    FactorModel,
-    FactorModelVersion,
-    FactorModelMembership,
-    FactorFamily,
-    FactorType,
-    ConstructionType,
-    FactorLifecycleStatus,
-    CharacteristicDirection,
-    StandardizationMethod,
-    MarketScope,
-)
+from backend.app.modules.factor_risk.factor_definition.models import FactorDefinition, FactorDefinitionVersion, FactorCharacteristic, FactorModel, FactorModelVersion, FactorModelMembership, FactorFamily, FactorType, ConstructionType, FactorLifecycleStatus, CharacteristicDirection, MarketScope
 from backend.app.modules.factor_risk.factor_definition.schemas import (
     CreateFactorDefinitionRequest,
     CreateFactorVersionRequest,

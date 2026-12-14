@@ -5,9 +5,8 @@ utilization percentages, headroom/shortfall, warning/breach lifecycles, and hypo
 """
 
 import pytest
-import uuid
 from decimal import Decimal
-from datetime import datetime, timezone
+from datetime import datetime
 from httpx import AsyncClient, ASGITransport
 
 from backend.app.main import app
@@ -17,13 +16,6 @@ from backend.app.modules.instrument_reference_data.instrument_master.services.se
 )
 from backend.app.modules.instrument_reference_data.instrument_master.schemas import (
     InstrumentCreateRequest,
-)
-from backend.app.modules.risk_management.exposure_limits.models import (
-    ExposureLimitCategory,
-    ExposureMeasurementBasis,
-    ExposureLimitDirection,
-    ExposureLimitDenominatorType,
-    ExposureLimitStatus,
 )
 
 

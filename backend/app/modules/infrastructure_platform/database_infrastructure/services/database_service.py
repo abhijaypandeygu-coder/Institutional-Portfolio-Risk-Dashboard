@@ -2,11 +2,11 @@ import os
 import hashlib
 import uuid
 import time
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timezone
 from decimal import Decimal
-from typing import Optional, List, Tuple, Dict, Any
+from typing import Optional, List, Tuple
 
-from sqlalchemy import select, func, text
+from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.app.core.config import settings

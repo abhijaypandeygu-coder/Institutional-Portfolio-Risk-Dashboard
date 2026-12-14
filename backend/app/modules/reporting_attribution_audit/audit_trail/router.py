@@ -1,17 +1,10 @@
 from typing import List, Optional
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, desc
 
 from backend.app.core.database import get_db
-from backend.app.modules.reporting_attribution_audit.audit_trail.models.audit_models import (
-    AuditEvent,
-    AuditChainCheckpoint,
-    AuditIntegrityRun,
-    AuditRetentionPolicy,
-    EventCategory,
-    IntegrityVerificationStatus,
-)
+from backend.app.modules.reporting_attribution_audit.audit_trail.models.audit_models import AuditChainCheckpoint, AuditRetentionPolicy, EventCategory
 from backend.app.modules.reporting_attribution_audit.audit_trail.schemas.audit_schemas import (
     AuditEventCreateRequest,
     AuditEventResponse,

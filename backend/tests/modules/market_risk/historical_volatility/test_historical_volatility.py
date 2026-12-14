@@ -14,29 +14,10 @@ from backend.app.modules.instrument_reference_data.instrument_master.services.se
     InstrumentMasterService,
 )
 from backend.app.modules.instrument_reference_data.instrument_master.schemas import InstrumentCreateRequest
-from backend.app.modules.instrument_reference_data.price_reference.models import (
-    PriceReferenceObservation,
-    PriceReferenceType,
-    PriceBasis,
-    PriceOrigin,
-    CurrencyBasis,
-    VerificationStatus,
-)
+from backend.app.modules.instrument_reference_data.price_reference.models import PriceReferenceObservation, PriceReferenceType, PriceBasis, PriceOrigin, VerificationStatus
 from backend.app.modules.market_data_ingestion.persistence.models import MarketOHLCV
-from backend.app.modules.market_risk.historical_volatility.calculations.volatility_math import (
-    calculate_return,
-    calculate_sample_variance_and_std_dev,
-    annualize_volatility,
-    calculate_volatility_trend_slope,
-    classify_volatility_trend,
-    compare_volatility_horizons,
-)
-from backend.app.modules.market_risk.historical_volatility.models import (
-    ReturnType,
-    StatisticalEstimator,
-    VolatilityTrendClassification,
-    VolatilityWindowComparisonLabel,
-)
+from backend.app.modules.market_risk.historical_volatility.calculations.volatility_math import calculate_return, calculate_sample_variance_and_std_dev, annualize_volatility, calculate_volatility_trend_slope
+from backend.app.modules.market_risk.historical_volatility.models import ReturnType, StatisticalEstimator
 
 
 def test_volatility_mathematical_units():
@@ -67,7 +48,7 @@ def test_volatility_mathematical_units():
     # Sum of sq diff = 0.0001 + 0.0001 + 0.0004 + 0.0004 = 0.0010
     # N - 1 = 3 -> Var = 0.0010 / 3 = 0.00033333... -> Std = 0.01825742
     rets = [Decimal("0.01"), Decimal("-0.01"), Decimal("0.02"), Decimal("-0.02")]
-    m, v, s = calculate_sample_variance_and_std_dev(rets, StatisticalEstimator.SAMPLE_STD_DEV)
+    m, _, s = calculate_sample_variance_and_std_dev(rets, StatisticalEstimator.SAMPLE_STD_DEV)
     assert m == Decimal("0.00000000")
     assert abs(s - Decimal("0.01825742")) < Decimal("0.00001")
 
@@ -81,7 +62,7 @@ def test_volatility_mathematical_units():
     # Trend slope
     # Increasing volatility: [0.10, 0.12, 0.14, 0.16] -> slope should be +0.02
     vols = [Decimal("0.10"), Decimal("0.12"), Decimal("0.14"), Decimal("0.16")]
-    alpha, beta = calculate_volatility_trend_slope(vols)
+    _, beta = calculate_volatility_trend_slope(vols)
     assert beta == Decimal("0.02000000")
 
 

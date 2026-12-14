@@ -21,26 +21,12 @@ Features implemented:
 - M12.05.17: Prioritization Analytics and Monitoring (Latency, distributions, dedupe rate)
 """
 
-from datetime import datetime, timezone
-from decimal import Decimal
+from datetime import datetime
 import uuid
-from typing import Optional, List, Dict, Any, Tuple
+from typing import Optional, List, Dict, Any
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from backend.app.modules.risk_alerts.alert_prioritization.calculations.alert_prioritization_math import (
-    normalize_score,
-    calculate_deterioration_velocity,
-    calculate_time_to_action,
-    calculate_financial_impact_score,
-    calculate_risk_impact_score,
-    calculate_breadth_impact_score,
-    calculate_composite_impact,
-    calculate_persistence_score,
-    calculate_priority_score,
-    assign_priority_band,
-    build_canonical_dedupe_key,
-    to_decimal,
-)
+from backend.app.modules.risk_alerts.alert_prioritization.calculations.alert_prioritization_math import calculate_deterioration_velocity, calculate_time_to_action, calculate_financial_impact_score, calculate_risk_impact_score, calculate_breadth_impact_score, calculate_composite_impact, calculate_persistence_score, calculate_priority_score, assign_priority_band, build_canonical_dedupe_key, to_decimal
 from backend.app.modules.risk_alerts.alert_prioritization.models.alert_prioritization_models import (
     AlertPriorityPolicy,
     AlertGroup,

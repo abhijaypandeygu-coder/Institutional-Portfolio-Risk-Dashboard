@@ -9,7 +9,7 @@ Implements:
 6. Linear-pass Drawdown Episode detection (peak, trough, recovery, ongoing right-censoring).
 7. Recovery and underwater duration calculations.
 """
-from datetime import datetime, date, timedelta
+from datetime import datetime, date
 from decimal import Decimal, ROUND_HALF_UP
 import numpy as np
 from typing import List, Tuple, Optional, Dict, Any
@@ -41,7 +41,6 @@ def calculate_drawdown_series(
 
     # Sort observations chronologically
     sorted_obs = sorted(observations, key=lambda x: x[0])
-    n = len(sorted_obs)
 
     series_points: List[Dict[str, Any]] = []
     episodes: List[Dict[str, Any]] = []
@@ -56,7 +55,7 @@ def calculate_drawdown_series(
     max_dd_val = Decimal("0.0")
     max_dd_record: Optional[Dict[str, Any]] = None
 
-    for idx, (obs_ts, val) in enumerate(sorted_obs):
+    for _, (obs_ts, val) in enumerate(sorted_obs):
         # Update running peak
         if val > running_hwm:
             # We reached a new high-water mark

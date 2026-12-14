@@ -27,14 +27,7 @@ from backend.app.modules.dashboard_visualization.risk_heatmaps.services.risk_hea
     HeatmapMetricRegistryService,
     HeatmapColorScaleService,
 )
-from backend.app.modules.dashboard_visualization.risk_heatmaps.schemas.risk_heatmaps_schemas import (
-    MetricCategory,
-    MetricDirection,
-    ScaleType,
-    PaletteType,
-    HeatmapGrouping,
-    HeatmapPositionSide,
-)
+from backend.app.modules.dashboard_visualization.risk_heatmaps.schemas.risk_heatmaps_schemas import MetricDirection, ScaleType, HeatmapGrouping, HeatmapPositionSide
 from backend.app.modules.portfolio_management.portfolio_creation.models import (
     Portfolio,
     PortfolioLifecycleStatus,
@@ -93,7 +86,7 @@ async def test_risk_heatmaps_metric_registry_and_color_scale():
     assert hex_pos == "#14532d"  # Deep emerald
     assert not is_clip_pos
 
-    norm_neg, hex_neg, is_clip_neg = HeatmapColorScaleService.get_color_hex(
+    norm_neg, hex_neg, _ = HeatmapColorScaleService.get_color_hex(
         val=Decimal("-5000"),
         scale_config=scale_config,
         direction=MetricDirection.POSITIVE_IS_FAVORABLE,

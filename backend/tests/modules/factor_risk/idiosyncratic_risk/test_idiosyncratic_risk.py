@@ -33,24 +33,8 @@ import pytest
 from httpx import AsyncClient, ASGITransport
 
 from backend.app.main import app
-from backend.app.core.database import Base, engine, get_db, init_db, AsyncSessionLocal
-from backend.app.modules.factor_risk.idiosyncratic_risk.calculations.idiosyncratic_math import (
-    compute_residual_volatility,
-    estimate_residual_covariance_matrix,
-    compute_portfolio_idiosyncratic_risk,
-    compute_diversification_metrics,
-    aggregate_issuer_idiosyncratic_risk,
-    evaluate_residual_diagnostics,
-)
-from backend.app.modules.factor_risk.idiosyncratic_risk.models import (
-    ResidualVarianceEstimator,
-    ResidualModelQualityStatus,
-    ContributionStatus,
-    OutlierSeverity,
-)
-from backend.app.modules.factor_risk.factor_exposure.models import (
-    InstrumentFactorLoading,
-)
+from backend.app.core.database import init_db, AsyncSessionLocal
+from backend.app.modules.factor_risk.idiosyncratic_risk.calculations.idiosyncratic_math import compute_residual_volatility, compute_portfolio_idiosyncratic_risk, compute_diversification_metrics, aggregate_issuer_idiosyncratic_risk, evaluate_residual_diagnostics
 from backend.app.modules.factor_risk.factor_sensitivity.models import (
     FactorSensitivityRun,
     FactorSensitivityCoefficient,

@@ -1,5 +1,4 @@
 """FastAPI Router for M26 Enterprise Security (SSO, MFA, ABAC, SOD, Service IDs, Posture & Residency)."""
-from datetime import date
 from typing import Any, Dict, List, Optional
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field

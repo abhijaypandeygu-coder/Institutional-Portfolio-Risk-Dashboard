@@ -6,16 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.app.core.database import get_db
-from backend.app.modules.scenario_analysis.correlation_shock.schemas import (
-    CorrelationShockScenarioCreate,
-    CorrelationShockScenarioResponse,
-    MatrixValidateRequest,
-    MatrixValidateResponse,
-    ExecuteScenarioRequest,
-    ExecutionResponse,
-    PairRuleCreate,
-    ScopeMemberCreate,
-)
+from backend.app.modules.scenario_analysis.correlation_shock.schemas import CorrelationShockScenarioCreate, CorrelationShockScenarioResponse, MatrixValidateRequest, MatrixValidateResponse, ExecuteScenarioRequest, ExecutionResponse
 from backend.app.modules.scenario_analysis.correlation_shock.services import (
     CorrelationShockService,
 )

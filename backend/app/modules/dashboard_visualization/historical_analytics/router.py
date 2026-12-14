@@ -13,7 +13,7 @@ FastAPI endpoints for:
 
 from datetime import datetime
 from typing import Optional, List
-from fastapi import APIRouter, Depends, Query, Path, Body, HTTPException, status
+from fastapi import APIRouter, Depends, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.app.core.database import get_db

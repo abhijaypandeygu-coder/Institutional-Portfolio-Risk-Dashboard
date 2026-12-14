@@ -1,6 +1,6 @@
 import pytest
 import uuid
-from datetime import date, datetime
+from datetime import date
 import httpx
 
 from backend.app.main import app
@@ -12,11 +12,7 @@ from backend.app.modules.instrument_reference_data.instrument_lifecycle.state_ma
     InstrumentLifecycleStatus,
     validate_listing_transition
 )
-from backend.app.modules.instrument_reference_data.instrument_lifecycle.models import (
-    SuspensionType,
-    ResumptionType,
-    DelistingType
-)
+from backend.app.modules.instrument_reference_data.instrument_lifecycle.models import SuspensionType, DelistingType
 from backend.app.modules.instrument_reference_data.instrument_lifecycle.schemas import (
     RegisterListingLifecycleRequest,
     RegisterSuspensionRequest,

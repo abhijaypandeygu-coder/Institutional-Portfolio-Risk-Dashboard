@@ -2,9 +2,8 @@
 M10.05 Correlation Shock Pydantic Schemas.
 """
 from datetime import datetime
-from decimal import Decimal
 from typing import List, Optional, Dict, Any
-from pydantic import BaseModel, Field, ConfigDict, model_validator
+from pydantic import BaseModel, Field, ConfigDict
 
 from backend.app.modules.scenario_analysis.correlation_shock.models import (
     ScenarioScope,

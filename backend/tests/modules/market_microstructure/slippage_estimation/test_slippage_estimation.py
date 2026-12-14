@@ -95,7 +95,7 @@ def test_sell_order_slippage_and_favorable_price_improvement():
         ),
     ]
 
-    summary, attributions = SlippageMath.calculate_execution_summary(
+    summary, _ = SlippageMath.calculate_execution_summary(
         side="SELL",
         requested_quantity=Decimal("500"),
         benchmark_price=Decimal("50.00"),

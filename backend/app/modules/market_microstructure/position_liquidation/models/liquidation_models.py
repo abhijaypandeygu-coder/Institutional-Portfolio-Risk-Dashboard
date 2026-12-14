@@ -16,16 +16,7 @@ Includes tables for:
 from datetime import datetime
 from decimal import Decimal
 from typing import Optional, List
-from sqlalchemy import (
-    String,
-    Integer,
-    Numeric,
-    DateTime,
-    Boolean,
-    ForeignKey,
-    Text,
-    Index,
-)
+from sqlalchemy import String, Integer, Numeric, DateTime, Boolean, ForeignKey, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from backend.app.core.database import Base

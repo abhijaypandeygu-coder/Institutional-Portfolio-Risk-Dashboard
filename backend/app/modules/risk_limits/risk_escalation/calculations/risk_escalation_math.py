@@ -14,7 +14,7 @@ Formulations:
 
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
-from typing import Optional, List, Dict, Any
+from typing import Optional
 
 
 def calculate_duration_seconds(start_time: datetime, end_time: datetime) -> float:

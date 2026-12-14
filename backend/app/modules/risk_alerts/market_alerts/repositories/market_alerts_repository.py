@@ -3,26 +3,11 @@ Async SQLAlchemy repository for M12.02 Market Alerts.
 """
 
 from typing import Optional, List, Dict, Any
-from datetime import datetime
-from decimal import Decimal
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, update, and_, desc, func
+from sqlalchemy import select, and_, desc, func
 from sqlalchemy.orm import selectinload
 
-from backend.app.modules.risk_alerts.market_alerts.models.market_alerts_models import (
-    MarketAlertRule,
-    MarketAlertRuleVersion,
-    MarketEventObservation,
-    MarketAlertEvaluation,
-    MarketEvent,
-    MarketEventEvidence,
-    MarketEventStatusHistory,
-    MarketHaltEvent,
-    MarketWideEvent,
-    MarketEventPortfolioImpact,
-    MarketAlertReviewLabel,
-    MarketDetectionProcessingLog,
-)
+from backend.app.modules.risk_alerts.market_alerts.models.market_alerts_models import MarketAlertRule, MarketAlertRuleVersion, MarketEventObservation, MarketAlertEvaluation, MarketEvent, MarketHaltEvent, MarketWideEvent, MarketAlertReviewLabel, MarketDetectionProcessingLog
 
 
 class MarketAlertsRepository:

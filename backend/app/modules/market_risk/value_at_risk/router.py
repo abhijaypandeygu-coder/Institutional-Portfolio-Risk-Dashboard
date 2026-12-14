@@ -5,16 +5,11 @@ Mounted at /api/v1/portfolios and /api/v1/risk/var.
 from datetime import date
 from decimal import Decimal
 from typing import List, Optional
-from fastapi import APIRouter, Depends, Query, HTTPException, status
+from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.app.core.database import get_db
-from backend.app.modules.market_risk.value_at_risk.models import (
-    VaRMethodology,
-    VaRValuationBaseType,
-    VaRDistributionAssumption,
-    VaRQuantileMethod,
-)
+from backend.app.modules.market_risk.value_at_risk.models import VaRMethodology, VaRDistributionAssumption, VaRQuantileMethod
 from backend.app.modules.market_risk.value_at_risk.schemas import (
     VaRModelConfigCreateRequest,
     VaRModelConfigResponse,

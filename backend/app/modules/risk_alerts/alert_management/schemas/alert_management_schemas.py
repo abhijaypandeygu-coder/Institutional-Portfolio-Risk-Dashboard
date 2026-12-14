@@ -3,7 +3,6 @@ Pydantic v2 schemas for M12.06 — Alert Management.
 """
 
 from datetime import datetime
-from decimal import Decimal
 from typing import Optional, List, Dict, Any
 from pydantic import BaseModel, ConfigDict, Field
 

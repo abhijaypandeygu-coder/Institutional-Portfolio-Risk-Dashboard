@@ -22,20 +22,12 @@ from httpx import AsyncClient, ASGITransport
 
 from backend.app.main import app
 from backend.app.core.database import init_db, AsyncSessionLocal
-from backend.app.modules.market_risk.drawdown_analytics.models import (
-    DrawdownScopeType,
-    DrawdownEpisodeStatus,
-    CurrentDrawdownStatus,
-)
+from backend.app.modules.market_risk.drawdown_analytics.models import DrawdownEpisodeStatus
 from backend.app.modules.market_risk.drawdown_analytics.calculations.drawdown_math import (
     calculate_drawdown_series,
     calculate_recovery_summary_statistics,
 )
 from backend.app.modules.portfolio_management.portfolio_history.models import PortfolioBookSnapshot
-from backend.app.modules.instrument_reference_data.instrument_master.services.service import (
-    InstrumentMasterService,
-)
-from backend.app.modules.instrument_reference_data.instrument_master.schemas import InstrumentCreateRequest
 
 
 def test_drawdown_mathematical_units():

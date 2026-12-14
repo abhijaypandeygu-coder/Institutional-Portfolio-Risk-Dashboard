@@ -1,31 +1,13 @@
 import os
 from typing import List, Optional
-from fastapi import APIRouter, Depends, HTTPException, Query, Response
+from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import Response as FastAPIResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, desc
 
 from backend.app.core.database import get_db
-from backend.app.modules.reporting_attribution_audit.export_engine.models.export_models import (
-    ExportJob,
-    ExportArtifact,
-    ExportValidationResult,
-    ExportAuditEvent,
-    ExportTemplate,
-    ExportFormat,
-    ExportStatus,
-)
-from backend.app.modules.reporting_attribution_audit.export_engine.schemas.export_schemas import (
-    ExportCreateRequest,
-    ExportJobSummaryResponse,
-    ExportArtifactResponse,
-    ExportValidationSummaryResponse,
-    DatasetRegistrySchema,
-    DatasetFieldDefinitionSchema,
-    ExportTemplateSchema,
-    ExportTemplateCreateRequest,
-    ExportAuditEventResponse,
-)
+from backend.app.modules.reporting_attribution_audit.export_engine.models.export_models import ExportJob, ExportArtifact, ExportValidationResult, ExportAuditEvent, ExportFormat
+from backend.app.modules.reporting_attribution_audit.export_engine.schemas.export_schemas import ExportCreateRequest, ExportJobSummaryResponse, ExportArtifactResponse, ExportValidationSummaryResponse, DatasetRegistrySchema, DatasetFieldDefinitionSchema, ExportAuditEventResponse
 from backend.app.modules.reporting_attribution_audit.export_engine.services.export_orchestration_service import (
     ExportOrchestrationService,
 )
@@ -44,7 +26,7 @@ storage_adapter = LocalStorageAdapter()
 async def list_registered_datasets():
     """List all registered datasets and their supported schemas/formats in the Export Engine."""
     results = []
-    for k, v in DATASET_DEFINITIONS.items():
+    for _, v in DATASET_DEFINITIONS.items():
         fields = [DatasetFieldDefinitionSchema(**f) for f in v["fields"]]
         results.append(
             DatasetRegistrySchema(

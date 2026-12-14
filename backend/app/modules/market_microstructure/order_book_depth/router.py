@@ -21,18 +21,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.app.core.database import get_db
 from backend.app.modules.market_microstructure.order_book_depth.services.service import OrderBookDepthService
-from backend.app.modules.market_microstructure.order_book_depth.schemas import (
-    DepthCalculationConfigCreate,
-    DepthCalculationConfigResponse,
-    DirectDepthCalculationRequest,
-    OrderBookDepthSnapshotResponse,
-    OrderBookDepthLevelResponse,
-    OrderBookDepthBandResponse,
-    CumulativeDepthResponse,
-    DepthImbalanceResponse,
-    DepthPersistenceResponse,
-    DepthAggregationMode,
-)
+from backend.app.modules.market_microstructure.order_book_depth.schemas import DepthCalculationConfigCreate, DepthCalculationConfigResponse, DirectDepthCalculationRequest, OrderBookDepthSnapshotResponse, OrderBookDepthLevelResponse, OrderBookDepthBandResponse, CumulativeDepthResponse, DepthImbalanceResponse, DepthPersistenceResponse
 
 router = APIRouter(tags=["M09.02 - Order Book Depth Analytics"])
 

@@ -38,7 +38,7 @@ Formulations:
 """
 
 from decimal import Decimal
-from typing import Dict, List, Optional, Tuple, Any
+from typing import Dict, List, Tuple, Any
 import numpy as np
 
 
@@ -116,7 +116,7 @@ def calculate_exposures(
     long_exp = Decimal("0.00")
     short_exp = Decimal("0.00")
 
-    for sym, val in positions_signed_values.items():
+    for _, val in positions_signed_values.items():
         v = to_decimal(val)
         net += v
         gross += abs(v)

@@ -7,18 +7,13 @@ Validates:
 - Cross-source comparison between independent providers (e.g. Alpha Vantage vs. Primary Exchange Feed)
 - Currency compatibility & freshness constraints
 """
-from datetime import datetime, timezone
 from decimal import Decimal
 from typing import List, Optional
 
 from backend.app.modules.market_data_quality.price_validation.framework.math_utils import (
     calculate_cross_source_discrepancy,
 )
-from backend.app.modules.market_data_quality.price_validation.integrations.m04_bridge import (
-    InstrumentMetadata,
-    InstrumentReferenceService,
-    ReferencePriceSnapshot,
-)
+from backend.app.modules.market_data_quality.price_validation.integrations.m04_bridge import InstrumentReferenceService, ReferencePriceSnapshot
 from backend.app.modules.market_data_quality.price_validation.models import (
     ValidationStatus,
 )

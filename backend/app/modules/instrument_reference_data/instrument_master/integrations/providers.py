@@ -1,7 +1,6 @@
 """
 Integration interfaces exposing M04.01 Instrument Master to other modules.
 """
-from typing import Optional, Dict, Any
 from sqlalchemy.ext.asyncio import AsyncSession
 from backend.app.modules.instrument_reference_data.instrument_master.services.service import (
     InstrumentMasterService,

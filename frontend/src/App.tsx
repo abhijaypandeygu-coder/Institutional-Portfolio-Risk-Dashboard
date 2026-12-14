@@ -3,31 +3,10 @@ import { AppShell, type DashboardView } from './components/AppShell';
 import { PersonalProfile } from './components/profile/PersonalProfile';
 import { PhysicalAssets } from './components/profile/PhysicalAssets';
 import { ExecutivePortfolioLayout } from './components/ExecutivePortfolioLayout';
-import { cn } from './utils/cn';
 import { ModalSurface } from './components/ModalSurface';
 import { UpstoxBrokerPanel } from './components/UpstoxBrokerPanel';
 import React, { useState, useEffect, useRef } from 'react';
-import {
-  TrendingUp,
-  Wallet,
-  Layers,
-  Activity,
-  Search,
-  Bell,
-  Calendar,
-  Share2,
-  Plus,
-  ChevronDown,
-  ArrowUpRight,
-  ArrowDownRight,
-  ShieldCheck,
-  FolderOpen,
-  Command,
-  SlidersHorizontal,
-  Flame,
-  FileSpreadsheet,
-  X
-} from 'lucide-react';
+import { Wallet, Layers, Activity, Search, Calendar, Share2, Plus, ShieldCheck, FolderOpen, Command, SlidersHorizontal, Flame, FileSpreadsheet, X } from 'lucide-react';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { ExternalProvidersPage } from './modules/dashboard/ExternalProvidersPage';
 import { DataCoveragePage } from './modules/dashboard/DataCoveragePage';

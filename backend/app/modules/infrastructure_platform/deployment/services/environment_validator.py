@@ -7,7 +7,7 @@ import socket
 import os
 import shutil
 import subprocess
-from typing import Dict, Any, List, Optional
+from typing import Dict, Any, List
 from backend.app.core.config import settings
 
 

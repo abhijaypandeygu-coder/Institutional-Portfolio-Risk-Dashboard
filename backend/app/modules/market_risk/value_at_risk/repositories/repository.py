@@ -3,19 +3,12 @@ Module M07.02: Value at Risk Repository.
 Transaction-managed persistence for VaR configs, calculation results,
 risk contributions, scenarios, and diagnostics.
 """
-from datetime import datetime, date
+from datetime import date
 from typing import List, Optional
-from sqlalchemy import select, and_, desc
+from sqlalchemy import select, desc
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from backend.app.modules.market_risk.value_at_risk.models import (
-    VaRModelConfig,
-    VaRResult,
-    VaRRiskContribution,
-    VaRHistoricalScenario,
-    VaRCalculationDiagnostic,
-    VaRMethodology,
-)
+from backend.app.modules.market_risk.value_at_risk.models import VaRModelConfig, VaRResult, VaRRiskContribution, VaRCalculationDiagnostic, VaRMethodology
 
 
 class VaRRepository:

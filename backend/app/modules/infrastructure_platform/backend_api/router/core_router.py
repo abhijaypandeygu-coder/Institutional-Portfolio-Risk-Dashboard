@@ -1,20 +1,13 @@
 import time
 from datetime import datetime, timezone
-from typing import List, Dict, Any, Optional
-from fastapi import APIRouter, Depends, Query, Request, status
+from typing import Dict, Any
+from fastapi import APIRouter, Depends, Request
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, text
+from sqlalchemy import text
 
 from backend.app.core.database import get_db
 from backend.app.core.config import settings
-from backend.app.core.security import get_current_user, AuthenticatedUser
-from backend.app.modules.infrastructure_platform.backend_api.schemas.common_schemas import (
-    APIResponseMeta,
-    PaginationMeta,
-    SingleResourceResponse,
-    PaginatedCollectionResponse,
-    HealthStatusResponse,
-)
+from backend.app.modules.infrastructure_platform.backend_api.schemas.common_schemas import APIResponseMeta, SingleResourceResponse, HealthStatusResponse
 
 router = APIRouter(prefix="/api/v1", tags=["M15.01 - Backend API Core"])
 

@@ -1,10 +1,9 @@
 """SQLAlchemy 2.x Models for M03.05-M03.08 Reconciliation Engine."""
 import uuid
 from datetime import date, datetime, timezone
-from decimal import Decimal
 from typing import Any, Dict, List
 
-from sqlalchemy import Date, DateTime, Integer, JSON, Numeric, String
+from sqlalchemy import Date, DateTime, Integer, JSON, String
 from sqlalchemy.orm import Mapped, mapped_column
 
 from backend.app.core.database import Base

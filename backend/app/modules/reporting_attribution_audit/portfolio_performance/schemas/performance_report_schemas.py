@@ -3,7 +3,6 @@ Pydantic schemas for M14.02 — Portfolio Performance Reports.
 """
 
 from datetime import datetime, date
-from decimal import Decimal
 from typing import Optional, List, Dict, Any
 from pydantic import BaseModel, Field, ConfigDict
 from backend.app.modules.reporting_attribution_audit.portfolio_performance.models.performance_report_models import (

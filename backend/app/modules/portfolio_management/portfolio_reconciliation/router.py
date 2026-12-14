@@ -1,6 +1,4 @@
 """FastAPI Router for M05.06 Portfolio Reconciliation."""
-from datetime import datetime, date
-from decimal import Decimal
 from typing import Optional, List
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession

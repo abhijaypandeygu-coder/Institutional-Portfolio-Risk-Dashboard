@@ -27,7 +27,7 @@ Features:
 """
 
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import datetime
 from decimal import Decimal
 import math
 from typing import List, Optional, Tuple, Dict, Any
@@ -231,7 +231,7 @@ class OrderBookImbalanceMath:
 
         # 1. Best-level imbalance & microprice
         top = levels[0]
-        i1, b1_share, a1_share = OrderBookImbalanceMath.calculate_normalized_imbalance(
+        i1, _, _ = OrderBookImbalanceMath.calculate_normalized_imbalance(
             top.bid_quantity, top.ask_quantity
         )
         microprice, midpoint, dev_bps = OrderBookImbalanceMath.calculate_microprice(
@@ -320,7 +320,6 @@ class OrderBookImbalanceMath:
 
         bid_dur = 0.0
         ask_dur = 0.0
-        neutral_dur = 0.0
 
         current_state = "NEUTRAL"
         current_run = 0.0
@@ -351,7 +350,7 @@ class OrderBookImbalanceMath:
                     cur_bid_run = 0.0
             else:
                 state = "NEUTRAL"
-                neutral_dur += dt
+                _neutral_dur += dt
                 if cur_bid_run > 0.0:
                     bid_runs.append(cur_bid_run)
                     cur_bid_run = 0.0

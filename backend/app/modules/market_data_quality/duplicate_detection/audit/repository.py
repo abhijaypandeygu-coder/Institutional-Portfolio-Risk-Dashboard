@@ -11,13 +11,7 @@ from typing import Optional, List, Dict, Any
 from sqlalchemy import select, and_, func
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from backend.app.modules.market_data_quality.duplicate_detection.models import (
-    EventIdentityRegistry,
-    DuplicateEventReceipt,
-    EventIdentityConflict,
-    DuplicateDetectionRule,
-    DuplicateDetectionMetrics,
-)
+from backend.app.modules.market_data_quality.duplicate_detection.models import EventIdentityRegistry, DuplicateEventReceipt, EventIdentityConflict, DuplicateDetectionRule
 from backend.app.modules.market_data_quality.duplicate_detection.schemas import (
     DuplicateDetectionRuleCreate,
     ConflictResolutionRequest,

@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import datetime
 from typing import Optional, List, Dict, Any
 from pydantic import BaseModel, Field
 from backend.app.modules.reporting_attribution_audit.audit_trail.models.audit_models import (

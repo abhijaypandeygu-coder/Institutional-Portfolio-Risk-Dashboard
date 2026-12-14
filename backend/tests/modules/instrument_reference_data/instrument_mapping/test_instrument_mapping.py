@@ -1,6 +1,5 @@
 """Tests for M04.07 - Instrument Mapping."""
 import uuid
-from datetime import date
 import pytest
 from httpx import AsyncClient, ASGITransport
 
@@ -10,12 +9,6 @@ from backend.app.modules.instrument_reference_data.instrument_master.services.se
 from backend.app.modules.instrument_reference_data.instrument_master.schemas import InstrumentCreateRequest
 from backend.app.modules.instrument_reference_data.instrument_mapping.normalization.normalizer import (
     normalize_identifier,
-)
-from backend.app.modules.instrument_reference_data.instrument_mapping.models import (
-    NamespaceType,
-    MappingStatus,
-    VerificationStatus,
-    ResolutionMatchingLevel,
 )
 
 

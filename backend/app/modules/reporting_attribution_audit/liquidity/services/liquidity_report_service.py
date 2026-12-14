@@ -15,8 +15,7 @@ Orchestrates:
 from datetime import datetime, timezone
 import hashlib
 import json
-import uuid
-from typing import List, Optional, Dict, Any
+from typing import List, Optional, Dict
 
 from sqlalchemy import select, desc
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -60,7 +59,7 @@ from backend.app.modules.reporting_attribution_audit.liquidity.schemas.liquidity
 from backend.app.modules.portfolio_management.portfolio_creation.models import Portfolio
 from backend.app.modules.portfolio_management.position_management.models import PositionBook, PositionStatus
 from backend.app.modules.portfolio_management.position_valuation.models import PositionValuation
-from backend.app.modules.instrument_reference_data.instrument_master.models import Instrument, InstrumentListing
+from backend.app.modules.instrument_reference_data.instrument_master.models import Instrument
 from backend.app.modules.instrument_reference_data.security_classification.models import (
     InstrumentClassificationAssignment,
     ClassificationNode,
@@ -72,18 +71,7 @@ from backend.app.modules.market_microstructure.liquidity_estimation.models impor
     LiquidityVolumeAggregate,
     LiquidityTurnoverAggregate,
 )
-from backend.app.modules.market_microstructure.position_liquidation.models import (
-    PositionLiquidationCostResult,
-    PositionLiquidationHorizonResult,
-    PositionLiquidationPlan,
-    PortfolioLiquidationSummary,
-)
-from backend.app.modules.market_microstructure.liquidity_stress_testing.models import LiquidityStressScenarioRun
-from backend.app.modules.risk_limits.liquidity_limits.models import (
-    LiquidityLimitConfiguration,
-    LiquidityLimitEvaluation,
-    PositionLiquidityEvaluationResult,
-)
+from backend.app.modules.risk_limits.liquidity_limits.models import LiquidityLimitConfiguration
 
 
 class LiquidityReportService:
@@ -193,7 +181,6 @@ class LiquidityReportService:
 
         total_portfolio_nav = 0.0
         covered_positions_count = 0
-        stale_unavailable_count = 0
         pos_records: List[LiquidityReportPosition] = []
         liq_records: List[LiquidityReportLiquidation] = []
 
@@ -201,7 +188,6 @@ class LiquidityReportService:
         total_bid_depth = 0.0
         total_ask_depth = 0.0
         total_adv = 0.0
-        total_turnover = 0.0
         total_score_weighted = 0.0
         spread_dist: Dict[str, int] = {"TIGHT (<25bps)": 0, "MODERATE (25-50bps)": 0, "WIDE (>50bps)": 0}
         score_dist: Dict[str, int] = {"VERY_HIGH": 0, "HIGH": 0, "MODERATE": 0, "LOW": 0, "VERY_LOW": 0}
@@ -312,7 +298,7 @@ class LiquidityReportService:
             total_bid_depth += bid_d
             total_ask_depth += ask_d
             total_adv += adv
-            total_turnover += turnover_val
+            _total_turnover += turnover_val
             total_score_weighted += score_val * abs(mv)
             covered_positions_count += 1
 

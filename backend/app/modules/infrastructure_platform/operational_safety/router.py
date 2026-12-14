@@ -5,17 +5,8 @@ pre-dispatch safety checks, incidents, and runbooks.
 """
 from typing import List, Dict, Any
 from datetime import datetime, timezone
-from fastapi import APIRouter, HTTPException, Depends, status
-from backend.app.modules.infrastructure_platform.operational_safety.schemas import (
-    KillSwitchActivateRequest,
-    KillSwitchReactivateRequest,
-    KillSwitchResponse,
-    ExecutionPrecheckRequest,
-    ExecutionPrecheckResponse,
-    IncidentCreateRequest,
-    IncidentResponse,
-    OperationalSafetyOverviewResponse,
-)
+from fastapi import APIRouter, HTTPException, status
+from backend.app.modules.infrastructure_platform.operational_safety.schemas import KillSwitchActivateRequest, KillSwitchReactivateRequest, KillSwitchResponse, ExecutionPrecheckRequest, ExecutionPrecheckResponse, IncidentResponse, OperationalSafetyOverviewResponse
 from backend.app.modules.infrastructure_platform.operational_safety.services import (
     KillSwitchManager,
     ExecutionSafetyGateway,

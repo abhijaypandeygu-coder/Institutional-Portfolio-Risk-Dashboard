@@ -8,20 +8,11 @@ AsyncSession database access for:
 - Recovery Statistics
 - Diagnostics
 """
-from datetime import date
 from typing import List, Optional
-from sqlalchemy import select, and_, desc
+from sqlalchemy import select, desc
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from backend.app.modules.market_risk.drawdown_analytics.models import (
-    DrawdownConfig,
-    DrawdownSeriesResult,
-    DrawdownEpisode,
-    MaximumDrawdownResult,
-    DrawdownRecoveryStatistics,
-    DrawdownDiagnostic,
-    DrawdownScopeType,
-)
+from backend.app.modules.market_risk.drawdown_analytics.models import DrawdownConfig, DrawdownSeriesResult, DrawdownEpisode, MaximumDrawdownResult, DrawdownRecoveryStatistics, DrawdownDiagnostic
 
 
 class DrawdownRepository:

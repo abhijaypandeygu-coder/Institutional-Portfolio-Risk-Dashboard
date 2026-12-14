@@ -12,11 +12,11 @@ Provides backend presentation services for:
 
 from datetime import datetime, timezone
 from decimal import Decimal, ROUND_HALF_UP
-from typing import Optional, List, Dict, Any, Tuple
+from typing import Optional, List, Dict, Tuple
 import logging
 
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, and_
+from sqlalchemy import select
 
 from backend.app.modules.dashboard_visualization.risk_heatmaps.schemas.risk_heatmaps_schemas import (
     MetricCategory,

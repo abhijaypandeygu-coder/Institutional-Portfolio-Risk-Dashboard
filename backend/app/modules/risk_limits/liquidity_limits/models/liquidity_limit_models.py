@@ -8,17 +8,7 @@ from decimal import Decimal
 from typing import Optional, List
 import uuid
 
-from sqlalchemy import (
-    String,
-    Integer,
-    Numeric,
-    DateTime,
-    Boolean,
-    ForeignKey,
-    Text,
-    JSON,
-    Index,
-)
+from sqlalchemy import String, Integer, Numeric, DateTime, Boolean, ForeignKey, Text, JSON
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from backend.app.core.database import Base

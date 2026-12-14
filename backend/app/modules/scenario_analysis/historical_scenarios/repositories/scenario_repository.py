@@ -3,21 +3,11 @@ Historical Scenarios Repository (M10.01).
 Provides persistence and queries for historical events, observations, replay runs, and warnings.
 """
 
-from typing import List, Optional, Dict
+from typing import List, Optional
 from sqlalchemy import select, desc
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from ..models.scenario_models import (
-    HistoricalScenarioEvent,
-    HistoricalScenarioEventVersion,
-    HistoricalScenarioObservation,
-    HistoricalShockMappingRule,
-    HistoricalScenarioReplayRun,
-    HistoricalShockMappingResult,
-    HistoricalScenarioReplayPosition,
-    HistoricalScenarioReplayWarning,
-    HistoricalScenarioReplayPath
-)
+from ..models.scenario_models import HistoricalScenarioEvent, HistoricalScenarioObservation, HistoricalScenarioReplayRun, HistoricalScenarioReplayPosition, HistoricalScenarioReplayWarning, HistoricalScenarioReplayPath
 
 
 class HistoricalScenariosRepository:

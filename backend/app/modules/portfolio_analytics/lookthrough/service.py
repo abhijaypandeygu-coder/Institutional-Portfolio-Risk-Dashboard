@@ -1,5 +1,4 @@
 """Service layer for M10 Recursive Look-Through Holdings Analytics."""
-from datetime import date
 from decimal import Decimal, ROUND_HALF_UP
 from typing import Dict, List, Set
 from sqlalchemy import and_, or_, select

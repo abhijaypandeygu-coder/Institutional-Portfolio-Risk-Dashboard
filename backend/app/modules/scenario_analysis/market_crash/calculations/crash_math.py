@@ -15,8 +15,6 @@ Pure quantitative mathematical functions for:
 
 from decimal import Decimal, ROUND_HALF_UP
 from typing import Dict, Any, List, Optional, Tuple
-import math
-import numpy as np
 
 
 # -------------------------------------------------------------------------

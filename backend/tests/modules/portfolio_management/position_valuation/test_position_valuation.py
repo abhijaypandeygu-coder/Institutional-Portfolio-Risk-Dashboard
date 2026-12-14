@@ -1,6 +1,6 @@
 """Comprehensive test suite for M05.03 - Position Valuation."""
 import uuid
-from datetime import datetime, date
+from datetime import datetime
 from decimal import Decimal
 import pytest
 from httpx import AsyncClient, ASGITransport
@@ -11,10 +11,7 @@ from backend.app.modules.instrument_reference_data.instrument_master.services.se
 from backend.app.modules.instrument_reference_data.instrument_master.schemas import InstrumentCreateRequest
 from backend.app.modules.portfolio_management.portfolio_creation.services.service import PortfolioCreationService
 from backend.app.modules.portfolio_management.portfolio_creation.schemas import PortfolioCreateRequest
-from backend.app.modules.portfolio_management.position_management.models import PositionSide, PositionEventType
-from backend.app.modules.portfolio_management.position_management.services.service import PositionManagementService
-from backend.app.modules.portfolio_management.position_management.schemas import PositionEventRegisterRequest
-from backend.app.modules.portfolio_management.position_valuation.models import ValuationStatus, AccountingMethod
+from backend.app.modules.portfolio_management.position_management.models import PositionSide
 from backend.app.modules.portfolio_management.position_valuation.services.service import PositionValuationService
 
 

@@ -8,7 +8,7 @@ Distinguishes between:
 - Volume = 0 (Never rejected as a zero-price violation)
 """
 from decimal import Decimal
-from typing import List, Optional
+from typing import List
 
 from backend.app.modules.market_data_quality.price_validation.models import (
     ValidationStatus,

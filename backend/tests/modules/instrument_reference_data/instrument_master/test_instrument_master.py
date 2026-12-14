@@ -12,35 +12,20 @@ Tests:
 """
 import uuid
 import pytest
-from datetime import datetime, timezone
 from httpx import AsyncClient, ASGITransport
-from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.app.main import app
 from backend.app.core.database import AsyncSessionLocal, init_db
 from backend.app.core.config import settings
-from backend.app.modules.instrument_reference_data.instrument_master.models import (
-    Instrument,
-    InstrumentListing,
-)
-from backend.app.modules.instrument_reference_data.instrument_master.schemas import (
-    InstrumentCreateRequest,
-    InstrumentUpdateRequest,
-    ListingCreateRequest,
-    ListingStatusUpdateRequest,
-    ImportBatchCreateRequest,
-)
+from backend.app.modules.instrument_reference_data.instrument_master.models import Instrument
+from backend.app.modules.instrument_reference_data.instrument_master.schemas import InstrumentCreateRequest, InstrumentUpdateRequest, ListingCreateRequest, ImportBatchCreateRequest
 from backend.app.modules.instrument_reference_data.instrument_master.services.service import (
     InstrumentMasterService,
 )
 from backend.app.modules.instrument_reference_data.instrument_master.repositories.repository import (
     InstrumentRepository,
 )
-from backend.app.modules.instrument_reference_data.instrument_master.policies.identity_rules import (
-    validate_isin_checksum,
-    LifecycleStatus,
-    ListingStatus,
-)
+from backend.app.modules.instrument_reference_data.instrument_master.policies.identity_rules import validate_isin_checksum
 
 
 @pytest.fixture(autouse=True)
@@ -90,7 +75,6 @@ async def test_canonical_instrument_creation():
         # Let's use a unique valid US ISIN format
         test_isin = f"US{rand_suffix}100"
         # Calculate valid check digit
-        from backend.app.modules.instrument_reference_data.instrument_master.policies.identity_rules import ISIN_REGEX
         digits_str = ""
         for char in test_isin:
             if char.isdigit():

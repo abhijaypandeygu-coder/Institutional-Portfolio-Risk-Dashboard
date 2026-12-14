@@ -14,7 +14,7 @@ from datetime import datetime
 from decimal import Decimal
 import time
 import uuid
-from typing import List, Dict, Any, Optional
+from typing import List, Optional
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -268,7 +268,7 @@ class StressLossAttributionService:
         # 4. Economic Factor Attribution (View B)
         factor_exps = request.factor_exposures or {"MARKET": 1.05, "MOMENTUM": 0.25, "VOLATILITY": -0.30}
         factor_shk = request.factor_shocks or {"MARKET": -0.08, "MOMENTUM": -0.03, "VOLATILITY": 0.15}
-        factor_results, explained_factor_pnl = compute_factor_shock_attribution(
+        factor_results, _ = compute_factor_shock_attribution(
             factor_exposures=factor_exps,
             factor_shocks=factor_shk,
             portfolio_baseline_nav=baseline_nav

@@ -4,10 +4,9 @@ Handles database queries for calculation runs, instrument exposures, listing det
 historical comparisons, and dominance flags.
 """
 
-from datetime import datetime
 from decimal import Decimal
-from typing import Optional, List, Dict, Any, Sequence
-from sqlalchemy import select, and_, or_, desc, asc
+from typing import Optional, List, Sequence
+from sqlalchemy import select, and_, desc, asc
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.app.modules.risk_management.instrument_exposure.models import (
@@ -18,7 +17,7 @@ from backend.app.modules.risk_management.instrument_exposure.models import (
     InstrumentExposureDominanceFlag,
     InstrumentExposureSettings,
 )
-from backend.app.modules.instrument_reference_data.instrument_master.models import Instrument, InstrumentListing
+from backend.app.modules.instrument_reference_data.instrument_master.models import Instrument
 
 
 class InstrumentExposureRepository:

@@ -13,16 +13,10 @@ Orchestrates:
 import uuid
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
-from typing import List, Optional, Dict, Any
+from typing import List, Optional
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from backend.app.modules.market_microstructure.position_liquidation.calculations.liquidation_math import (
-    IntervalProfile,
-    TargetSpecification,
-    IntervalScheduleItem,
-    TargetLiquidationOutcome,
-    PositionLiquidationMath,
-)
+from backend.app.modules.market_microstructure.position_liquidation.calculations.liquidation_math import IntervalProfile, PositionLiquidationMath
 from backend.app.modules.market_microstructure.position_liquidation.models.liquidation_models import (
     PositionLiquidationPlan,
     PositionLiquidationTarget,
@@ -35,19 +29,7 @@ from backend.app.modules.market_microstructure.position_liquidation.models.liqui
 from backend.app.modules.market_microstructure.position_liquidation.repositories.liquidation_repository import (
     PositionLiquidationRepository,
 )
-from backend.app.modules.market_microstructure.position_liquidation.schemas.liquidation_schemas import (
-    LiquidationPlanCreateRequest,
-    LiquidationPlanResponse,
-    TargetReductionSchema,
-    ScheduleItemSchema,
-    HorizonResultSchema,
-    CostResultSchema,
-    PartialComparisonResponse,
-    PortfolioLiquidationRequest,
-    PortfolioLiquidationResponse,
-    CalibrationRunCreateRequest,
-    CalibrationRunResponse,
-)
+from backend.app.modules.market_microstructure.position_liquidation.schemas.liquidation_schemas import LiquidationPlanCreateRequest, LiquidationPlanResponse, TargetReductionSchema, HorizonResultSchema, CostResultSchema, PartialComparisonResponse, PortfolioLiquidationRequest, PortfolioLiquidationResponse, CalibrationRunCreateRequest, CalibrationRunResponse
 
 
 class PositionLiquidationService:

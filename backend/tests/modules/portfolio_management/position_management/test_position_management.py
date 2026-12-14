@@ -1,6 +1,5 @@
 """Comprehensive test suite for M05.02 - Position Management."""
 import uuid
-from datetime import datetime, date
 from decimal import Decimal
 import pytest
 from httpx import AsyncClient, ASGITransport
@@ -11,14 +10,6 @@ from backend.app.modules.instrument_reference_data.instrument_master.services.se
 from backend.app.modules.instrument_reference_data.instrument_master.schemas import InstrumentCreateRequest
 from backend.app.modules.portfolio_management.portfolio_creation.services.service import PortfolioCreationService
 from backend.app.modules.portfolio_management.portfolio_creation.schemas import PortfolioCreateRequest
-from backend.app.modules.portfolio_management.position_management.models import (
-    PositionSide,
-    PositionStatus,
-    PositionEventType,
-    TransferStatus,
-    BorrowStatus,
-    ReconciliationStatus,
-)
 
 
 @pytest.fixture(autouse=True)
@@ -85,7 +76,6 @@ async def test_long_position_lifecycle(setup_portfolio_and_instrument):
         assert Decimal(snap1["gross_short_quantity"]) == Decimal("0.0")
         assert Decimal(snap1["settled_quantity"]) == Decimal("0.0")
         assert Decimal(snap1["unsettled_quantity"]) == Decimal("100.0")
-        position_id = snap1["position_id"]
 
         # 2. Settlement event: 100 shares settle
         res_set = await client.post("/api/v1/positions/events", json={

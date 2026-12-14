@@ -15,34 +15,17 @@ Verifies:
 
 import pytest
 import pytest_asyncio
-from datetime import datetime, timezone
+from datetime import timezone
 from httpx import AsyncClient, ASGITransport
 from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker, AsyncSession
 
 from backend.app.core.database import Base
 from backend.app.main import app
-from backend.app.modules.dashboard_visualization.custom_views.schemas import (
-    ViewVisibility,
-    ViewPermissionLevel,
-    TimeRangeMode,
-    WidgetPosition,
-    WidgetInstanceConfig,
-    LayoutConfig,
-    FilterConfig,
-    TimeRangeConfig,
-    CustomViewCreate,
-    CustomViewUpdate,
-    CustomViewDuplicate,
-    ViewShareUpdate,
-    UserPreferenceUpdate,
-)
+from backend.app.modules.dashboard_visualization.custom_views.schemas import ViewVisibility, ViewPermissionLevel, WidgetPosition, WidgetInstanceConfig, LayoutConfig, CustomViewCreate, CustomViewUpdate, CustomViewDuplicate, ViewShareUpdate
 from backend.app.modules.dashboard_visualization.custom_views.services import (
     CustomViewsService,
 )
-from backend.app.modules.dashboard_visualization.custom_views.widget_registry import (
-    WidgetRegistryService,
-    REGISTERED_WIDGETS,
-)
+from backend.app.modules.dashboard_visualization.custom_views.widget_registry import WidgetRegistryService
 
 
 @pytest.fixture

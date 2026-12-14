@@ -1,16 +1,7 @@
 import { UpstoxBrokerPanel } from '../../../components/UpstoxBrokerPanel';
 import React, { useState, useEffect } from 'react';
-import { FolderOpen, Layers, BarChart3, RefreshCw, SlidersHorizontal, Activity } from 'lucide-react';
-import {
-  ScenarioMetadataItem,
-  ScenarioDetailResultResponse,
-  MonteCarloDistributionResponse,
-  ScenarioComparisonResponse,
-  StressAttributionResponse,
-  StressPreferenceResponse,
-  StressSavedViewResponse,
-  StressAnnotationResponse,
-} from '../../../types/dashboard';
+import { FolderOpen, BarChart3, SlidersHorizontal, Activity } from 'lucide-react';
+import { ScenarioMetadataItem, ScenarioDetailResultResponse, MonteCarloDistributionResponse, ScenarioComparisonResponse, StressAttributionResponse, StressAnnotationResponse } from '../../../types/dashboard';
 import { ScenarioResultsPanel } from './components/ScenarioResultsPanel';
 import { MonteCarloDistributionPanel } from './components/MonteCarloDistributionPanel';
 import { ScenarioComparisonPanel } from './components/ScenarioComparisonPanel';

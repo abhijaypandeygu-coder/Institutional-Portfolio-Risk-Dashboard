@@ -7,15 +7,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from backend.app.modules.market_microstructure.position_liquidation.models.liquidation_models import (
-    PositionLiquidationPlan,
-    PositionLiquidationTarget,
-    PositionLiquidationScheduleItem,
-    PositionLiquidationHorizonResult,
-    PositionLiquidationCostResult,
-    PositionLiquidationCalibrationRun,
-    PortfolioLiquidationSummary,
-)
+from backend.app.modules.market_microstructure.position_liquidation.models.liquidation_models import PositionLiquidationPlan, PositionLiquidationCalibrationRun, PortfolioLiquidationSummary
 
 
 class PositionLiquidationRepository:

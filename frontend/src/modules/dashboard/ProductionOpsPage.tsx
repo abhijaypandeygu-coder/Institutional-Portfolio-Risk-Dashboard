@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Rocket, RotateCcw, BookOpen, GitBranch, AlertTriangle } from 'lucide-react';
+import { Rocket, RotateCcw, BookOpen, GitBranch } from 'lucide-react';
 
 interface ProdOpsOverview {
   total_deployments: number;

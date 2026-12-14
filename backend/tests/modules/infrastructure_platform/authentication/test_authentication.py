@@ -124,7 +124,7 @@ async def test_authentication_invalid_password_and_lockout(db_session, client):
     )
 
     # 4 consecutive invalid attempts - status 401
-    for i in range(4):
+    for _ in range(4):
         resp = await client.post(
             "/api/v1/auth/login",
             json={"username": "trader1", "password": "WrongPassword!"},

@@ -11,11 +11,11 @@ Coordinates:
 import uuid
 from datetime import datetime, timezone
 from decimal import Decimal
-from typing import Optional, List, Dict, Any, Tuple
+from typing import Optional, List, Dict, Any
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from backend.app.modules.market_microstructure.order_book_depth.models import OrderBookDepthSnapshot, OrderBookDepthLevel
+from backend.app.modules.market_microstructure.order_book_depth.models import OrderBookDepthLevel
 from backend.app.modules.market_microstructure.market_impact.models import (
     MarketImpactConfig,
     MarketImpactScenario,
@@ -26,16 +26,7 @@ from backend.app.modules.market_microstructure.market_impact.models import (
     MarketImpactModelValidationRun,
 )
 from backend.app.modules.market_microstructure.market_impact.repositories.repository import MarketImpactRepository
-from backend.app.modules.market_microstructure.market_impact.calculations.impact_math import (
-    simulate_depth_walk,
-    compute_order_size_sensitivity,
-    compute_participation_cap,
-    compute_execution_schedule,
-    compute_square_root_impact,
-    compute_empirical_regression_impact,
-    compute_kyle_order_flow_impact,
-    _normalize_tz,
-)
+from backend.app.modules.market_microstructure.market_impact.calculations.impact_math import simulate_depth_walk, compute_square_root_impact, compute_empirical_regression_impact, compute_kyle_order_flow_impact
 
 
 class MarketImpactService:

@@ -2,7 +2,6 @@ import os
 import time
 import psutil
 from datetime import datetime, timezone
-from typing import Dict, Any, List, Optional
 from backend.app.modules.infrastructure_platform.system_monitoring.schemas.monitoring_schemas import (
     CpuMetricsResponse,
     MemoryMetricsResponse,

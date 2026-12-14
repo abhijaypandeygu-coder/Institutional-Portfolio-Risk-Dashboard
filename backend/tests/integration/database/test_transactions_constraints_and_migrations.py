@@ -1,7 +1,6 @@
 """M29.02 Database persistence, transaction rollback, constraint, migration, and PostgreSQL dialect integration tests."""
 from datetime import datetime, timezone
 from decimal import Decimal
-import os
 from pathlib import Path
 from alembic import command
 from alembic.config import Config

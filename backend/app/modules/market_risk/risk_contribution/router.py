@@ -15,20 +15,8 @@ from fastapi import APIRouter, Depends, Query, Path, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.app.core.database import get_db
-from backend.app.modules.market_risk.risk_contribution.models import (
-    GroupingDimension,
-    WeightBasis,
-)
-from backend.app.modules.market_risk.risk_contribution.schemas import (
-    RiskContributionCalculateRequest,
-    RiskContributionResponse,
-    HoldingContributionItem,
-    GroupContributionItem,
-    GroupBreakdownResponse,
-    ReconciliationDetails,
-    ScenarioPerturbationRequest,
-    ScenarioPerturbationResponse,
-)
+from backend.app.modules.market_risk.risk_contribution.models import GroupingDimension
+from backend.app.modules.market_risk.risk_contribution.schemas import RiskContributionCalculateRequest, RiskContributionResponse, HoldingContributionItem, GroupBreakdownResponse, ReconciliationDetails, ScenarioPerturbationRequest, ScenarioPerturbationResponse
 from backend.app.modules.market_risk.risk_contribution.services.service import (
     RiskContributionService,
 )

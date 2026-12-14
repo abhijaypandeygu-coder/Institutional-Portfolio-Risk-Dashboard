@@ -11,7 +11,7 @@ Implements:
 import hashlib
 import json
 import uuid
-from datetime import datetime, timezone, date
+from datetime import datetime, timezone
 from decimal import Decimal
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -26,23 +26,9 @@ from backend.app.modules.market_microstructure.bid_ask_spread.calculations impor
     compute_observation_weighted_statistics,
     compute_time_weighted_spread,
 )
-from backend.app.modules.market_microstructure.bid_ask_spread.models import (
-    SpreadCalculationConfig,
-    SpreadObservation,
-    SpreadQualityResult,
-    SpreadIntervalAggregate,
-    SpreadSessionSummary,
-    SpreadQualitySummary,
-)
+from backend.app.modules.market_microstructure.bid_ask_spread.models import SpreadCalculationConfig, SpreadObservation, SpreadQualityResult, SpreadIntervalAggregate
 from backend.app.modules.market_microstructure.bid_ask_spread.repositories.repository import SpreadRepository
-from backend.app.modules.market_microstructure.bid_ask_spread.schemas import (
-    DirectSpreadCalculationRequest,
-    SpreadCalculationConfigCreate,
-    SpreadStatisticsResponse,
-    VenueSpreadComparisonItem,
-    RelativeSpreadMethod,
-    LockedBookPolicy,
-)
+from backend.app.modules.market_microstructure.bid_ask_spread.schemas import DirectSpreadCalculationRequest, SpreadCalculationConfigCreate, SpreadStatisticsResponse, VenueSpreadComparisonItem
 
 
 def utc_now() -> datetime:

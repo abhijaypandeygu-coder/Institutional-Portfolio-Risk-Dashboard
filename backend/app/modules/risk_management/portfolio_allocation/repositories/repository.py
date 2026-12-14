@@ -7,15 +7,7 @@ from sqlalchemy import select, desc
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from backend.app.modules.risk_management.portfolio_allocation.models import (
-    PortfolioAllocationResult,
-    PortfolioAllocationComponent,
-    PortfolioAllocationTarget,
-    PortfolioAllocationDrift,
-    PortfolioAllocationComparison,
-    AllocationGroupingDimension,
-    AllocationViewType,
-)
+from backend.app.modules.risk_management.portfolio_allocation.models import PortfolioAllocationResult, PortfolioAllocationTarget, PortfolioAllocationDrift, PortfolioAllocationComparison, AllocationGroupingDimension, AllocationViewType
 
 
 class PortfolioAllocationRepository:

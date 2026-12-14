@@ -13,21 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, desc
 from sqlalchemy.orm import selectinload
 
-from ..models.sector_models import (
-    SectorShockScenario,
-    SectorShockScenarioVersion,
-    SectorShockGroupDefinition,
-    SectorShockMembershipSnapshot,
-    SectorSpilloverRelationship,
-    SectorSpilloverRelationshipVersion,
-    SectorShockMappingResult,
-    SectorShockSimulationRun,
-    SectorShockPositionResult,
-    SectorShockGroupResult,
-    SectorShockAttributionResult,
-    SectorShockWarning,
-    SectorShockAuditLog
-)
+from ..models.sector_models import SectorShockScenario, SectorShockScenarioVersion, SectorShockMembershipSnapshot, SectorSpilloverRelationship, SectorShockMappingResult, SectorShockSimulationRun, SectorShockPositionResult, SectorShockGroupResult, SectorShockAttributionResult, SectorShockWarning, SectorShockAuditLog
 
 
 class SectorShockRepository:

@@ -1,7 +1,7 @@
 """M20.05 Vectorized Numerical Computation, Chunked Processing & Benchmarking."""
 import time
 import tracemalloc
-from typing import Any, Callable, Dict, List, Tuple
+from typing import Any, Callable, Dict
 import numpy as np
 
 

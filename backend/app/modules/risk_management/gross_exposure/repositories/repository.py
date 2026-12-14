@@ -4,7 +4,7 @@ Data access layer for exposure policies, calculation runs, results, contribution
 """
 
 from datetime import datetime
-from typing import Optional, List, Sequence
+from typing import Optional, Sequence
 from sqlalchemy import select, and_, desc, asc
 from sqlalchemy.ext.asyncio import AsyncSession
 from backend.app.modules.risk_management.gross_exposure.models import (

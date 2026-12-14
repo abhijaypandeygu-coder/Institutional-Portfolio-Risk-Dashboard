@@ -8,15 +8,7 @@ from sqlalchemy import select, and_, or_, desc
 from sqlalchemy.orm import selectinload
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from backend.app.modules.risk_limits.sector_limits.models.sector_limit_models import (
-    SectorLimitConfiguration,
-    SectorLimitProfile,
-    SectorLimitAssignment,
-    SectorLimitEvaluation,
-    SectorLimitEvaluationResult,
-    SectorLimitBreachEvent,
-    SectorLimitAuditLog,
-)
+from backend.app.modules.risk_limits.sector_limits.models.sector_limit_models import SectorLimitConfiguration, SectorLimitProfile, SectorLimitAssignment, SectorLimitEvaluation, SectorLimitBreachEvent, SectorLimitAuditLog
 
 
 class SectorLimitRepository:

@@ -12,9 +12,8 @@ Implements presentation orchestration:
 """
 
 from datetime import datetime, date, timezone
-from decimal import Decimal, ROUND_HALF_UP
-import math
-from typing import Optional, List, Dict, Any, Tuple
+from decimal import Decimal
+from typing import Optional, List, Dict
 import logging
 import numpy as np
 import scipy.spatial.distance as ssd
@@ -23,39 +22,7 @@ import scipy.cluster.hierarchy as sch
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, and_, delete
 
-from backend.app.modules.dashboard_visualization.correlation_dashboard.schemas import (
-    UniverseType,
-    SamplingFrequency,
-    CorrelationEstimatorType,
-    ReturnDefinitionType,
-    ClusteringMethod,
-    HierarchicalLinkage,
-    MatrixSortOrder,
-    OutlierDetectionReason,
-    UniverseInstrumentItem,
-    UniverseResolveRequest,
-    UniverseResolveResponse,
-    MatrixCellMetadata,
-    CorrelationMatrixViewRequest,
-    CorrelationMatrixViewResponse,
-    MatrixComparisonRequest,
-    MatrixComparisonResponse,
-    ClusterSummaryNode,
-    DendrogramNode,
-    CorrelationClusteringRequest,
-    CorrelationClusteringResponse,
-    CorrelationOutlierItem,
-    CorrelationOutliersRequest,
-    CorrelationOutliersResponse,
-    ReturnObservationPair,
-    CorrelationPairDetailResponse,
-    CorrelationDashboardPreferenceCreate,
-    CorrelationDashboardPreferenceResponse,
-    CorrelationSavedUniverseCreate,
-    CorrelationSavedUniverseResponse,
-    CorrelationInvestigationCreate,
-    CorrelationInvestigationResponse,
-)
+from backend.app.modules.dashboard_visualization.correlation_dashboard.schemas import UniverseType, SamplingFrequency, CorrelationEstimatorType, MatrixSortOrder, OutlierDetectionReason, UniverseInstrumentItem, UniverseResolveRequest, UniverseResolveResponse, MatrixCellMetadata, CorrelationMatrixViewRequest, CorrelationMatrixViewResponse, MatrixComparisonRequest, MatrixComparisonResponse, ClusterSummaryNode, DendrogramNode, CorrelationClusteringRequest, CorrelationClusteringResponse, CorrelationOutlierItem, CorrelationOutliersRequest, CorrelationOutliersResponse, ReturnObservationPair, CorrelationPairDetailResponse, CorrelationDashboardPreferenceCreate, CorrelationDashboardPreferenceResponse, CorrelationSavedUniverseCreate, CorrelationSavedUniverseResponse, CorrelationInvestigationCreate, CorrelationInvestigationResponse
 from backend.app.modules.dashboard_visualization.correlation_dashboard.models import (
     CorrelationDashboardPreference,
     CorrelationSavedUniverse,

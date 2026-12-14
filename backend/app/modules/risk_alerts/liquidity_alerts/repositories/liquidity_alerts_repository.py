@@ -3,24 +3,11 @@ Async SQLAlchemy repository for M12.03 Liquidity Alerts.
 """
 
 from typing import Optional, List, Dict, Any
-from datetime import datetime
-from decimal import Decimal
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, update, and_, desc, func
+from sqlalchemy import select, and_, desc, func
 from sqlalchemy.orm import selectinload
 
-from backend.app.modules.risk_alerts.liquidity_alerts.models.liquidity_alerts_models import (
-    LiquidityAlertRule,
-    LiquidityAlertRuleVersion,
-    LiquidityMetricObservation,
-    LiquidityAlertEvaluation,
-    LiquidityAlertEvent,
-    LiquidityAlertEvidence,
-    LiquidityDeteriorationState,
-    LiquidityAlertPortfolioImpact,
-    LiquidityAlertReviewLabel,
-    LiquidityAlertProcessingLog,
-)
+from backend.app.modules.risk_alerts.liquidity_alerts.models.liquidity_alerts_models import LiquidityAlertRule, LiquidityMetricObservation, LiquidityAlertEvaluation, LiquidityAlertEvent, LiquidityDeteriorationState, LiquidityAlertReviewLabel, LiquidityAlertProcessingLog
 
 
 class LiquidityAlertsRepository:

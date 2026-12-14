@@ -3,7 +3,6 @@ Authoritative Kill Switch Manager for M15.12 Operational Safety.
 Controls global and scoped live execution restrictions with state persistence,
 atomic revisions, and controlled multi-stage reactivation.
 """
-import uuid
 from typing import Dict, Any, List, Optional
 from datetime import datetime, timezone
 from backend.app.modules.infrastructure_platform.operational_safety.models.safety_models import (

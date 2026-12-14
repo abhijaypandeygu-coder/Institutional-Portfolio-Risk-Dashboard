@@ -1,6 +1,6 @@
 import json
 import hashlib
-from typing import Dict, Any, List
+from typing import Dict, Any
 
 
 PORTFOLIO_REFERENCE_DATASET_V1: Dict[str, Any] = {

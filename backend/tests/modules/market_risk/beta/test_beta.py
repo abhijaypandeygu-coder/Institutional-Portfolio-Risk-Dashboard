@@ -1,7 +1,7 @@
 """
 Integration and mathematical tests for M07.07 Portfolio Beta Engine.
 """
-from datetime import date, timedelta, datetime, timezone
+from datetime import date, timedelta, datetime
 from decimal import Decimal
 import numpy as np
 import pytest
@@ -13,12 +13,7 @@ from backend.app.modules.market_risk.beta.calculations.beta_math import (
     calculate_ols_beta,
     calculate_portfolio_weighted_beta,
 )
-from backend.app.modules.market_risk.beta.models import (
-    BetaModelType,
-    BetaCalculationMethod,
-    BetaRegressionStatus,
-    BenchmarkReference,
-)
+from backend.app.modules.market_risk.beta.models import BetaRegressionStatus, BenchmarkReference
 from backend.app.modules.instrument_reference_data.instrument_master.models import Instrument
 from backend.app.modules.instrument_reference_data.price_reference.models import (
     PriceReferenceObservation,

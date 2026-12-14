@@ -2,22 +2,12 @@
 Async Repository implementation for M11.07 — Breach Classification.
 """
 
-from typing import Optional, List, Dict, Any
-from datetime import datetime
-from sqlalchemy import select, update, and_, or_, desc, func
+from typing import Optional, List, Dict
+from sqlalchemy import select, and_, or_, desc, func
 from sqlalchemy.orm import selectinload
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from backend.app.modules.risk_limits.breach_classification.models.breach_classification_models import (
-    ClassificationPolicy,
-    ClassificationPolicyVersion,
-    ClassificationRule,
-    BreachClassification,
-    ClassificationEvidence,
-    ClassificationHistory,
-    ClassificationEvent,
-    ClassificationAuditEvent,
-)
+from backend.app.modules.risk_limits.breach_classification.models.breach_classification_models import ClassificationPolicy, ClassificationPolicyVersion, BreachClassification, ClassificationEvidence, ClassificationHistory, ClassificationEvent, ClassificationAuditEvent
 
 
 class BreachClassificationRepository:

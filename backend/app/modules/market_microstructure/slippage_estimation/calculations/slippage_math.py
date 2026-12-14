@@ -17,10 +17,10 @@ Implements institutional execution-quality analytics:
 6. Calibration metrics: ME, MAE, RMSE, prediction interval coverage, t-stat.
 """
 
-from decimal import Decimal, ROUND_HALF_UP
+from decimal import Decimal
 import math
-from typing import Dict, List, Optional, Tuple, Any
-from pydantic import BaseModel, Field
+from typing import List, Optional, Tuple
+from pydantic import BaseModel
 
 
 class FillExecutionData(BaseModel):
@@ -316,7 +316,7 @@ class SlippageMath:
         Aggregates fills, runs realized slippage, executes attribution decomposition across
         all fills, computes opportunity cost, and verifies portfolio-level additive reconciliation.
         """
-        s = SlippageMath.get_side_sign(side)
+        SlippageMath.get_side_sign(side)
         vwap, total_filled_qty, gross_notional = SlippageMath.calculate_vwap(fills)
         unfilled_qty = max(Decimal("0.0"), requested_quantity - total_filled_qty)
         fill_rate_pct = (

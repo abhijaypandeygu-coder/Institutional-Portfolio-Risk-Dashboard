@@ -5,7 +5,7 @@ Enforces tolerance boundaries and severity classifications.
 """
 
 from decimal import Decimal, InvalidOperation
-from typing import Tuple, Optional, Dict, Any
+from typing import Tuple, Optional, Any
 
 
 class DiscrepancyCalculator:

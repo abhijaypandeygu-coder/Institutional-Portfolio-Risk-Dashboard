@@ -19,17 +19,7 @@ from httpx import AsyncClient, ASGITransport
 
 from backend.app.main import app
 from backend.app.core.database import init_db
-from backend.app.modules.scenario_analysis.sector_shock.calculations.sector_math import (
-    calculate_direct_sector_response,
-    calculate_spillover_effects,
-    calculate_factor_mediated_spillover,
-    compose_sector_returns,
-    convert_to_base_currency,
-    revalue_sector_position,
-    compute_portfolio_sector_revaluation,
-    compute_sector_coverage_metrics,
-    decompose_sector_impacts
-)
+from backend.app.modules.scenario_analysis.sector_shock.calculations.sector_math import calculate_direct_sector_response, calculate_spillover_effects, calculate_factor_mediated_spillover, compose_sector_returns, revalue_sector_position, compute_portfolio_sector_revaluation, compute_sector_coverage_metrics
 
 
 def test_direct_sector_and_sensitivity_response():

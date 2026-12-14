@@ -1,12 +1,5 @@
 import React from 'react';
-import {
-  TrendingDown,
-  AlertOctagon,
-  Scale,
-  ShieldCheck,
-  CheckCircle2,
-  AlertTriangle,
-} from 'lucide-react';
+import { TrendingDown, AlertOctagon, Scale, ShieldCheck, CheckCircle2 } from 'lucide-react';
 import { ExecutiveSummary } from '../../../../types/stressReport';
 
 interface StressExecutiveSummaryCardsProps {

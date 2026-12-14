@@ -3,9 +3,9 @@ Business logic and dynamic limit evaluation engine for M11.05 — Dynamic Limits
 """
 
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime
 from decimal import Decimal
-from typing import Optional, List, Dict, Any, Tuple
+from typing import Optional, List, Dict, Any
 
 from backend.app.modules.risk_limits.dynamic_limits.models.dynamic_limit_models import (
     DynamicLimitPolicy,
@@ -27,16 +27,7 @@ from backend.app.modules.risk_limits.dynamic_limits.schemas.dynamic_limit_schema
     OverrideRevokeRequest,
     DynamicLimitEvaluationRequest,
 )
-from backend.app.modules.risk_limits.dynamic_limits.calculations.dynamic_limit_math import (
-    to_decimal,
-    evaluate_condition_operator,
-    evaluate_hysteresis_state,
-    calculate_adjusted_limit,
-    resolve_market_session,
-    generate_lineage_hash,
-    LIMIT_NATURE_CAP,
-    LIMIT_NATURE_FLOOR,
-)
+from backend.app.modules.risk_limits.dynamic_limits.calculations.dynamic_limit_math import to_decimal, evaluate_condition_operator, evaluate_hysteresis_state, calculate_adjusted_limit, resolve_market_session, generate_lineage_hash
 
 
 class DynamicLimitService:
@@ -489,7 +480,7 @@ class DynamicLimitService:
 
             # Step A: Apply Schedule adjustment if active
             if active_schedule:
-                raw, eff = calculate_adjusted_limit(
+                _, eff = calculate_adjusted_limit(
                     base_limit=current_candidate,
                     adjustment_type=active_schedule.adjustment_type,
                     adjustment_value=active_schedule.adjustment_value,
@@ -509,7 +500,7 @@ class DynamicLimitService:
 
             # Step B: Apply Condition adjustment if triggered (Higher precedence than schedule)
             if condition_adjustment_value is not None and condition_adj_type:
-                raw, eff = calculate_adjusted_limit(
+                _, eff = calculate_adjusted_limit(
                     base_limit=current_candidate,
                     adjustment_type=condition_adj_type,
                     adjustment_value=condition_adjustment_value,
@@ -531,7 +522,7 @@ class DynamicLimitService:
             applied_override_id = None
             if selected_override:
                 applied_override_id = selected_override.id
-                raw, eff = calculate_adjusted_limit(
+                _, eff = calculate_adjusted_limit(
                     base_limit=current_candidate,
                     adjustment_type="ABSOLUTE_REPLACEMENT",
                     adjustment_value=selected_override.override_value,

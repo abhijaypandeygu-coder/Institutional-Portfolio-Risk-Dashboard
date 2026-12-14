@@ -1,6 +1,6 @@
 import { UpstoxBrokerPanel } from '../../components/UpstoxBrokerPanel';
 import React, { useState } from 'react';
-import { Activity, CheckCircle2, AlertCircle, RefreshCw, Layers, Database, Radio, TrendingUp, UserCheck, ShieldCheck } from 'lucide-react';
+import { CheckCircle2, AlertCircle, RefreshCw, Database, Radio, TrendingUp, UserCheck, ShieldCheck } from 'lucide-react';
 
 type Provider = { provider: string; status: string; operations: string[]; missing_configuration: string[]; modules?: string[] };
 

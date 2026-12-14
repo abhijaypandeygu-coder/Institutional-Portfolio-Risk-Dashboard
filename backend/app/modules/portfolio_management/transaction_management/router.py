@@ -1,27 +1,11 @@
 """FastAPI Router for M05.05 Transaction Management."""
-from datetime import datetime, date
-from decimal import Decimal
+from datetime import date
 from typing import Optional, List
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.app.core.database import get_db
-from backend.app.modules.portfolio_management.transaction_management.schemas import (
-    TransactionCreate,
-    TransactionResponse,
-    TradeExecutionCreate,
-    TradeExecutionResponse,
-    TransactionFeeCreate,
-    TransactionFeeResponse,
-    SecurityTransferCreate,
-    CashTransferCreate,
-    TransferResponse,
-    AdjustmentCreate,
-    AdjustmentResponse,
-    ExecutionCorrectionCreate,
-    LifecycleEventResponse,
-    OutboxDeliveryStatusResponse,
-)
+from backend.app.modules.portfolio_management.transaction_management.schemas import TransactionCreate, TransactionResponse, TradeExecutionCreate, TradeExecutionResponse, SecurityTransferCreate, TransferResponse, AdjustmentCreate, AdjustmentResponse, ExecutionCorrectionCreate, LifecycleEventResponse, OutboxDeliveryStatusResponse
 from backend.app.modules.portfolio_management.transaction_management.services.service import TransactionManagementService
 from backend.app.modules.portfolio_management.transaction_management.models import (
     TransactionType,

@@ -5,16 +5,9 @@ taking into account holidays, session hours, and provider limitations (e.g. comp
 """
 from datetime import date, datetime, timedelta, timezone
 from typing import List, Optional, Set
-from uuid import uuid4
 
 from backend.app.modules.market_data_quality.missing_data.integrations.calendar_interface import ExchangeSessionResolver
-from backend.app.modules.market_data_quality.missing_data.models import (
-    ExpectationStatus,
-    IncidentSeverity,
-    IncidentStatus,
-    IssueType,
-    MissingDataIncident,
-)
+from backend.app.modules.market_data_quality.missing_data.models import ExpectationStatus, IncidentSeverity, IssueType, MissingDataIncident
 from backend.app.modules.market_data_quality.missing_data.policies.resolver import ExpectationPolicyResolver
 
 
@@ -81,7 +74,7 @@ class MissingCandleDetector:
         """Compares expected intraday candle timestamps against observed timestamps."""
         # Check if provider supports intraday
         dummy_time = datetime.combine(trading_date, datetime.min.time(), tzinfo=timezone.utc)
-        status, reason = self.resolver.evaluate_expectation(
+        status, _ = self.resolver.evaluate_expectation(
             provider_id=provider_id,
             exchange=exchange,
             channel="OHLCV",

@@ -14,7 +14,7 @@ Integrates:
 """
 from datetime import datetime, timezone
 import time
-from typing import Dict, List, Optional, Tuple, Any
+from typing import List, Optional, Tuple
 import uuid
 import numpy as np
 
@@ -22,46 +22,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 
 from backend.app.modules.market_risk.correlation.models import CorrelationMatrixMetadata
-from backend.app.modules.market_risk.covariance.models import CovarianceMatrixMetadata
 from backend.app.modules.portfolio_management.position_valuation.models import PositionValuation
 
-from backend.app.modules.scenario_analysis.correlation_shock.models import (
-    CorrelationShockScenario,
-    CorrelationShockScenarioVersion,
-    CorrelationShockScopeMember,
-    CorrelationShockPairRule,
-    CorrelationShockExecution,
-    CorrelationShockMatrixDiagnostic,
-    CorrelationShockRepair,
-    CorrelationShockRiskResult,
-    CorrelationShockRiskContribution,
-    ScenarioScope,
-    ScenarioStatus,
-    VolatilityMode,
-    ExecutionStatus,
-)
-from backend.app.modules.scenario_analysis.correlation_shock.schemas import (
-    CorrelationShockScenarioCreate,
-    PairRuleCreate,
-    ScopeMemberCreate,
-    ExecuteScenarioRequest,
-    ExecutionResponse,
-    MatrixValidateResponse,
-    RiskResultSummary,
-    RiskContributionItem,
-)
-from backend.app.modules.scenario_analysis.correlation_shock.calculations import (
-    MatrixValidationStatus,
-    MatrixRepairMethod,
-    CorrelationTransformationMethod,
-    transform_correlation_pair,
-    validate_correlation_matrix,
-    repair_correlation_matrix,
-    construct_stressed_covariance,
-    calculate_portfolio_risk_and_contributions,
-    calculate_diversification_metrics,
-    compare_baseline_vs_stressed,
-)
+from backend.app.modules.scenario_analysis.correlation_shock.models import CorrelationShockScenario, CorrelationShockScenarioVersion, CorrelationShockScopeMember, CorrelationShockPairRule, CorrelationShockExecution, CorrelationShockMatrixDiagnostic, CorrelationShockRepair, CorrelationShockRiskResult, CorrelationShockRiskContribution, ScenarioStatus, ExecutionStatus
+from backend.app.modules.scenario_analysis.correlation_shock.schemas import CorrelationShockScenarioCreate, ExecuteScenarioRequest, ExecutionResponse, MatrixValidateResponse, RiskResultSummary, RiskContributionItem
+from backend.app.modules.scenario_analysis.correlation_shock.calculations import MatrixRepairMethod, CorrelationTransformationMethod, transform_correlation_pair, validate_correlation_matrix, repair_correlation_matrix, construct_stressed_covariance, calculate_portfolio_risk_and_contributions, calculate_diversification_metrics, compare_baseline_vs_stressed
 from backend.app.modules.scenario_analysis.correlation_shock.repositories import (
     CorrelationShockRepository,
 )

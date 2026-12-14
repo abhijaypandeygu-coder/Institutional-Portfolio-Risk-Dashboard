@@ -5,7 +5,7 @@ Pydantic schemas for M12.07 — Notification Channels.
 from datetime import datetime
 from decimal import Decimal
 from typing import Optional, List, Dict, Any
-from pydantic import BaseModel, Field, EmailStr, ConfigDict
+from pydantic import BaseModel, Field, ConfigDict
 
 
 # Channel Schemas

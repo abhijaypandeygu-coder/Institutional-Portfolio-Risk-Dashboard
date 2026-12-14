@@ -5,42 +5,15 @@ reconciliation, caveat generation, and historical difference analysis.
 """
 
 import uuid
-from typing import List, Dict, Optional, Any
+from typing import List, Dict, Any
 from datetime import datetime, timezone
 from decimal import Decimal, ROUND_HALF_UP
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from ..models.scenario_models import (
-    HistoricalScenarioEvent,
-    HistoricalScenarioEventVersion,
-    HistoricalScenarioObservation,
-    HistoricalScenarioReplayRun,
-    HistoricalShockMappingResult,
-    HistoricalScenarioReplayPosition,
-    HistoricalScenarioReplayWarning,
-    HistoricalScenarioReplayPath
-)
-from ..schemas.scenario_schemas import (
-    HistoricalEventCreate,
-    HistoricalEventResponse,
-    HistoricalObservationInput,
-    PortfolioPositionInput,
-    ReplayExecutionRequest,
-    PositionReplayResponse,
-    ReplayWarningResponse,
-    ReplayPathPoint,
-    ReplayRunSummaryResponse,
-    HistoricalDifferenceReport
-)
+from ..models.scenario_models import HistoricalScenarioEvent, HistoricalScenarioObservation, HistoricalScenarioReplayRun, HistoricalShockMappingResult, HistoricalScenarioReplayPosition, HistoricalScenarioReplayWarning, HistoricalScenarioReplayPath
+from ..schemas.scenario_schemas import HistoricalEventCreate, HistoricalEventResponse, HistoricalObservationInput, ReplayExecutionRequest, PositionReplayResponse, ReplayWarningResponse, ReplayPathPoint, ReplayRunSummaryResponse, HistoricalDifferenceReport
 from ..repositories.scenario_repository import HistoricalScenariosRepository
-from ..calculations.scenario_math import (
-    to_decimal,
-    compute_cumulative_compounded_return,
-    compute_currency_adjusted_return,
-    estimate_factor_shock,
-    revalue_position,
-    aggregate_portfolio_replay
-)
+from ..calculations.scenario_math import compute_cumulative_compounded_return, compute_currency_adjusted_return, estimate_factor_shock, revalue_position, aggregate_portfolio_replay
 
 
 class HistoricalScenariosService:

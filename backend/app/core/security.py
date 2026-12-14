@@ -3,7 +3,7 @@ import os
 import re
 import logging
 from enum import Enum
-from typing import Optional, Dict, Union, List
+from typing import Optional, Dict
 from pydantic import BaseModel
 from fastapi import Header, HTTPException, status, Depends
 from backend.app.core.config import settings

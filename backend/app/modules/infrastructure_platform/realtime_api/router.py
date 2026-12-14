@@ -1,25 +1,12 @@
 import json
 import uuid
-import asyncio
 import logging
 from typing import Optional
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect, Query, status
 
 from backend.app.modules.infrastructure_platform.realtime_api.gateway import gateway
 from backend.app.modules.infrastructure_platform.realtime_api.services.market_streamer import market_streamer
-from backend.app.modules.infrastructure_platform.realtime_api.schemas.message_schemas import (
-    RealtimeChannelType,
-    ClientMessageType,
-    ServerMessageType,
-    ConnectionAckMessage,
-    SubscriptionAckMessage,
-    SubscriptionErrorMessage,
-    SubscribeMessage,
-    UnsubscribeMessage,
-    ResyncRequestMessage,
-    ResyncStatusMessage,
-    RealtimeServerMessage,
-)
+from backend.app.modules.infrastructure_platform.realtime_api.schemas.message_schemas import RealtimeChannelType, ClientMessageType, ServerMessageType, ConnectionAckMessage, SubscriptionAckMessage, SubscriptionErrorMessage, SubscribeMessage, ResyncStatusMessage, RealtimeServerMessage
 
 logger = logging.getLogger("m15_02.realtime_api.router")
 
@@ -39,7 +26,7 @@ async def websocket_realtime_endpoint(
     role = "OPERATOR" if token else "READ_ONLY"
 
     # Register connection in connection manager
-    ctx = gateway.connection_manager.register_connection(
+    gateway.connection_manager.register_connection(
         connection_id=connection_id,
         websocket=websocket,
         user_id=user_id,

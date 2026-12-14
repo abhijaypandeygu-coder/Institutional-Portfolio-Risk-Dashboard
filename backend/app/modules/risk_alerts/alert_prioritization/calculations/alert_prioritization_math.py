@@ -15,7 +15,7 @@ Functions:
 11. `build_canonical_dedupe_key(source_module, category, event_type, portfolio_scope, entity_scope, condition_id)`: Deterministic SHA256 key.
 """
 
-from datetime import datetime, timezone
+from datetime import datetime
 from decimal import Decimal
 import hashlib
 import json

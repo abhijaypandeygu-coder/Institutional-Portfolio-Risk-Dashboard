@@ -4,20 +4,11 @@ Async SQLAlchemy operations for configurations, runs, position, sector, industry
 """
 
 from typing import List, Optional
-from sqlalchemy import select, delete
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from backend.app.modules.scenario_analysis.loss_attribution.models.attribution_models import (
-    StressLossAttribution,
-    StressLossAttributionRun,
-    StressPositionContribution,
-    StressSectorContribution,
-    StressIndustryContribution,
-    StressFactorContribution,
-    StressInteractionEffect,
-    StressLossAttributionAuditLog,
-)
+from backend.app.modules.scenario_analysis.loss_attribution.models.attribution_models import StressLossAttribution, StressLossAttributionRun, StressLossAttributionAuditLog
 
 
 class StressLossAttributionRepository:

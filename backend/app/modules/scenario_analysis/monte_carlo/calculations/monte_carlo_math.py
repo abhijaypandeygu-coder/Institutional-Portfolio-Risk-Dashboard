@@ -11,7 +11,7 @@ Implements:
 7. Loss-positive Monte Carlo Value-at-Risk (VaR) and Expected Shortfall (CVaR).
 """
 
-from typing import List, Dict, Any, Tuple, Optional
+from typing import List, Dict, Tuple, Optional
 import numpy as np
 from scipy import stats
 from decimal import Decimal, ROUND_HALF_UP
@@ -299,7 +299,6 @@ def compute_var_and_cvar(
     CVaR_alpha = E[ L | L >= VaR_alpha ].
     """
     losses = -pnl_distribution
-    n = len(losses)
     results = {}
 
     for conf in confidence_levels:

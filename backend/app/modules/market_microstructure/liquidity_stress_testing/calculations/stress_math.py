@@ -16,9 +16,8 @@ Implements:
 """
 
 from decimal import Decimal, ROUND_DOWN, ROUND_HALF_UP
-import math
 from typing import Dict, List, Optional, Tuple, Any
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 
 
 class OrderBookLevel(BaseModel):

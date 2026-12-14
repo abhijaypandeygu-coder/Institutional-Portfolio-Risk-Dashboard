@@ -9,45 +9,17 @@ Handles:
 """
 import uuid
 import hashlib
-from datetime import datetime, timezone
-from typing import Optional, List, Dict, Any, Tuple
+from typing import Optional
 from fastapi import HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, update
+from sqlalchemy import select
 
-from backend.app.modules.instrument_reference_data.instrument_master.models import (
-    Instrument,
-    InstrumentListing,
-    InstrumentIdentifier,
-    InstrumentSource,
-    InstrumentAttributeHistory,
-    InstrumentImportBatch,
-    InstrumentImportRecord,
-    InstrumentIdentityReview,
-    InstrumentAuditEvent,
-    utc_now,
-)
-from backend.app.modules.instrument_reference_data.instrument_master.schemas import (
-    InstrumentCreateRequest,
-    InstrumentUpdateRequest,
-    ListingCreateRequest,
-    ListingStatusUpdateRequest,
-    IdentifierCreateRequest,
-    ImportBatchCreateRequest,
-    IdentityReviewResolveRequest,
-    InstrumentResolutionResponse,
-)
+from backend.app.modules.instrument_reference_data.instrument_master.models import Instrument, InstrumentListing, InstrumentSource, InstrumentAttributeHistory, InstrumentImportBatch, InstrumentImportRecord, utc_now
+from backend.app.modules.instrument_reference_data.instrument_master.schemas import InstrumentCreateRequest, InstrumentUpdateRequest, ListingCreateRequest, ListingStatusUpdateRequest, ImportBatchCreateRequest, InstrumentResolutionResponse
 from backend.app.modules.instrument_reference_data.instrument_master.repositories.repository import (
     InstrumentRepository,
 )
-from backend.app.modules.instrument_reference_data.instrument_master.policies.identity_rules import (
-    LifecycleStatus,
-    ListingStatus,
-    VerificationStatus,
-    ImportStatus,
-    MatchClassification,
-    validate_isin_checksum,
-)
+from backend.app.modules.instrument_reference_data.instrument_master.policies.identity_rules import LifecycleStatus, ListingStatus, VerificationStatus, ImportStatus, validate_isin_checksum
 
 
 class InstrumentMasterService:
@@ -432,8 +404,8 @@ class InstrumentMasterService:
             # Basic field presence check
             canon_name = row.get("canonical_name")
             isin = row.get("isin")
-            exch = row.get("exchange_id")
-            sym = row.get("exchange_symbol")
+            row.get("exchange_id")
+            row.get("exchange_symbol")
 
             if not canon_name:
                 val_status = "INVALID"

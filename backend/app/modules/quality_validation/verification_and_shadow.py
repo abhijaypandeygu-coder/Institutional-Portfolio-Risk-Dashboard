@@ -3,9 +3,9 @@ from __future__ import annotations
 
 import uuid
 from datetime import datetime, timezone
-from typing import Any, Callable, Dict, List, Optional
+from typing import Any, Dict, List, Optional
 
-from sqlalchemy import Boolean, DateTime, Float, Integer, JSON, String, Text, select
+from sqlalchemy import Boolean, DateTime, Float, Integer, JSON, String
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import Mapped, mapped_column
 

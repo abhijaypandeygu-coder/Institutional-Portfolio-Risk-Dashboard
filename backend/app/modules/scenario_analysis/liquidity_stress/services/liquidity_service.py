@@ -13,28 +13,14 @@ Integrates:
 from datetime import datetime, timezone
 from decimal import Decimal, ROUND_HALF_UP, ROUND_DOWN
 import time
-from typing import Dict, List, Optional, Tuple, Any
+from typing import Dict, List, Optional, Any
 import uuid
 
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 
 from backend.app.modules.portfolio_management.position_valuation.models import PositionValuation
-from backend.app.modules.scenario_analysis.liquidity_stress.models import (
-    LiquidityStressScenario,
-    LiquidityStressConfiguration,
-    LiquidityStressInstrumentOverride,
-    LiquidityStressRun,
-    LiquidityStressMarketSnapshot,
-    LiquidityStressDepthLevel,
-    LiquidityStressPositionResult,
-    LiquidityStressHorizonResult,
-    LiquidityStressCostAttribution,
-    LiquidityStressAuditEvent,
-    ScenarioCategory,
-    ScenarioStatus,
-    RunStatus,
-)
+from backend.app.modules.scenario_analysis.liquidity_stress.models import LiquidityStressScenario, LiquidityStressConfiguration, LiquidityStressInstrumentOverride, LiquidityStressRun, LiquidityStressMarketSnapshot, LiquidityStressDepthLevel, LiquidityStressPositionResult, LiquidityStressHorizonResult, LiquidityStressCostAttribution, ScenarioStatus, RunStatus
 from backend.app.modules.scenario_analysis.liquidity_stress.schemas import (
     LiquidityStressScenarioCreate,
     LiquidityStressScenarioResponse,
@@ -44,15 +30,7 @@ from backend.app.modules.scenario_analysis.liquidity_stress.schemas import (
     CostAttributionResponse,
     LiquidityStressRunResponse,
 )
-from backend.app.modules.scenario_analysis.liquidity_stress.calculations import (
-    calculate_stressed_spread,
-    apply_depth_stress,
-    execute_order_book_walk,
-    calculate_interval_capacity,
-    build_liquidation_schedule,
-    calculate_stressed_execution_costs,
-    OrderBookLevel,
-)
+from backend.app.modules.scenario_analysis.liquidity_stress.calculations import calculate_stressed_spread, apply_depth_stress, execute_order_book_walk, calculate_interval_capacity, build_liquidation_schedule, calculate_stressed_execution_costs
 from backend.app.modules.scenario_analysis.liquidity_stress.repositories import (
     LiquidityStressRepository,
 )
@@ -348,7 +326,7 @@ class LiquidityStressService:
                 stressed_capacities = [stress_int_cap] * (daily_intervals * config.execution_horizon_sessions)
 
                 # Build Schedules
-                base_horizons, base_ints_needed, base_filled_qty, base_res_qty, base_completed = build_liquidation_schedule(
+                _, base_ints_needed, base_filled_qty, _, _ = build_liquidation_schedule(
                     target_quantity=abs_qty,
                     interval_capacities=baseline_capacities,
                     interval_minutes=15,

@@ -1,25 +1,10 @@
 """SQLAlchemy 2.0 Repository for M05.06 Portfolio Reconciliation."""
-from datetime import datetime, date
-from decimal import Decimal
-from typing import Optional, List, Tuple
-from sqlalchemy import select, and_, or_, func
+from typing import Optional, List
+from sqlalchemy import select, and_
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from backend.app.modules.portfolio_management.portfolio_reconciliation.models import (
-    ReconciliationProvider,
-    StatementImport,
-    ExternalPositionRecord,
-    ExternalTransactionRecord,
-    ExternalCashRecord,
-    ReconciliationRun,
-    ReconciliationBreak,
-    ReconciliationNote,
-    BreakStatus,
-    BreakSeverity,
-    BreakCategory,
-    ImportStatus,
-)
+from backend.app.modules.portfolio_management.portfolio_reconciliation.models import ReconciliationProvider, StatementImport, ExternalPositionRecord, ExternalTransactionRecord, ExternalCashRecord, ReconciliationRun, ReconciliationBreak, ReconciliationNote, BreakStatus, BreakSeverity
 
 
 class PortfolioReconciliationRepository:

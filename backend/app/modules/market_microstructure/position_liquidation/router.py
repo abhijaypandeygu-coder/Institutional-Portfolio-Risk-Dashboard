@@ -9,7 +9,7 @@ Endpoints:
 - GET /api/v1/market-microstructure/liquidation/calibrations (list calibrations)
 """
 
-from typing import List, Optional
+from typing import List
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 

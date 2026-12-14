@@ -6,28 +6,13 @@ currency normalization, source-position lineage, and consolidated multi-portfoli
 """
 
 import hashlib
-import json
 import uuid
 from datetime import datetime
 from decimal import Decimal
-from typing import Optional, List, Dict, Any, Tuple
+from typing import Optional, List, Dict, Tuple
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from backend.app.modules.risk_management.net_exposure.models import (
-    NetExposurePolicy,
-    NetExposureCalculationRun,
-    NetExposureResult,
-    NetExposureContribution,
-    NetExposureBreakdown,
-    DirectionalThresholdEvent,
-    DirectionalState,
-    NeutralityThresholdType,
-    NetDenominatorType,
-    NetExposureScope,
-    NetRunStatus,
-    NetRatioStatus,
-    NetThresholdStatus,
-)
+from backend.app.modules.risk_management.net_exposure.models import NetExposureCalculationRun, NetExposureResult, NetExposureContribution, NetExposureBreakdown, DirectionalThresholdEvent, DirectionalState, NeutralityThresholdType, NetExposureScope, NetRunStatus, NetRatioStatus, NetThresholdStatus
 from backend.app.modules.risk_management.net_exposure.schemas import (
     NetExposureCalculateRequest,
     NetExposureSummaryResponse,
@@ -192,7 +177,7 @@ class NetExposureService:
         contributions: List[NetExposureContribution] = []
         tot_long_exp = Decimal("0.000000")
         tot_short_exp = Decimal("0.000000")
-        tot_signed_mv = Decimal("0.000000")
+        Decimal("0.000000")
 
         inst_breakdown: Dict[str, Dict[str, Decimal]] = {}
         acc_breakdown: Dict[str, Dict[str, Decimal]] = {}
@@ -234,7 +219,7 @@ class NetExposureService:
             else:
                 tot_short_exp += abs_converted
 
-            tot_signed_mv += converted_signed_mv
+            _tot_signed_mv += converted_signed_mv
             eligible_pos_count += 1
 
             contrib = NetExposureContribution(
@@ -487,7 +472,7 @@ class NetExposureService:
         contributions: List[NetExposureContribution] = []
         tot_long_exp = Decimal("0.000000")
         tot_short_exp = Decimal("0.000000")
-        tot_signed_mv = Decimal("0.000000")
+        Decimal("0.000000")
 
         inst_breakdown: Dict[str, Dict[str, Decimal]] = {}
         port_breakdown: Dict[str, Dict[str, Decimal]] = {}
@@ -527,7 +512,7 @@ class NetExposureService:
                 else:
                     tot_short_exp += abs_converted
 
-                tot_signed_mv += converted_signed_mv
+                _tot_signed_mv += converted_signed_mv
                 eligible_pos_count += 1
 
                 contrib = NetExposureContribution(

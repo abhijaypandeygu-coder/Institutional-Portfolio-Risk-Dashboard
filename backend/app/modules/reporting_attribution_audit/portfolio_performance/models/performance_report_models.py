@@ -6,20 +6,7 @@ from datetime import datetime, timezone, date
 from decimal import Decimal
 import enum
 from typing import Optional, List, Dict, Any
-from sqlalchemy import (
-    String,
-    Integer,
-    Numeric,
-    DateTime,
-    Date,
-    Boolean,
-    Text,
-    ForeignKey,
-    JSON,
-    Enum as SAEnum,
-    Index,
-    UniqueConstraint,
-)
+from sqlalchemy import String, Integer, Numeric, DateTime, Date, Boolean, Text, ForeignKey, JSON, Enum as SAEnum
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from backend.app.core.database import Base
 

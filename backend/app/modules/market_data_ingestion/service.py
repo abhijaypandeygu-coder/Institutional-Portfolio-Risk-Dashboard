@@ -3,7 +3,6 @@ Module 02: Market Data Ingestion Engine - Ingestion Orchestrator Service.
 Coordinates connection lifecycle, streaming reception, payload parsing,
 normalization, deduplication, order-book reconstruction, persistence, and M01 health reporting.
 """
-import asyncio
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 from uuid import UUID
@@ -14,7 +13,6 @@ from backend.app.modules.feed_registry.models import FeedRuntimeState
 from backend.app.modules.feed_registry.repository import FeedRepository
 from backend.app.modules.feed_registry.schemas import HealthEventReport
 from backend.app.modules.market_data_ingestion.adapters.registry import ProviderAdapterRegistry
-from backend.app.modules.market_data_ingestion.adapters.simulator import SimulatedMarketDataAdapter
 from backend.app.modules.market_data_ingestion.distribution.event_bus import global_event_bus
 from backend.app.modules.market_data_ingestion.normalization.normalizer import NormalizationEngine
 from backend.app.modules.market_data_ingestion.normalization.schemas import (
@@ -78,7 +76,7 @@ class IngestionService:
         6. Distribute downstream
         """
         self.metrics["messages_received"] += 1
-        msg_type = raw_payload.get("msg_type", "UNKNOWN").upper()
+        raw_payload.get("msg_type", "UNKNOWN").upper()
         event_key = str(raw_payload.get("event_id") or raw_payload.get("provider_event_id") or "")
 
         # 1. Deduplication

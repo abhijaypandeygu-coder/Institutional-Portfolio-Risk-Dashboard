@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 from decimal import Decimal
 from enum import Enum
 from typing import Any, Dict, List, Optional
-from uuid import UUID, uuid4
+from uuid import uuid4
 from pydantic import BaseModel, ConfigDict, Field
 
 

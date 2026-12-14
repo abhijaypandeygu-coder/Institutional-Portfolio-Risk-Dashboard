@@ -1,6 +1,6 @@
 """Pydantic v2 Schemas for M05 Bitemporal Point-in-Time Data."""
 from datetime import date, datetime
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, Optional
 from pydantic import BaseModel, ConfigDict, Field
 
 

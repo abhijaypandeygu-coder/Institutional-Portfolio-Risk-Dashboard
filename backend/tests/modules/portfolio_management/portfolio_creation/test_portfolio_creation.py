@@ -5,22 +5,8 @@ import pytest
 from httpx import AsyncClient, ASGITransport
 
 from backend.app.main import app
-from backend.app.core.database import init_db, AsyncSessionLocal
-from backend.app.modules.portfolio_management.portfolio_creation.models import (
-    PortfolioLifecycleStatus,
-    PortfolioTypeEnum,
-    MarketScopeEnum,
-    HierarchyTypeEnum,
-    BenchmarkTypeEnum,
-    OwnershipTypeEnum,
-    ValuationFrequencyEnum,
-    AccountingBasisEnum,
-    CostBasisMethodEnum,
-    DividendAccrualMethodEnum,
-    LimitCategoryEnum,
-    LimitScopeEnum,
-    LimitThresholdTypeEnum,
-)
+from backend.app.core.database import init_db
+from backend.app.modules.portfolio_management.portfolio_creation.models import PortfolioLifecycleStatus
 from backend.app.modules.portfolio_management.portfolio_creation.state_machine.transitions import validate_lifecycle_transition
 
 

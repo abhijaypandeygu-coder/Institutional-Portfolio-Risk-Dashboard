@@ -9,7 +9,7 @@ Orchestrates:
 
 import uuid
 import logging
-from typing import Dict, Any, Optional
+from typing import Dict, Any
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.app.modules.market_data_quality.duplicate_detection.schemas import (
@@ -116,7 +116,7 @@ class DuplicateDetectionService:
         if existing_identity.payload_fingerprint == incoming_fingerprint:
             # Exact Replay / Confirmed Duplicate
             reason = f"{identity_strategy}_REPLAY"
-            receipt = await DuplicateRepository.record_duplicate_receipt(
+            await DuplicateRepository.record_duplicate_receipt(
                 session=session,
                 identity_record=existing_identity,
                 duplicate_reason=reason,

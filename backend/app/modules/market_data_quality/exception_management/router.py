@@ -2,35 +2,13 @@
 FastAPI Router for M03.08 Exception Management.
 Mounts endpoints under /api/v1/exceptions with RBAC and full audit trails.
 """
-from typing import Optional, List, Dict, Any
+from typing import Optional, List
 from fastapi import APIRouter, Depends, Query, Path, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.app.core.database import get_db
-from backend.app.core.security import get_current_user, require_role, UserRole, AuthenticatedUser
-from backend.app.modules.market_data_quality.exception_management.schemas import (
-    ExceptionCreateRequest,
-    ExceptionRecordResponse,
-    ExceptionObservationResponse,
-    ExceptionAssignmentUpdate,
-    ExceptionPriorityUpdate,
-    ExceptionNoteCreate,
-    ExceptionResolveRequest,
-    ExceptionDismissRequest,
-    ExceptionReopenRequest,
-    QuarantineCreateRequest,
-    QuarantineReleaseRequest,
-    QuarantineRecordResponse,
-    RejectionCreateRequest,
-    RejectionRecordResponse,
-    CorrectionProposalCreate,
-    CorrectionApprovalRequest,
-    CorrectionRejectRequest,
-    CorrectionProposalResponse,
-    ReplaySubmitRequest,
-    ReplayRequestResponse,
-    ExceptionSummaryMetrics,
-)
+from backend.app.core.security import require_role, UserRole, AuthenticatedUser
+from backend.app.modules.market_data_quality.exception_management.schemas import ExceptionCreateRequest, ExceptionRecordResponse, ExceptionObservationResponse, ExceptionAssignmentUpdate, ExceptionNoteCreate, ExceptionResolveRequest, ExceptionReopenRequest, QuarantineCreateRequest, QuarantineReleaseRequest, QuarantineRecordResponse, RejectionCreateRequest, RejectionRecordResponse, CorrectionProposalCreate, CorrectionApprovalRequest, CorrectionRejectRequest, CorrectionProposalResponse, ReplaySubmitRequest, ReplayRequestResponse, ExceptionSummaryMetrics
 from backend.app.modules.market_data_quality.exception_management.services.service import ExceptionManagementService
 from backend.app.modules.market_data_quality.exception_management.repositories.repository import ExceptionRepository
 

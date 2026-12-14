@@ -10,11 +10,9 @@ Coordinates:
 """
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
-from typing import List, Optional, Dict, Any, Tuple
+from typing import List, Optional, Dict, Tuple
 import math
 import numpy as np
-import uuid
-import json
 
 from sqlalchemy import select, and_, desc
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -23,12 +21,7 @@ from sqlalchemy.orm import selectinload
 from backend.app.modules.factor_risk.factor_definition.definitions.canonical_recipes import (
     compute_deterministic_hash,
 )
-from backend.app.modules.factor_risk.factor_definition.models import (
-    FactorModel,
-    FactorModelVersion,
-    FactorModelMembership,
-    FactorLifecycleStatus,
-)
+from backend.app.modules.factor_risk.factor_definition.models import FactorModelVersion, FactorLifecycleStatus
 from backend.app.modules.factor_risk.factor_exposure.models import (
     FactorReturnSeries,
     FactorReturnObservation,
@@ -37,31 +30,11 @@ from backend.app.modules.factor_risk.factor_exposure.models import (
 from backend.app.modules.factor_risk.factor_exposure.repositories.repository import (
     FactorExposureRepository,
 )
-from backend.app.modules.factor_risk.factor_sensitivity.models import (
-    FactorSensitivityRun,
-    FactorSensitivityCoefficient,
-    TargetType,
-)
+from backend.app.modules.factor_risk.factor_sensitivity.models import FactorSensitivityRun, TargetType
 from backend.app.modules.factor_risk.factor_sensitivity.repositories.repository import (
     FactorSensitivityRepository,
 )
-from backend.app.modules.factor_risk.factor_attribution.models import (
-    FactorAttributionConfig,
-    FactorReturnAttributionRun,
-    FactorReturnAttributionComponent,
-    FactorRiskAttributionRun,
-    FactorRiskAttributionComponent,
-    FactorAttributionCovarianceSnapshot,
-    FactorAttributionReconciliation,
-    AttributionMode,
-    AttributionReturnBasis,
-    MultiPeriodLinkingMethod,
-    ReturnComponentType,
-    RiskComponentType,
-    AttributionReconciliationStatus,
-    AttributionRunStatus,
-    CovarianceMethod,
-)
+from backend.app.modules.factor_risk.factor_attribution.models import FactorAttributionConfig, FactorReturnAttributionRun, FactorReturnAttributionComponent, FactorRiskAttributionRun, FactorRiskAttributionComponent, FactorAttributionCovarianceSnapshot, FactorAttributionReconciliation, AttributionReturnBasis, MultiPeriodLinkingMethod, ReturnComponentType, RiskComponentType, AttributionReconciliationStatus, AttributionRunStatus, CovarianceMethod
 from backend.app.modules.factor_risk.factor_attribution.repositories.repository import (
     FactorAttributionRepository,
 )

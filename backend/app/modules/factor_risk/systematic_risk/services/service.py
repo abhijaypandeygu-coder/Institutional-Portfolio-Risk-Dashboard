@@ -8,80 +8,26 @@ Orchestrates:
 5. Scenario Sensitivity Shocks (Linear Shock Simulation & Monetary Impacts)
 6. Point-in-Time Model Coverage Analysis & Holding Diagnostics
 """
-from datetime import date, datetime, timezone, timedelta
+from datetime import date, timedelta
 from decimal import Decimal
 import hashlib
 import json
 import math
-from typing import List, Dict, Any, Optional, Tuple
+from typing import List, Dict, Any, Optional
 import numpy as np
 from sqlalchemy import select, and_, desc
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from backend.app.modules.factor_risk.systematic_risk.models import (
-    FactorRiskConfig,
-    FactorCovarianceSnapshot,
-    SystematicRiskRun,
-    InstrumentSystematicRisk,
-    PortfolioSystematicRisk,
-    FactorScenarioConfig,
-    FactorScenarioShock,
-    FactorScenarioRun,
-    FactorScenarioComponent,
-    FactorModelCoverageRecord,
-    CovarianceMethod,
-    SystematicTargetType,
-    SystematicRunStatus,
-    ModelCoverageStatus,
-    CoverageTier,
-    ScenarioType,
-    ShockUnit,
-)
-from backend.app.modules.factor_risk.systematic_risk.schemas import (
-    CreateRiskConfigRequest,
-    EstimateFactorCovarianceRequest,
-    RunInstrumentSystematicRiskRequest,
-    RunPortfolioSystematicRiskRequest,
-    CreateFactorScenarioRequest,
-    RunFactorScenarioRequest,
-)
+from backend.app.modules.factor_risk.systematic_risk.models import FactorRiskConfig, FactorCovarianceSnapshot, SystematicRiskRun, InstrumentSystematicRisk, PortfolioSystematicRisk, FactorScenarioConfig, FactorScenarioShock, FactorScenarioRun, FactorScenarioComponent, FactorModelCoverageRecord, CovarianceMethod, SystematicTargetType, SystematicRunStatus, ModelCoverageStatus, CoverageTier
+from backend.app.modules.factor_risk.systematic_risk.schemas import CreateRiskConfigRequest, RunInstrumentSystematicRiskRequest, RunPortfolioSystematicRiskRequest, CreateFactorScenarioRequest, RunFactorScenarioRequest
 from backend.app.modules.factor_risk.systematic_risk.repositories.repository import SystematicRiskRepository
-from backend.app.modules.factor_risk.systematic_risk.calculations.systematic_math import (
-    estimate_factor_covariance_matrix,
-    validate_covariance_matrix,
-    compute_instrument_systematic_risk,
-    compute_cross_security_systematic_variance,
-    compute_factor_shock_scenario,
-    evaluate_model_coverage,
-)
-from backend.app.modules.factor_risk.factor_definition.models import (
-    FactorModel,
-    FactorModelVersion,
-    FactorDefinition,
-    FactorDefinitionVersion,
-    FactorLifecycleStatus,
-)
-from backend.app.modules.factor_risk.factor_exposure.models import (
-    FactorReturnObservation,
-    FactorReturnSeries,
-    InstrumentFactorLoading,
-    PortfolioFactorExposureSnapshot,
-)
-from backend.app.modules.factor_risk.factor_sensitivity.models import (
-    FactorSensitivityRun,
-    FactorSensitivityCoefficient,
-    FactorSensitivityModelDiagnostics,
-    TargetType,
-)
-from backend.app.modules.portfolio_management.position_management.models import (
-    PositionSnapshot,
-    PortfolioPositionAggregate,
-)
-from backend.app.modules.portfolio_management.position_valuation.models import (
-    PortfolioValuationSnapshot,
-    PositionValuation,
-)
+from backend.app.modules.factor_risk.systematic_risk.calculations.systematic_math import estimate_factor_covariance_matrix, compute_instrument_systematic_risk, compute_cross_security_systematic_variance, compute_factor_shock_scenario, evaluate_model_coverage
+from backend.app.modules.factor_risk.factor_definition.models import FactorModelVersion, FactorLifecycleStatus
+from backend.app.modules.factor_risk.factor_exposure.models import FactorReturnObservation, FactorReturnSeries, InstrumentFactorLoading
+from backend.app.modules.factor_risk.factor_sensitivity.models import FactorSensitivityRun, TargetType
+from backend.app.modules.portfolio_management.position_management.models import PositionSnapshot
+from backend.app.modules.portfolio_management.position_valuation.models import PortfolioValuationSnapshot
 
 
 def compute_deterministic_hash(payload: Dict[str, Any]) -> str:
@@ -435,7 +381,6 @@ class SystematicRiskService:
 
         factor_names = cov_snap.factor_names_ordered
         cov_mat = np.array(cov_snap.covariance_matrix, dtype=np.float64)
-        K = len(factor_names)
 
         # 2. Resolve Positions & Signed Market Values (M05)
         pos_stmt = select(PositionSnapshot).where(

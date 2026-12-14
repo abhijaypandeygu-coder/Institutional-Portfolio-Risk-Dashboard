@@ -2,14 +2,7 @@ from datetime import datetime
 from decimal import Decimal
 from typing import Optional, Dict, Any, List
 from pydantic import BaseModel, Field, ConfigDict
-from backend.app.modules.reporting_attribution_audit.report_archive.models.archive_models import (
-    ReportArchiveType,
-    ArchiveStatus,
-    GenerationReason,
-    ArtifactFormat,
-    IntegrityStatus,
-    LegalHoldStatus,
-)
+from backend.app.modules.reporting_attribution_audit.report_archive.models.archive_models import ReportArchiveType, ArchiveStatus, GenerationReason, ArtifactFormat, IntegrityStatus
 
 
 # Input Schemas

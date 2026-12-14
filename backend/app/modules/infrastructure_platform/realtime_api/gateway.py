@@ -1,7 +1,7 @@
 import uuid
 import logging
 from datetime import datetime, timezone
-from typing import Optional, Dict, Any, List, Set
+from typing import Optional, Dict, Any, List
 from backend.app.modules.infrastructure_platform.realtime_api.schemas.message_schemas import (
     RealtimeChannelType,
     RealtimeEventEnvelope,

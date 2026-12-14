@@ -4,14 +4,14 @@ Module 01: Feed Registry & Configuration - Business Logic Service Layer.
 import hashlib
 import json
 import uuid
-from datetime import datetime, timezone
-from typing import Any, Dict, List, Optional, Tuple
+from datetime import timezone
+from typing import Any, Dict, List, Optional
 from uuid import UUID
 
 from fastapi import HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from backend.app.core.security import AuthenticatedUser, UserRole
+from backend.app.core.security import AuthenticatedUser
 from backend.app.modules.feed_registry.models import (
     CommandStatus,
     FeedAuditLog,

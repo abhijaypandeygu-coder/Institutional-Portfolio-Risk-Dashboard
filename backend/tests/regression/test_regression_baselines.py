@@ -7,10 +7,7 @@ import pytest
 from backend.app.modules.infrastructure_platform.testing_infrastructure.reference.math_reference import (
     FinancialMathReference,
 )
-from backend.app.modules.infrastructure_platform.testing_infrastructure.datasets.deterministic_datasets import (
-    PORTFOLIO_REFERENCE_DATASET_V1,
-    MARKET_RETURNS_DATASET_V1,
-)
+from backend.app.modules.infrastructure_platform.testing_infrastructure.datasets.deterministic_datasets import PORTFOLIO_REFERENCE_DATASET_V1
 from backend.app.modules.infrastructure_platform.testing_infrastructure.services.regression_service import (
     RegressionComparisonService,
 )

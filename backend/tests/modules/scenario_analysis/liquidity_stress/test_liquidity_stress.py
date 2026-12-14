@@ -32,15 +32,7 @@ from httpx import AsyncClient, ASGITransport
 
 from backend.app.main import app
 from backend.app.core.database import init_db
-from backend.app.modules.scenario_analysis.liquidity_stress.calculations import (
-    calculate_stressed_spread,
-    apply_depth_stress,
-    execute_order_book_walk,
-    calculate_interval_capacity,
-    build_liquidation_schedule,
-    calculate_stressed_execution_costs,
-    OrderBookLevel,
-)
+from backend.app.modules.scenario_analysis.liquidity_stress.calculations import calculate_stressed_spread, apply_depth_stress, execute_order_book_walk, calculate_interval_capacity, build_liquidation_schedule, calculate_stressed_execution_costs
 
 
 # ---------------------------------------------------------
@@ -157,7 +149,7 @@ def test_liquidation_schedules_and_horizons():
     # Capacities: 2,500 shares per interval
     capacities = [Decimal("2500")] * 30
 
-    snapshots, total_needed, total_fillable, residual, completed = build_liquidation_schedule(
+    snapshots, total_needed, _, residual, completed = build_liquidation_schedule(
         target_quantity=Decimal("50000"),
         interval_capacities=capacities,
         interval_minutes=15,

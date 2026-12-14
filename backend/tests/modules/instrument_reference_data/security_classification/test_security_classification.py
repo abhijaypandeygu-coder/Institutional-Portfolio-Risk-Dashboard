@@ -12,9 +12,8 @@ Tests:
 """
 import uuid
 import pytest
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timezone
 from httpx import AsyncClient, ASGITransport
-from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.app.main import app
 from backend.app.core.database import AsyncSessionLocal, init_db
@@ -25,11 +24,6 @@ from backend.app.modules.instrument_reference_data.instrument_master.services.se
 from backend.app.modules.instrument_reference_data.instrument_master.schemas import (
     InstrumentCreateRequest,
 )
-from backend.app.modules.instrument_reference_data.security_classification.models import (
-    ClassificationScheme,
-    ClassificationNode,
-    InstrumentClassificationAssignment,
-)
 from backend.app.modules.instrument_reference_data.security_classification.schemas import (
     ClassificationSchemeCreate,
     ClassificationNodeCreate,
@@ -39,9 +33,6 @@ from backend.app.modules.instrument_reference_data.security_classification.schem
 )
 from backend.app.modules.instrument_reference_data.security_classification.services.service import (
     SecurityClassificationService,
-)
-from backend.app.modules.instrument_reference_data.security_classification.repositories.repository import (
-    ClassificationRepository,
 )
 
 
@@ -167,7 +158,7 @@ async def test_instrument_classification_assignment_and_consistency():
             ClassificationNodeCreate(node_code="45", node_name="Info Tech", node_description="Tech", node_type="SECTOR"),
             actor_id="admin",
         )
-        ind_software = await SecurityClassificationService.create_node(
+        await SecurityClassificationService.create_node(
             session, scheme_code, "1.0.0",
             ClassificationNodeCreate(node_code="4510", node_name="Software", node_description="Soft", node_type="INDUSTRY", parent_node_id=sec_tech.node_id),
             actor_id="admin",
@@ -177,7 +168,7 @@ async def test_instrument_classification_assignment_and_consistency():
             ClassificationNodeCreate(node_code="40", node_name="Financials", node_description="Fin", node_type="SECTOR"),
             actor_id="admin",
         )
-        ind_banks = await SecurityClassificationService.create_node(
+        await SecurityClassificationService.create_node(
             session, scheme_code, "1.0.0",
             ClassificationNodeCreate(node_code="4010", node_name="Banks", node_description="Banks", node_type="INDUSTRY", parent_node_id=sec_fin.node_id),
             actor_id="admin",
@@ -282,12 +273,12 @@ async def test_bitemporal_point_in_time_resolution():
             ClassificationSchemeCreate(scheme_code=scheme_code, scheme_name="Bitemporal Scheme", description="Test", provider="TEST"),
             actor_id="admin",
         )
-        sec_ind = await SecurityClassificationService.create_node(
+        await SecurityClassificationService.create_node(
             session, scheme_code, "1.0.0",
             ClassificationNodeCreate(node_code="10", node_name="Industrials", node_description="Ind", node_type="SECTOR"),
             actor_id="admin",
         )
-        sec_tech = await SecurityClassificationService.create_node(
+        await SecurityClassificationService.create_node(
             session, scheme_code, "1.0.0",
             ClassificationNodeCreate(node_code="20", node_name="Tech", node_description="Tech", node_type="SECTOR"),
             actor_id="admin",
@@ -358,7 +349,7 @@ async def test_bulk_classification_lookup_for_portfolio():
             ClassificationSchemeCreate(scheme_code=scheme_code, scheme_name="Bulk Scheme", description="Test", provider="TEST", is_primary_default=True),
             actor_id="admin",
         )
-        sec = await SecurityClassificationService.create_node(
+        await SecurityClassificationService.create_node(
             session, scheme_code, "1.0.0",
             ClassificationNodeCreate(node_code="HEALTH", node_name="Healthcare", node_description="HC", node_type="SECTOR"),
             actor_id="admin",

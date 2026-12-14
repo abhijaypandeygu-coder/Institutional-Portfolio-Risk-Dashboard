@@ -4,10 +4,10 @@ High-precision statistical computations for Pearson, Spearman, Kendall tau-b,
 pairwise session alignment, matrix PSD diagnostics, nearest correlation repair,
 and rolling correlation analytics.
 """
-from datetime import date, datetime
+from datetime import date
 from decimal import Decimal
 import math
-from typing import List, Tuple, Dict, Any, Optional
+from typing import List, Tuple, Dict, Any
 import numpy as np
 from scipy import stats
 
@@ -264,7 +264,6 @@ def repair_psd_matrix(
       - "HIGHAM_NEAREST": Alternating projections / Higham (2002) nearest correlation matrix algorithm
     """
     matrix = raw_matrix.copy()
-    n = matrix.shape[0]
 
     if method.upper() == "HIGHAM_NEAREST":
         # Higham's alternating projection algorithm
@@ -274,7 +273,7 @@ def repair_psd_matrix(
         max_iter = 100
         tol = 1e-7
 
-        for k in range(max_iter):
+        for _ in range(max_iter):
             r = y - gamma
             # Project onto positive semi-definite cone
             w, v = np.linalg.eigh(r)

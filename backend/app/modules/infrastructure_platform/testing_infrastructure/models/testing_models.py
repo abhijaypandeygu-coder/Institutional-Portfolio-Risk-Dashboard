@@ -1,19 +1,6 @@
 import enum
 from datetime import datetime, timezone
-from typing import Optional, Dict, Any
-from sqlalchemy import (
-    Column,
-    String,
-    Integer,
-    Float,
-    DateTime,
-    Boolean,
-    Text,
-    JSON,
-    ForeignKey,
-    Enum as SQLEnum,
-    Index,
-)
+from sqlalchemy import Column, String, Integer, Float, DateTime, Boolean, Text, JSON, ForeignKey, Enum as SQLEnum
 from sqlalchemy.orm import relationship
 from backend.app.core.database import Base
 

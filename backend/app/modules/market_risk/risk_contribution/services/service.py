@@ -11,13 +11,13 @@ Orchestrates:
 8. Persistence of runs and attribution records in M07.09 database tables.
 9. What-if weight perturbation scenario analysis.
 """
-from datetime import datetime, date, timezone
+from datetime import datetime, date
 from decimal import Decimal
 import math
 import uuid
-from typing import List, Dict, Any, Optional, Tuple
+from typing import List, Dict, Any, Optional
 import numpy as np
-from sqlalchemy import select, func, and_, desc
+from sqlalchemy import select, and_, desc
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.app.modules.market_risk.risk_contribution.models import (

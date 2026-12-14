@@ -1,12 +1,5 @@
 import React from 'react';
-import {
-  FileText,
-  AlertTriangle,
-  Clock,
-  Layers,
-  ChevronRight,
-  TrendingDown,
-} from 'lucide-react';
+import { FileText } from 'lucide-react';
 import { ScenarioDescription } from '../../../../types/stressReport';
 
 interface ScenarioAssumptionsTableProps {

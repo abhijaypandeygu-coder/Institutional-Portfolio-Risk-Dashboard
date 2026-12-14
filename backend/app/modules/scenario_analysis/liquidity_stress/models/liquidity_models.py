@@ -19,18 +19,7 @@ from typing import Optional, Dict, Any, List
 from uuid import uuid4
 from decimal import Decimal
 
-from sqlalchemy import (
-    String,
-    DateTime,
-    Numeric,
-    Integer,
-    ForeignKey,
-    JSON,
-    Boolean,
-    Enum,
-    Index,
-    Text,
-)
+from sqlalchemy import String, DateTime, Numeric, Integer, ForeignKey, JSON, Enum, Index, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from backend.app.core.database import Base

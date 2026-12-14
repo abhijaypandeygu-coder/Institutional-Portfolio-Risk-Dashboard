@@ -3,7 +3,6 @@ Module 02: Market Data Ingestion Engine - Event Reliability & Recovery Engine.
 Handles deduplication, stream sequence tracking, gap detection, and checkpointing.
 """
 from collections import deque
-from datetime import datetime, timezone
 from typing import Dict, Optional, Set, Tuple
 
 

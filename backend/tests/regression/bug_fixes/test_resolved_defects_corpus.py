@@ -10,7 +10,6 @@ import httpx
 from pydantic import ValidationError
 from pydantic.json_schema import PydanticJsonSchemaWarning
 import pytest
-from sqlalchemy import text
 
 from backend.app.core.config import Settings
 from backend.app.core.database import AsyncSessionLocal, init_db

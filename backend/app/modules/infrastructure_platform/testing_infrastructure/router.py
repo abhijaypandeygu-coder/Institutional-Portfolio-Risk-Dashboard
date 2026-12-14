@@ -3,37 +3,14 @@ FastAPI Router for M15.10 Testing Infrastructure.
 Exposes controlled REST endpoints for test execution, regression verification,
 benchmarks, and institutional quality gates.
 """
-from typing import List, Dict, Any, Optional
-from fastapi import APIRouter, Depends, HTTPException, Query, status
-from sqlalchemy.ext.asyncio import AsyncSession
-from backend.app.core.database import get_db
-from backend.app.modules.infrastructure_platform.testing_infrastructure.schemas import (
-    TestProfileResponse,
-    TestRunTriggerRequest,
-    TestRunResponse,
-    RegressionComparisonResponse,
-    PerformanceBenchmarkResponse,
-    CoverageResponse,
-    QualityGateEvaluationResponse,
-)
-from backend.app.modules.infrastructure_platform.testing_infrastructure.services import (
-    TestConfigService,
-    TestExecutionService,
-    RegressionComparisonService,
-    QualityGateService,
-    PerformanceBenchmarkService,
-)
+from typing import List, Dict, Any
+from fastapi import APIRouter, HTTPException, status
+from backend.app.modules.infrastructure_platform.testing_infrastructure.schemas import TestRunTriggerRequest, TestRunResponse, RegressionComparisonResponse, CoverageResponse, QualityGateEvaluationResponse
+from backend.app.modules.infrastructure_platform.testing_infrastructure.services import TestConfigService, TestExecutionService, RegressionComparisonService, QualityGateService
 from backend.app.modules.infrastructure_platform.testing_infrastructure.reference.math_reference import (
     FinancialMathReference,
 )
-from backend.app.modules.infrastructure_platform.testing_infrastructure.datasets.deterministic_datasets import (
-    PORTFOLIO_REFERENCE_DATASET_V1,
-    MARKET_RETURNS_DATASET_V1,
-    ORDER_BOOK_SNAPSHOT_V1,
-)
-from backend.app.modules.infrastructure_platform.authorization.dependencies import (
-    require_permission,
-)
+from backend.app.modules.infrastructure_platform.testing_infrastructure.datasets.deterministic_datasets import PORTFOLIO_REFERENCE_DATASET_V1, MARKET_RETURNS_DATASET_V1
 
 router = APIRouter(prefix="/api/v1/testing", tags=["M15.10 Testing Infrastructure"])
 

@@ -4,15 +4,11 @@ Provides endpoints for calculating portfolio/group geographic exposures,
 retrieving country/region exposure lists, unknown geography, and snapshot comparisons.
 """
 
-from datetime import datetime
-from typing import Optional, List
-from fastapi import APIRouter, Depends, HTTPException, Query, Path
+from typing import List
+from fastapi import APIRouter, Depends, Query, Path
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.app.core.database import get_db
-from backend.app.modules.instrument_reference_data.geographic_classification.models import (
-    GeographicAttributeType,
-)
 from backend.app.modules.risk_management.geographic_exposure.models import (
     GeographicLevel,
 )

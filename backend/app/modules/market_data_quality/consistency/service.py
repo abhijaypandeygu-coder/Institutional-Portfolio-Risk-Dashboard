@@ -11,7 +11,7 @@ Orchestrates:
 import uuid
 import logging
 from decimal import Decimal
-from typing import Optional, Dict, Any, List
+from typing import Optional
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.app.modules.market_data_quality.consistency.schemas import (
@@ -33,10 +33,7 @@ from backend.app.modules.market_data_quality.consistency.fields.validator import
 from backend.app.modules.market_data_quality.consistency.precedence.resolver import (
     PrecedenceResolver,
 )
-from backend.app.modules.market_data_quality.consistency.conflicts.repository import (
-    ConsistencyRepository,
-    utc_now,
-)
+from backend.app.modules.market_data_quality.consistency.conflicts.repository import ConsistencyRepository
 
 logger = logging.getLogger(__name__)
 

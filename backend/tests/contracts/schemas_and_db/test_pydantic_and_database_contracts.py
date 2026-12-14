@@ -1,6 +1,5 @@
 """M29.03 & M29.04 Pydantic null/zero/enum contracts and SQLAlchemy/PostgreSQL schema contracts."""
 from datetime import datetime, timezone
-from decimal import Decimal
 from pydantic import ValidationError
 import pytest
 from sqlalchemy import inspect, text

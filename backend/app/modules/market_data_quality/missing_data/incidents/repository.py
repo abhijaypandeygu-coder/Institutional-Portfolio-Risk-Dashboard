@@ -5,16 +5,10 @@ Handles database queries and upserts for policies, incidents, evidence, and cove
 from datetime import datetime, timezone
 from typing import List, Optional
 from uuid import UUID
-from sqlalchemy import desc, select, update
+from sqlalchemy import desc, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from backend.app.modules.market_data_quality.missing_data.models import (
-    CoverageWindow,
-    ExpectedObservationPolicy,
-    IncidentStatus,
-    MissingDataEvidence,
-    MissingDataIncident,
-)
+from backend.app.modules.market_data_quality.missing_data.models import CoverageWindow, ExpectedObservationPolicy, IncidentStatus, MissingDataIncident
 
 
 class MissingDataRepository:

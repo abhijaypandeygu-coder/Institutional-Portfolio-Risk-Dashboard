@@ -1,7 +1,7 @@
 """
 Unit and integration tests for M07.08 Sharpe & Sortino Ratios.
 """
-from datetime import date, timedelta, datetime, timezone
+from datetime import date, timedelta, datetime
 from decimal import Decimal
 import numpy as np
 import pytest
@@ -9,22 +9,8 @@ from httpx import AsyncClient, ASGITransport
 
 from backend.app.main import app
 from backend.app.core.database import AsyncSessionLocal, init_db
-from backend.app.modules.market_risk.sharpe_sortino.calculations.ratio_math import (
-    convert_rate_to_period_return,
-    calculate_sharpe_ratio,
-    calculate_downside_deviation,
-    calculate_sortino_ratio,
-)
-from backend.app.modules.market_risk.sharpe_sortino.models import (
-    RateConvention,
-    DayCountConvention,
-    SharpeDenominatorPolicy,
-    SortinoTargetPolicy,
-    SortinoDenominatorPolicy,
-    RatioCalculationStatus,
-    RiskFreeRateSeries,
-    RiskFreeRateObservation,
-)
+from backend.app.modules.market_risk.sharpe_sortino.calculations.ratio_math import convert_rate_to_period_return, calculate_sharpe_ratio, calculate_sortino_ratio
+from backend.app.modules.market_risk.sharpe_sortino.models import RateConvention, DayCountConvention, RatioCalculationStatus, RiskFreeRateSeries, RiskFreeRateObservation
 from backend.app.modules.instrument_reference_data.instrument_master.models import Instrument
 from backend.app.modules.instrument_reference_data.price_reference.models import (
     PriceReferenceObservation,

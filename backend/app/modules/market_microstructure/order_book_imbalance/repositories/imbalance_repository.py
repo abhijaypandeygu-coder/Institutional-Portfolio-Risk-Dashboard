@@ -6,13 +6,7 @@ from typing import Optional, List
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from backend.app.modules.market_microstructure.order_book_imbalance.models.imbalance_models import (
-    OrderBookImbalanceConfig,
-    OrderBookImbalanceSnapshot,
-    OrderBookImbalancePersistenceResult,
-    OrderBookImbalanceReversalEvent,
-    OrderBookImbalanceMonitoringSnapshot,
-)
+from backend.app.modules.market_microstructure.order_book_imbalance.models.imbalance_models import OrderBookImbalanceConfig, OrderBookImbalanceSnapshot, OrderBookImbalancePersistenceResult, OrderBookImbalanceReversalEvent
 
 
 class OrderBookImbalanceRepository:

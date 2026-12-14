@@ -1,7 +1,7 @@
 """
 Module 01: Feed Registry & Configuration - Pydantic V2 Schemas.
 """
-from datetime import datetime, time
+from datetime import datetime
 from typing import Any, Dict, List, Optional
 from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field, field_validator

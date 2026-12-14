@@ -3,7 +3,6 @@ Pydantic contracts and data models for M14.01 — Daily Risk Reports.
 """
 
 from datetime import datetime, date
-from decimal import Decimal
 from typing import List, Optional, Dict, Any
 from enum import Enum
 from pydantic import BaseModel, Field

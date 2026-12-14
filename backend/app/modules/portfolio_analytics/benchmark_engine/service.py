@@ -1,5 +1,5 @@
 """Service layer for M10 Custom Benchmark Construction & Rebalancing."""
-from datetime import date, timedelta
+from datetime import timedelta
 from decimal import Decimal, ROUND_HALF_UP
 from typing import Dict, List
 from sqlalchemy import and_, or_, select

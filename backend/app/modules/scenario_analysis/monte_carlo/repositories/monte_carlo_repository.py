@@ -4,18 +4,11 @@ Handles database persistence, queries, updates, and audit trails.
 """
 
 from typing import List, Optional
-from sqlalchemy import select, update, delete
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from backend.app.modules.scenario_analysis.monte_carlo.models.monte_carlo_models import (
-    MonteCarloScenario,
-    MonteCarloSimulationRun,
-    MonteCarloSimulationSummary,
-    MonteCarloRiskMetric,
-    MonteCarloInstrumentResult,
-    MonteCarloAuditEvent,
-)
+from backend.app.modules.scenario_analysis.monte_carlo.models.monte_carlo_models import MonteCarloScenario, MonteCarloSimulationRun, MonteCarloAuditEvent
 
 
 class MonteCarloRepository:

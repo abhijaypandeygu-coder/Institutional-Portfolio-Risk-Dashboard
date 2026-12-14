@@ -4,13 +4,8 @@ Verifies instrument matching, currency compatibility, timestamp alignment,
 and enforces provider independence (real vs simulated boundary).
 """
 
-from decimal import Decimal
-from datetime import datetime
 from typing import Tuple, Optional, Dict, Any
-from backend.app.modules.market_data_quality.consistency.schemas import (
-    ObservationComparisonInput,
-    CrossFeedCompareRequest,
-)
+from backend.app.modules.market_data_quality.consistency.schemas import CrossFeedCompareRequest
 
 
 class SourceEligibilityResolver:

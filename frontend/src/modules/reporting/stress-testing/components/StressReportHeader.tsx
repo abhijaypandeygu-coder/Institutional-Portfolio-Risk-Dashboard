@@ -1,13 +1,5 @@
 import React from 'react';
-import {
-  Zap,
-  Calendar,
-  Layers,
-  RefreshCw,
-  FolderArchive,
-  DollarSign,
-  AlertOctagon,
-} from 'lucide-react';
+import { Zap, Calendar, Layers, RefreshCw, FolderArchive, DollarSign } from 'lucide-react';
 
 interface StressReportHeaderProps {
   portfolioId: string;

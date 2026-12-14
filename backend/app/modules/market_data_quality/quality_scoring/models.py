@@ -8,9 +8,7 @@ completeness, freshness, composite quality snapshots, and use eligibility decisi
 from datetime import datetime, timezone
 from decimal import Decimal
 from typing import Optional, Dict, Any
-from sqlalchemy import (
-    String, Integer, BigInteger, DateTime, Numeric, Boolean, Text, JSON, Index, UniqueConstraint
-)
+from sqlalchemy import String, Integer, DateTime, Numeric, Boolean, Text, JSON, Index
 from sqlalchemy.orm import Mapped, mapped_column
 from backend.app.core.database import Base
 

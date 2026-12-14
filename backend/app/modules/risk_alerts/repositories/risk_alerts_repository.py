@@ -2,27 +2,12 @@
 Repository layer for M12 Risk Alerts.
 """
 
-from datetime import datetime
-from decimal import Decimal
 from typing import Optional, List, Dict, Any
-from sqlalchemy import select, func, and_, or_, desc
+from sqlalchemy import select, and_, desc
 from sqlalchemy.orm import selectinload
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from backend.app.modules.risk_alerts.models.risk_alerts_models import (
-    AlertRule,
-    AlertRuleVersion,
-    AlertThresholdDefinition,
-    AlertThresholdState,
-    AlertThresholdTransition,
-    AlertEvent,
-    AlertEvidence,
-    AlertLifecycleEvent,
-    NotificationPreference,
-    NotificationMessage,
-    NotificationDeliveryAttempt,
-    AlertAuditLog,
-)
+from backend.app.modules.risk_alerts.models.risk_alerts_models import AlertRule, AlertRuleVersion, AlertThresholdState, AlertThresholdTransition, AlertEvent, AlertEvidence, AlertLifecycleEvent, NotificationPreference, NotificationMessage
 
 
 class RiskAlertsRepository:

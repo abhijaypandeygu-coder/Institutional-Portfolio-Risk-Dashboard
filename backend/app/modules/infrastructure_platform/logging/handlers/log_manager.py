@@ -1,7 +1,6 @@
 import os
 import logging
 from logging.handlers import RotatingFileHandler
-from typing import Optional
 
 from backend.app.modules.infrastructure_platform.logging.formatters.json_formatter import (
     JsonLogFormatter,

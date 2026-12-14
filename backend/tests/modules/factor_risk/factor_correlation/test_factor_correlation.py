@@ -29,7 +29,7 @@ Verifies:
    - Regime alert evaluation and queries.
 """
 
-from datetime import date, datetime, timedelta
+from datetime import date, timedelta
 from decimal import Decimal
 import math
 import uuid
@@ -38,22 +38,9 @@ import pytest
 from httpx import AsyncClient, ASGITransport
 
 from backend.app.main import app
-from backend.app.core.database import Base, engine, get_db, init_db, AsyncSessionLocal
-from backend.app.modules.factor_risk.factor_correlation.calculations.factor_correlation_math import (
-    compute_pairwise_correlation,
-    compute_inter_factor_correlation_matrix,
-    estimate_factor_covariance,
-    project_to_nearest_psd,
-    compute_rolling_factor_relationships,
-    evaluate_correlation_regimes,
-)
-from backend.app.modules.factor_risk.factor_correlation.models import (
-    FactorCorrelationMethod,
-    FactorCovarianceMethod,
-    RegimeAlertSeverity,
-    RegimeAlertStatus,
-    CorrelationStabilityCategory,
-)
+from backend.app.core.database import init_db, AsyncSessionLocal
+from backend.app.modules.factor_risk.factor_correlation.calculations.factor_correlation_math import compute_pairwise_correlation, estimate_factor_covariance, project_to_nearest_psd, compute_rolling_factor_relationships, evaluate_correlation_regimes
+from backend.app.modules.factor_risk.factor_correlation.models import CorrelationStabilityCategory
 from backend.app.modules.factor_risk.factor_definition.models import (
     FactorModel,
     FactorModelVersion,

@@ -20,13 +20,6 @@ from backend.app.core.database import Base, init_db
 from backend.app.main import app
 from backend.app.modules.portfolio_management.portfolio_creation.models import Portfolio
 from backend.app.modules.portfolio_management.position_valuation.models import PositionValuation
-from backend.app.modules.market_microstructure.bid_ask_spread.models import SpreadObservation
-from backend.app.modules.market_microstructure.order_book_depth.models import OrderBookDepthSnapshot
-from backend.app.modules.market_microstructure.liquidity_estimation.models import (
-    LiquidityScoreSnapshot,
-    LiquidityVolumeAggregate,
-    LiquidityTurnoverAggregate,
-)
 from backend.app.modules.reporting_attribution_audit.liquidity.schemas.liquidity_report_schemas import (
     LiquidityReportCreateRequest,
     LiquidationAssumptionsInput,

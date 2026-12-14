@@ -13,16 +13,7 @@ import json
 from decimal import Decimal
 from typing import Dict, Any, List
 
-from backend.app.modules.factor_risk.factor_definition.models import (
-    FactorFamily,
-    FactorType,
-    ConstructionType,
-    CharacteristicDirection,
-    StandardizationMethod,
-    WeightingMethodology,
-    RebalancingFrequency,
-    MarketScope,
-)
+from backend.app.modules.factor_risk.factor_definition.models import CharacteristicDirection, StandardizationMethod, WeightingMethodology, RebalancingFrequency, MarketScope
 
 
 def compute_deterministic_hash(data: Dict[str, Any]) -> str:

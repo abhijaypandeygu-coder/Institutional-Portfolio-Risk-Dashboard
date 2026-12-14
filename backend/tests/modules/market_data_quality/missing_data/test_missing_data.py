@@ -22,13 +22,7 @@ from backend.app.modules.market_data_quality.missing_data.coverage.calculator im
 from backend.app.modules.market_data_quality.missing_data.detectors.candle_detector import MissingCandleDetector
 from backend.app.modules.market_data_quality.missing_data.detectors.orderbook_detector import MissingOrderBookDetector
 from backend.app.modules.market_data_quality.missing_data.detectors.tick_detector import MissingTickDetector
-from backend.app.modules.market_data_quality.missing_data.integrations.calendar_interface import ExchangeSessionResolver
-from backend.app.modules.market_data_quality.missing_data.models import (
-    ExpectationStatus,
-    IncidentSeverity,
-    IncidentStatus,
-    IssueType,
-)
+from backend.app.modules.market_data_quality.missing_data.models import ExpectationStatus, IncidentSeverity, IssueType
 from backend.app.modules.market_data_quality.missing_data.policies.resolver import ExpectationPolicyResolver
 from backend.app.modules.market_data_quality.missing_data.service import MissingDataService
 
@@ -87,7 +81,7 @@ def test_calendar_session_and_holiday_awareness():
 
     # Weekend (Sunday)
     sunday = datetime(2026, 11, 1, 10, 0, tzinfo=timezone.utc)
-    status, reason = resolver.evaluate_expectation(
+    status, _ = resolver.evaluate_expectation(
         provider_id="SIMULATOR",
         exchange="NSE",
         channel="TICK",

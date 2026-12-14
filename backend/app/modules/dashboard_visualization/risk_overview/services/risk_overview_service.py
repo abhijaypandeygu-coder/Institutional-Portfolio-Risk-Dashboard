@@ -13,33 +13,14 @@ NO risk calculations (VaR, ES, Volatility, Drawdown) are performed here.
 All metrics are fetched from M07 or presented with appropriate error/unavailable states.
 """
 
-from datetime import datetime, date, timedelta, timezone
+from datetime import datetime, date, timezone
 from decimal import Decimal
 import logging
-from typing import Optional, List, Dict, Any
+from typing import Optional, List
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 
-from backend.app.modules.dashboard_visualization.risk_overview.schemas.risk_overview_schemas import (
-    MetricState,
-    MetricUnit,
-    VolatilityType,
-    VaRMetricCard,
-    ExpectedShortfallMetricCard,
-    VolatilityMetricCard,
-    DrawdownMetricCard,
-    VaRMethodologyDetails,
-    ESMethodologyDetails,
-    VolatilityMethodologyDetails,
-    DrawdownMethodologyDetails,
-    VaRESComparisonItem,
-    HistoricalTrendPoint,
-    UnderwaterChartPoint,
-    DrawdownEpisodeSummary,
-    DataQualitySummary,
-    RiskOverviewResponse,
-    RiskHistoryResponse,
-)
+from backend.app.modules.dashboard_visualization.risk_overview.schemas.risk_overview_schemas import MetricState, VolatilityType, VaRMetricCard, ExpectedShortfallMetricCard, VolatilityMetricCard, DrawdownMetricCard, VaRMethodologyDetails, ESMethodologyDetails, VolatilityMethodologyDetails, DrawdownMethodologyDetails, VaRESComparisonItem, HistoricalTrendPoint, UnderwaterChartPoint, DrawdownEpisodeSummary, DataQualitySummary, RiskOverviewResponse, RiskHistoryResponse
 from backend.app.modules.portfolio_management.portfolio_creation.models import Portfolio
 from backend.app.modules.portfolio_management.position_valuation.models import PortfolioValuationSnapshot
 from backend.app.modules.market_risk.value_at_risk.services.service import VaRService

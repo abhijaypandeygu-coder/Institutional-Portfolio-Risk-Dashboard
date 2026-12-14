@@ -8,13 +8,10 @@ and performing historical snapshot comparisons.
 import uuid
 from datetime import datetime, timezone
 from decimal import Decimal
-from typing import Optional, List, Dict, Any, Tuple
+from typing import Optional, List, Dict, Any
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from backend.app.modules.instrument_reference_data.geographic_classification.models import (
-    GeographicAttributeType,
-    GeographicMappingStatus,
-)
+from backend.app.modules.instrument_reference_data.geographic_classification.models import GeographicAttributeType
 from backend.app.modules.instrument_reference_data.geographic_classification.repositories.repository import (
     GeographicReferenceRepository,
 )
@@ -131,7 +128,6 @@ class GeographicExposureService:
                 for r in revs:
                     alloc = r.allocation_weight
                     c_id = r.country_id
-                    reg_id = r.region_id
 
                     part_long = i_long * alloc
                     part_short = i_short * alloc

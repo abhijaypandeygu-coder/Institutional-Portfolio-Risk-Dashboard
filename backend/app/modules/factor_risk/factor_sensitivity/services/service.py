@@ -10,11 +10,8 @@ Coordinates:
 """
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
-from typing import List, Optional, Dict, Any, Tuple
-import math
+from typing import List, Optional, Dict, Tuple
 import numpy as np
-import uuid
-import json
 
 from sqlalchemy import select, and_, desc
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -23,14 +20,7 @@ from sqlalchemy.orm import selectinload
 from backend.app.modules.factor_risk.factor_definition.definitions.canonical_recipes import (
     compute_deterministic_hash,
 )
-from backend.app.modules.factor_risk.factor_definition.models import (
-    FactorModel,
-    FactorModelVersion,
-    FactorModelMembership,
-    FactorDefinition,
-    FactorDefinitionVersion,
-    FactorLifecycleStatus,
-)
+from backend.app.modules.factor_risk.factor_definition.models import FactorModelVersion, FactorLifecycleStatus
 from backend.app.modules.factor_risk.factor_exposure.models import (
     FactorReturnSeries,
     FactorReturnObservation,
@@ -39,25 +29,7 @@ from backend.app.modules.factor_risk.factor_exposure.models import (
 from backend.app.modules.factor_risk.factor_exposure.repositories.repository import (
     FactorExposureRepository,
 )
-from backend.app.modules.factor_risk.factor_sensitivity.models import (
-    FactorSensitivityModelConfig,
-    FactorSensitivityWindowConfig,
-    FactorSensitivityRun,
-    FactorSensitivityCoefficient,
-    FactorSensitivityModelDiagnostics,
-    FactorSensitivityStability,
-    FactorSensitivityBreakTest,
-    TargetType,
-    ModelFamily,
-    SensitivityWindowType,
-    MissingDataPolicy,
-    StandardErrorMethod,
-    StatisticalSignificanceCategory,
-    CoefficientStabilityStatus,
-    StructuralBreakTestType,
-    StructuralBreakResultStatus,
-    SensitivityRunStatus,
-)
+from backend.app.modules.factor_risk.factor_sensitivity.models import FactorSensitivityModelConfig, FactorSensitivityWindowConfig, FactorSensitivityRun, FactorSensitivityCoefficient, FactorSensitivityModelDiagnostics, FactorSensitivityStability, FactorSensitivityBreakTest, TargetType, StatisticalSignificanceCategory, StructuralBreakResultStatus, SensitivityRunStatus
 from backend.app.modules.factor_risk.factor_sensitivity.repositories.repository import (
     FactorSensitivityRepository,
 )
@@ -66,27 +38,12 @@ from backend.app.modules.factor_risk.factor_sensitivity.calculations.sensitivity
     analyze_coefficient_stability,
     compute_chow_break_test,
 )
-from backend.app.modules.factor_risk.factor_sensitivity.schemas import (
-    CreateModelConfigRequest,
-    ModelConfigResponse,
-    RunSensitivityRequest,
-    SensitivityRunResponse,
-    SensitivityCoefficientResponse,
-    ModelDiagnosticsResponse,
-    SensitivityStabilityResponse,
-    StructuralBreakTestResponse,
-    RunBreakTestRequest,
-    PortfolioSensitivityReconciliationResponse,
-    FactorSensitivityComparisonItem,
-)
+from backend.app.modules.factor_risk.factor_sensitivity.schemas import CreateModelConfigRequest, RunSensitivityRequest, RunBreakTestRequest, PortfolioSensitivityReconciliationResponse, FactorSensitivityComparisonItem
 from backend.app.modules.instrument_reference_data.price_reference.models import (
     PriceReferenceObservation,
     PriceReferenceType,
 )
-from backend.app.modules.portfolio_management.position_valuation.models import (
-    PositionValuation,
-    PortfolioValuationSnapshot,
-)
+from backend.app.modules.portfolio_management.position_valuation.models import PortfolioValuationSnapshot
 
 
 class FactorSensitivityService:
@@ -254,7 +211,6 @@ class FactorSensitivityService:
 
         # 4. Fetch Dependent Target Returns (Security or Direct Portfolio)
         target_returns: Dict[date, Decimal] = {}
-        risk_free_rates: Dict[date, Decimal] = {}
 
         if req.target_type == TargetType.INSTRUMENT:
             # Fetch price history from PriceReferenceObservation
@@ -354,7 +310,7 @@ class FactorSensitivityService:
 
             row = []
             for f_code in factor_codes:
-                f_ret, f_rf = factor_returns_by_code[f_code][d]
+                f_ret, _ = factor_returns_by_code[f_code][d]
                 row.append(float(f_ret))
             X_rows.append(row)
 

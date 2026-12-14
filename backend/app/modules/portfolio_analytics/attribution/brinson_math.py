@@ -120,7 +120,7 @@ def compute_carino_linked_attribution(
     linked_inter = 0.0
     segment_totals: Dict[str, Dict[str, float]] = {}
 
-    for p_input, r in zip(periods, single_results):
+    for _, r in zip(periods, single_results):
         k_t = _carino_factor(r["portfolio_return"], r["benchmark_return"])
         scale = k_t / K if abs(K) > 1e-12 else 1.0
 

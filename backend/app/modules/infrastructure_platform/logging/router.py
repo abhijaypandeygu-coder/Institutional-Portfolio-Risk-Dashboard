@@ -2,7 +2,7 @@ import os
 from datetime import datetime, timezone
 from typing import List, Optional, Dict, Any
 from fastapi import APIRouter, Depends, Query, status
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 
 from backend.app.modules.infrastructure_platform.authorization.dependencies import (
     require_permission,

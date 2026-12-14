@@ -4,20 +4,11 @@ Async SQLAlchemy operations for comparisons, members, runs, results, rankings, a
 """
 
 from typing import List, Optional
-from sqlalchemy import select, delete
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from backend.app.modules.scenario_analysis.scenario_comparison.models.comparison_models import (
-    ScenarioComparison,
-    ScenarioComparisonMember,
-    ScenarioComparisonRun,
-    ScenarioComparisonMetricResult,
-    ScenarioComparisonRanking,
-    ScenarioComparisonSensitivity,
-    ScenarioComparisonAttribution,
-    ScenarioComparisonAuditLog,
-)
+from backend.app.modules.scenario_analysis.scenario_comparison.models.comparison_models import ScenarioComparison, ScenarioComparisonMember, ScenarioComparisonRun, ScenarioComparisonAuditLog
 
 
 class ScenarioComparisonRepository:

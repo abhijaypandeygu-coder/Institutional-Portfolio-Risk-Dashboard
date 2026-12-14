@@ -5,7 +5,6 @@ long/short/gross/net ranking, dominance threshold detection, and historical snap
 """
 
 import pytest
-import time
 from datetime import datetime, timezone
 from decimal import Decimal
 from httpx import AsyncClient, ASGITransport

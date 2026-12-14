@@ -10,11 +10,9 @@ Coordinates:
 """
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
-from typing import List, Optional, Dict, Any, Tuple
+from typing import List, Optional, Dict, Any
 import math
 import numpy as np
-import uuid
-import json
 
 from sqlalchemy import select, and_, desc
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -23,35 +21,8 @@ from sqlalchemy.orm import selectinload
 from backend.app.modules.factor_risk.factor_definition.definitions.canonical_recipes import (
     compute_deterministic_hash,
 )
-from backend.app.modules.factor_risk.factor_definition.models import (
-    FactorModel,
-    FactorModelVersion,
-    FactorModelMembership,
-    FactorDefinition,
-    FactorDefinitionVersion,
-    FactorLifecycleStatus,
-)
-from backend.app.modules.factor_risk.factor_exposure.models import (
-    FactorReturnSeries,
-    FactorReturnObservation,
-    FactorExposureEstimationConfig,
-    FactorLoadingRun,
-    InstrumentFactorLoading,
-    PortfolioFactorExposureSnapshot,
-    FactorExposureNormalization,
-    FactorExposureChangeAttribution,
-    EstimationMethod,
-    DependentReturnBasis,
-    ReturnType,
-    CorporateActionBasis,
-    StandardErrorMethod,
-    RunStatus,
-    LoadingQualityStatus,
-    WeightingBasis,
-    TiltClassification,
-    ComparabilityStatus,
-    RestatementStatus,
-)
+from backend.app.modules.factor_risk.factor_definition.models import FactorModelVersion, FactorLifecycleStatus
+from backend.app.modules.factor_risk.factor_exposure.models import FactorReturnObservation, FactorExposureEstimationConfig, FactorLoadingRun, InstrumentFactorLoading, PortfolioFactorExposureSnapshot, FactorExposureChangeAttribution, DependentReturnBasis, RunStatus, LoadingQualityStatus, WeightingBasis, ComparabilityStatus, RestatementStatus
 from backend.app.modules.factor_risk.factor_exposure.repositories.repository import (
     FactorExposureRepository,
 )
@@ -62,27 +33,12 @@ from backend.app.modules.factor_risk.factor_exposure.calculations.exposure_math 
     aggregate_portfolio_factor_exposure,
     decompose_exposure_change,
 )
-from backend.app.modules.factor_risk.factor_exposure.schemas import (
-    IngestFactorReturnsRequest,
-    CreateEstimationConfigRequest,
-    EstimationConfigResponse,
-    RunEstimationRequest,
-    FactorLoadingRunResponse,
-    InstrumentFactorLoadingResponse,
-    PortfolioFactorExposureResponse,
-    PortfolioFactorExposureItem,
-    CompareFactorExposuresRequest,
-    CompareFactorExposuresResponse,
-    ExposureChangeAttributionItem,
-)
+from backend.app.modules.factor_risk.factor_exposure.schemas import IngestFactorReturnsRequest, CreateEstimationConfigRequest, EstimationConfigResponse, RunEstimationRequest, FactorLoadingRunResponse, PortfolioFactorExposureResponse, PortfolioFactorExposureItem, CompareFactorExposuresRequest, CompareFactorExposuresResponse, ExposureChangeAttributionItem
 from backend.app.modules.instrument_reference_data.price_reference.models import (
     PriceReferenceObservation,
     PriceReferenceType,
 )
-from backend.app.modules.portfolio_management.position_valuation.models import (
-    PositionValuation,
-    PortfolioValuationSnapshot,
-)
+from backend.app.modules.portfolio_management.position_valuation.models import PositionValuation
 from backend.app.modules.portfolio_management.position_management.models import (
     PositionBook,
     PositionSide,
@@ -336,7 +292,7 @@ class FactorExposureService:
 
         # 3. Factor Return Matrix X (T, K)
         T_dates = common_factor_dates
-        X_matrix = np.array([
+        np.array([
             [factor_observations_by_date[d][fname] for fname in factor_codes]
             for d in T_dates
         ], dtype=np.float64)
@@ -728,8 +684,8 @@ class FactorExposureService:
         loadings_late = {l.instrument_id: float(l.loading_value) for l in res_l2.scalars().all()}
 
         # Build holding inputs (weight = signed_mv / nav)
-        nav1 = float(match_early.nav_reference) or 1.0
-        nav2 = float(match_late.nav_reference) or 1.0
+        _nav1 = float(match_early.nav_reference) or 1.0
+        _nav2 = float(match_late.nav_reference) or 1.0
 
         # Construct holding map
         early_h: Dict[str, Dict[str, float]] = {}

@@ -1,7 +1,7 @@
 import os
 from datetime import datetime, timezone
-from typing import List, Optional
-from fastapi import APIRouter, Depends, HTTPException, status
+from typing import List
+from fastapi import APIRouter, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 
@@ -14,16 +14,7 @@ from backend.app.modules.infrastructure_platform.system_monitoring.models.monito
     OperationalIncidentRecord,
     HealthStatus,
 )
-from backend.app.modules.infrastructure_platform.system_monitoring.schemas.monitoring_schemas import (
-    LivenessResponse,
-    ReadinessResponse,
-    CpuMetricsResponse,
-    MemoryMetricsResponse,
-    DatabaseMetricsResponse,
-    ProcessDetailResponse,
-    IncidentResponse,
-    SystemMonitoringOverview,
-)
+from backend.app.modules.infrastructure_platform.system_monitoring.schemas.monitoring_schemas import LivenessResponse, ReadinessResponse, CpuMetricsResponse, MemoryMetricsResponse, DatabaseMetricsResponse, ProcessDetailResponse, SystemMonitoringOverview
 from backend.app.modules.infrastructure_platform.system_monitoring.services.resource_collector import (
     SystemResourceCollector,
 )

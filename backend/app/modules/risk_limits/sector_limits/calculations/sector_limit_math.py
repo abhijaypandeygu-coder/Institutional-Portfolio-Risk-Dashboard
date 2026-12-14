@@ -27,7 +27,7 @@ Implements:
 """
 
 from decimal import Decimal, ROUND_HALF_UP
-from typing import Dict, Any, List, Optional, Tuple
+from typing import Dict, Any, List, Optional
 
 
 def calculate_sector_utilization(

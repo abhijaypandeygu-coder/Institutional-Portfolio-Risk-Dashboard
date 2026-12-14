@@ -1,7 +1,7 @@
 """
 Integration and mathematical tests for M07.05 Correlation Analysis.
 """
-from datetime import date, timedelta, datetime, timezone
+from datetime import date, timedelta, datetime
 from decimal import Decimal
 import numpy as np
 import pytest
@@ -9,14 +9,8 @@ from httpx import AsyncClient, ASGITransport
 
 from backend.app.main import app
 from backend.app.core.database import AsyncSessionLocal, init_db
-from backend.app.modules.market_risk.correlation.calculations.correlation_math import (
-    align_two_series,
-    calculate_pairwise_correlation,
-    compute_correlation_matrix,
-    repair_psd_matrix,
-    calculate_rolling_correlation,
-)
-from backend.app.modules.market_risk.correlation.models import CorrelationEstimator, PSDStatus
+from backend.app.modules.market_risk.correlation.calculations.correlation_math import calculate_pairwise_correlation, repair_psd_matrix, calculate_rolling_correlation
+from backend.app.modules.market_risk.correlation.models import CorrelationEstimator
 from backend.app.modules.instrument_reference_data.instrument_master.models import Instrument
 from backend.app.modules.instrument_reference_data.price_reference.models import (
     PriceReferenceObservation,
@@ -104,7 +98,7 @@ def test_rolling_correlation_and_delta():
 @pytest.mark.asyncio
 async def test_end_to_end_correlation_api():
     await init_db()
-    ts = int(datetime.now().timestamp())
+    ts = f"{int(datetime.now().timestamp())}_{datetime.now().microsecond}"
     inst_a_id = f"INST_CORR_AAPL_{ts}"
     inst_b_id = f"INST_CORR_MSFT_{ts}"
     port_id = f"PORT_CORR_{ts}"
@@ -138,7 +132,7 @@ async def test_end_to_end_correlation_api():
         for i in range(35):
             d = base_date + timedelta(days=i)
             session.add(PriceReferenceObservation(
-                price_reference_id=f"REF_A_{ts}_{i}",
+                price_reference_id=f"REF_CORR_A_{ts}_{i}",
                 instrument_id=inst_a.instrument_id,
                 exchange_code="NASDAQ",
                 trading_date=d,
@@ -147,7 +141,7 @@ async def test_end_to_end_correlation_api():
                 currency="USD",
             ))
             session.add(PriceReferenceObservation(
-                price_reference_id=f"REF_B_{ts}_{i}",
+                price_reference_id=f"REF_CORR_B_{ts}_{i}",
                 instrument_id=inst_b.instrument_id,
                 exchange_code="NASDAQ",
                 trading_date=d,

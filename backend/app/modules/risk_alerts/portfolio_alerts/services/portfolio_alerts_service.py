@@ -24,19 +24,10 @@ Implements all 17 features:
 import uuid
 from datetime import datetime
 from decimal import Decimal
-from typing import Optional, List, Dict, Any, Tuple
+from typing import Optional, List, Dict, Any
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from backend.app.modules.risk_alerts.portfolio_alerts.models.portfolio_alerts_models import (
-    PortfolioAlertRule,
-    PortfolioAlertRuleVersion,
-    PortfolioAlertEvent,
-    PortfolioAlertEvidence,
-    PortfolioAlertOccurrence,
-    PortfolioAlertBaseline,
-    PortfolioAlertRuleEvaluation,
-    PortfolioAlertReconciliationLink,
-)
+from backend.app.modules.risk_alerts.portfolio_alerts.models.portfolio_alerts_models import PortfolioAlertRule, PortfolioAlertRuleVersion, PortfolioAlertEvent, PortfolioAlertEvidence, PortfolioAlertOccurrence, PortfolioAlertRuleEvaluation, PortfolioAlertReconciliationLink
 from backend.app.modules.risk_alerts.portfolio_alerts.repositories.portfolio_alerts_repository import PortfolioAlertsRepository
 from backend.app.modules.risk_alerts.portfolio_alerts.schemas.portfolio_alerts_schemas import (
     PortfolioAlertRuleCreate,
@@ -47,17 +38,7 @@ from backend.app.modules.risk_alerts.portfolio_alerts.schemas.portfolio_alerts_s
     CashMovementEvaluationRequest,
     ReconciliationBreakEvaluationRequest,
 )
-from backend.app.modules.risk_alerts.portfolio_alerts.calculations.portfolio_alerts_math import (
-    calculate_portfolio_loss,
-    calculate_loss_velocity,
-    calculate_loss_attribution,
-    calculate_concentration_changes,
-    calculate_hhi,
-    classify_position_movement,
-    calculate_cash_movement,
-    calculate_reconciliation_break_magnitude,
-    generate_portfolio_event_fingerprint,
-)
+from backend.app.modules.risk_alerts.portfolio_alerts.calculations.portfolio_alerts_math import calculate_portfolio_loss, calculate_loss_attribution, calculate_concentration_changes, calculate_hhi, classify_position_movement, calculate_cash_movement, calculate_reconciliation_break_magnitude, generate_portfolio_event_fingerprint
 
 
 class PortfolioAlertsService:
@@ -304,7 +285,7 @@ class PortfolioAlertsService:
         threshold_val = rule.threshold_value
         threshold_unit = rule.threshold_unit  # PERCENT_POINTS or HHI
 
-        delta_pp, rel_change = calculate_concentration_changes(req.current_weight, req.baseline_weight)
+        delta_pp, _ = calculate_concentration_changes(req.current_weight, req.baseline_weight)
 
         triggered = False
         observed_val = delta_pp

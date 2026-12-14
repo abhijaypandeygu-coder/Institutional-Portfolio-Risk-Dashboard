@@ -4,20 +4,12 @@ Handles CRUD and audit persistence for comparisons, conflicts, and rules.
 """
 
 import uuid
-from decimal import Decimal
 from datetime import datetime, timezone
 from typing import Optional, List, Dict, Any
 from sqlalchemy import select, and_, func
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from backend.app.modules.market_data_quality.consistency.models import (
-    ConsistencyComparisonRule,
-    ConsistencyComparisonResult,
-    FieldConsistencyResult,
-    ConsistencyConflict,
-    SourcePrecedenceRule,
-    ConsistencyResolutionHistory,
-)
+from backend.app.modules.market_data_quality.consistency.models import ConsistencyComparisonResult, FieldConsistencyResult, ConsistencyConflict, SourcePrecedenceRule, ConsistencyResolutionHistory
 from backend.app.modules.market_data_quality.consistency.schemas import (
     SourcePrecedenceRuleCreate,
     ConflictResolutionActionRequest,

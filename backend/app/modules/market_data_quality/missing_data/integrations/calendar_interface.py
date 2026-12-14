@@ -6,7 +6,7 @@ Provides exchange calendar logic for:
 Handles holidays, weekend filtering, and candle interval timestamp generation.
 """
 from datetime import date, datetime, time, timedelta, timezone
-from typing import List, Tuple
+from typing import List
 from zoneinfo import ZoneInfo
 
 

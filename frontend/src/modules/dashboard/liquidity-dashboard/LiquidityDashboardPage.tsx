@@ -3,7 +3,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { DepthPoint, MarketContext, mergeDepthPoints, simulated } from '../../../utils/liquidityAnalytics';
 import { LiquidityDistribution, DepthHistoryChart, MarketDataStatus } from './LiquidityInsights';
 import axios from 'axios';
-import { RefreshCw, FolderOpen, Layers } from 'lucide-react';
+import { RefreshCw, FolderOpen } from 'lucide-react';
 import {
   PortfolioLiquidityDashboardResponse,
   CurrentQuoteItem,

@@ -6,7 +6,7 @@ unclassified holdings, coverage metrics, and benchmark compositions.
 
 from datetime import datetime
 from typing import Optional, List
-from sqlalchemy import select, and_, desc
+from sqlalchemy import select, desc
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.app.modules.risk_management.sector_exposure.models import (
@@ -19,12 +19,7 @@ from backend.app.modules.risk_management.sector_exposure.models import (
     BenchmarkSectorComposition,
     RelativeSectorExposureResult,
 )
-from backend.app.modules.instrument_reference_data.security_classification.models import (
-    ClassificationScheme,
-    ClassificationSchemeVersion,
-    ClassificationNode,
-    InstrumentClassificationAssignment,
-)
+from backend.app.modules.instrument_reference_data.security_classification.models import ClassificationScheme, ClassificationNode, InstrumentClassificationAssignment
 
 
 class SectorExposureRepository:

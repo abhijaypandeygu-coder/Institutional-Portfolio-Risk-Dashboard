@@ -13,17 +13,7 @@ Tables:
 """
 
 from datetime import datetime, timezone
-from sqlalchemy import (
-    Column,
-    String,
-    Numeric,
-    DateTime,
-    ForeignKey,
-    Index,
-    Boolean,
-    Integer,
-    Text
-)
+from sqlalchemy import Column, String, Numeric, DateTime, ForeignKey, Boolean, Text
 from sqlalchemy.orm import relationship
 from backend.app.core.database import Base
 

@@ -10,69 +10,28 @@ Institutional-grade orchestration and presentation service that:
 """
 
 from datetime import datetime, timezone, timedelta
-from decimal import Decimal
-import math
 import uuid
-from typing import List, Optional, Dict, Any, Tuple
+from typing import List, Optional, Tuple
 
 from fastapi import HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, and_, or_, desc, asc, func
+from sqlalchemy import select, or_, desc, asc
 from sqlalchemy.orm import selectinload, joinedload
 
 # M05 Portfolio & Instruments
-from backend.app.modules.portfolio_management.portfolio_creation.models import Portfolio
-from backend.app.modules.instrument_reference_data.instrument_master.models import Instrument
 
 # M11 Breach Detection & Escalation Models
-from backend.app.modules.risk_limits.breach_detection.models.breach_detection_models import (
-    BreachEvaluation,
-    BreachEpisode,
-    BreachObservation,
-    BreachEvent,
-)
-from backend.app.modules.risk_limits.risk_escalation.models.risk_escalation_models import (
-    RiskBreachWorkflow,
-    RiskBreachAcknowledgement,
-    RiskBreachAssignment,
-    RiskEscalationEvent,
-    RiskBreachLifecycleEvent,
-    RiskBreachClosureRecord,
-)
+from backend.app.modules.risk_limits.breach_detection.models.breach_detection_models import BreachEvaluation, BreachEpisode, BreachEvent
+from backend.app.modules.risk_limits.risk_escalation.models.risk_escalation_models import RiskBreachWorkflow
 from backend.app.modules.risk_limits.risk_escalation.services.risk_escalation_service import (
     RiskEscalationService,
 )
-from backend.app.modules.risk_limits.risk_escalation.schemas.risk_escalation_schemas import (
-    BreachAcknowledgeInput,
-    BreachAssignInput,
-)
+from backend.app.modules.risk_limits.risk_escalation.schemas.risk_escalation_schemas import BreachAcknowledgeInput
 
 # M12 Risk Alerts & Alert Management Models
-from backend.app.modules.risk_alerts.models.risk_alerts_models import (
-    AlertRule,
-    AlertEvent,
-    AlertEvidence,
-    AlertLifecycleEvent,
-)
-from backend.app.modules.risk_alerts.alert_management.models.alert_management_models import (
-    AlertWorkflowState,
-    AlertAcknowledgement,
-    AlertAssignment,
-    AlertWorkflowEvent,
-    AlertInvestigationComment,
-    AlertClosure,
-    AlertReopening,
-)
+from backend.app.modules.risk_alerts.models.risk_alerts_models import AlertEvent, AlertLifecycleEvent
 from backend.app.modules.risk_alerts.alert_management.services.alert_management_service import (
     AlertManagementService,
-)
-from backend.app.modules.risk_alerts.alert_management.schemas.alert_management_schemas import (
-    AlertAcknowledgeRequest,
-    AlertAssignRequest,
-    AlertWorkflowTransitionRequest,
-    AlertCommentCreate,
-    AlertCloseRequest,
-    AlertReopenRequest,
 )
 
 # M13.08 Models and Schemas
@@ -81,33 +40,7 @@ from backend.app.modules.dashboard_visualization.alerts_dashboard.models.alerts_
     AlertsSavedView,
     AlertsDashboardAuditLog,
 )
-from backend.app.modules.dashboard_visualization.alerts_dashboard.schemas.alerts_dashboard_schemas import (
-    DashboardScopeMeta,
-    BreachSummaryCounts,
-    ActiveBreachSummaryResponse,
-    ActiveBreachItem,
-    ActiveBreachListResponse,
-    BreachDetailResponse,
-    AlertSummaryCounts,
-    RecentAlertSummaryResponse,
-    AlertFeedItem,
-    RecentAlertListResponse,
-    AlertDetailResponse,
-    AlertTimelineEvent,
-    AlertHistoryResponse,
-    AlertAcknowledgeActionRequest,
-    AlertAssignActionRequest,
-    AlertInvestigationNoteRequest,
-    AlertCloseActionRequest,
-    AlertReopenActionRequest,
-    BreachAcknowledgeActionRequest,
-    BreachAssignActionRequest,
-    ActionExecutionResult,
-    AlertsPreferenceCreateRequest,
-    AlertsPreferenceResponse,
-    AlertsSavedViewCreateRequest,
-    AlertsSavedViewResponse,
-)
+from backend.app.modules.dashboard_visualization.alerts_dashboard.schemas.alerts_dashboard_schemas import DashboardScopeMeta, BreachSummaryCounts, ActiveBreachSummaryResponse, ActiveBreachItem, ActiveBreachListResponse, BreachDetailResponse, AlertSummaryCounts, RecentAlertSummaryResponse, AlertFeedItem, RecentAlertListResponse, AlertDetailResponse, AlertTimelineEvent, AlertHistoryResponse, AlertAcknowledgeActionRequest, AlertAssignActionRequest, AlertCloseActionRequest, AlertReopenActionRequest, BreachAcknowledgeActionRequest, ActionExecutionResult, AlertsPreferenceCreateRequest, AlertsSavedViewCreateRequest
 
 
 def utc_now() -> datetime:

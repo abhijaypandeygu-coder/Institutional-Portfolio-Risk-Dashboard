@@ -11,33 +11,15 @@ Orchestrates:
 from datetime import datetime, date, timezone
 from decimal import Decimal
 import time
-from typing import List, Dict, Any, Optional, Tuple
+from typing import List, Optional, Tuple
 from uuid import uuid4
 import numpy as np
 
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 
-from backend.app.modules.market_risk.beta.models import (
-    BenchmarkReference,
-    BetaConfiguration,
-    BetaCalculationRun,
-    SecurityBetaResult,
-    PortfolioBetaResult,
-    BetaModelType,
-    BetaCalculationMethod,
-    BetaRegressionStatus,
-)
-from backend.app.modules.market_risk.beta.schemas import (
-    SecurityBetaRequest,
-    SecurityBetaResponse,
-    PortfolioBetaRequest,
-    PortfolioBetaResponse,
-    AssetBetaContribution,
-    DirectVsWeightedBetaReconciliation,
-    BenchmarkReferenceCreate,
-    BenchmarkReferenceResponse,
-)
+from backend.app.modules.market_risk.beta.models import BenchmarkReference, BetaCalculationRun, SecurityBetaResult, PortfolioBetaResult, BetaCalculationMethod, BetaRegressionStatus
+from backend.app.modules.market_risk.beta.schemas import SecurityBetaRequest, SecurityBetaResponse, PortfolioBetaRequest, PortfolioBetaResponse, AssetBetaContribution, DirectVsWeightedBetaReconciliation
 from backend.app.modules.market_risk.beta.calculations.beta_math import (
     calculate_ols_beta,
     calculate_portfolio_weighted_beta,
@@ -53,7 +35,6 @@ from backend.app.modules.market_risk.historical_volatility.calculations.volatili
 from backend.app.modules.market_risk.correlation.calculations.correlation_math import align_two_series
 from backend.app.modules.instrument_reference_data.instrument_master.models import Instrument
 from backend.app.modules.portfolio_management.position_management.models import PositionBook
-from backend.app.modules.portfolio_management.portfolio_history.models import PortfolioBookSnapshot
 
 
 class BetaService:
@@ -179,7 +160,7 @@ class BetaService:
             if len(returns_bench) > request.lookback_days:
                 returns_bench = returns_bench[-request.lookback_days:]
 
-        aligned_dates, y, x = align_two_series(returns_asset, returns_bench)
+        _, y, x = align_two_series(returns_asset, returns_bench)
 
         reg = calculate_ols_beta(
             returns_asset=y,

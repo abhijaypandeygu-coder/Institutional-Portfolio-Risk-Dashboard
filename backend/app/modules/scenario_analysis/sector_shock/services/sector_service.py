@@ -16,7 +16,7 @@ import json
 import uuid
 from datetime import datetime, timezone
 from decimal import Decimal, ROUND_HALF_UP
-from typing import Dict, List, Any, Optional
+from typing import Dict, List, Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -31,34 +31,8 @@ from ..calculations.sector_math import (
     compute_sector_coverage_metrics,
     decompose_sector_impacts
 )
-from ..models.sector_models import (
-    SectorShockScenario,
-    SectorShockScenarioVersion,
-    SectorShockGroupDefinition,
-    SectorShockMembershipSnapshot,
-    SectorSpilloverRelationship,
-    SectorSpilloverRelationshipVersion,
-    SectorShockMappingResult,
-    SectorShockSimulationRun,
-    SectorShockPositionResult,
-    SectorShockGroupResult,
-    SectorShockAttributionResult,
-    SectorShockWarning,
-    SectorShockAuditLog
-)
-from ..schemas.sector_schemas import (
-    SectorShockGroupConfig,
-    SpilloverRelationshipConfig,
-    SectorShockScenarioCreate,
-    SectorShockScenarioResponse,
-    SectorPositionInput,
-    SectorSimulationExecutionRequest,
-    SectorSimulationSummaryResponse,
-    SectorPositionResultResponse,
-    SectorGroupResultResponse,
-    SectorAttributionResultResponse,
-    SectorWarningResponse
-)
+from ..models.sector_models import SectorShockScenario, SectorShockScenarioVersion, SectorShockGroupDefinition, SectorShockMembershipSnapshot, SectorSpilloverRelationship, SectorShockMappingResult, SectorShockSimulationRun, SectorShockPositionResult, SectorShockGroupResult, SectorShockAttributionResult, SectorShockWarning, SectorShockAuditLog
+from ..schemas.sector_schemas import SectorShockScenarioCreate, SectorShockScenarioResponse, SectorSimulationExecutionRequest, SectorSimulationSummaryResponse, SectorPositionResultResponse, SectorGroupResultResponse, SectorAttributionResultResponse, SectorWarningResponse
 from ..repositories.sector_repository import SectorShockRepository
 
 

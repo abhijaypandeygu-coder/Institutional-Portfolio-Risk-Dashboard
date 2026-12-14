@@ -12,7 +12,7 @@ from datetime import datetime
 from decimal import Decimal
 import time
 import uuid
-from typing import List, Dict, Any, Optional
+from typing import List, Optional
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -24,13 +24,7 @@ from backend.app.modules.risk_limits.sector_limits.models.sector_limit_models im
     SectorLimitEvaluationResult,
     SectorLimitBreachEvent,
 )
-from backend.app.modules.risk_limits.sector_limits.schemas.sector_limit_schemas import (
-    SectorLimitConfigCreate,
-    SectorProfileCreate,
-    SectorAssignmentCreate,
-    SectorEvaluationRequest,
-    SectorEvaluationResultItem,
-)
+from backend.app.modules.risk_limits.sector_limits.schemas.sector_limit_schemas import SectorLimitConfigCreate, SectorProfileCreate, SectorAssignmentCreate, SectorEvaluationRequest
 from backend.app.modules.risk_limits.sector_limits.repositories.sector_limit_repository import (
     SectorLimitRepository,
 )

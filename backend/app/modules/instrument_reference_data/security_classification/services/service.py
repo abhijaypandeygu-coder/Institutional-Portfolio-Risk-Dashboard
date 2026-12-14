@@ -9,43 +9,17 @@ Handles:
 - Conflict and review management
 """
 import uuid
-from datetime import datetime, timezone
-from typing import Optional, List, Dict, Any, Tuple
+from datetime import datetime
+from typing import Optional, Dict
 from fastapi import HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, update
 
-from backend.app.modules.instrument_reference_data.security_classification.models import (
-    ClassificationScheme,
-    ClassificationSchemeVersion,
-    ClassificationNode,
-    AssetCategory,
-    InstrumentClassificationAssignment,
-    InstrumentAssetCategoryAssignment,
-    ClassificationReviewCase,
-    ClassificationAuditEvent,
-    utc_now,
-)
-from backend.app.modules.instrument_reference_data.security_classification.schemas import (
-    ClassificationSchemeCreate,
-    ClassificationSchemeVersionCreate,
-    ClassificationNodeCreate,
-    AssetCategoryCreate,
-    ClassificationAssignRequest,
-    AssetCategoryAssignRequest,
-    BulkClassificationLookupRequest,
-    BulkClassificationLookupResponse,
-    InstrumentClassificationDetail,
-)
+from backend.app.modules.instrument_reference_data.security_classification.models import ClassificationScheme, ClassificationSchemeVersion, ClassificationNode, InstrumentClassificationAssignment, InstrumentAssetCategoryAssignment, utc_now
+from backend.app.modules.instrument_reference_data.security_classification.schemas import ClassificationSchemeCreate, ClassificationNodeCreate, ClassificationAssignRequest, AssetCategoryAssignRequest, BulkClassificationLookupRequest, BulkClassificationLookupResponse, InstrumentClassificationDetail
 from backend.app.modules.instrument_reference_data.security_classification.repositories.repository import (
     ClassificationRepository,
 )
-from backend.app.modules.instrument_reference_data.security_classification.policies.classification_rules import (
-    validate_asset_category_compatibility,
-    AssignmentStatus,
-    VerificationStatus,
-    AssetCategoryCode,
-)
+from backend.app.modules.instrument_reference_data.security_classification.policies.classification_rules import validate_asset_category_compatibility, AssignmentStatus, VerificationStatus
 from backend.app.modules.instrument_reference_data.instrument_master.repositories.repository import (
     InstrumentRepository,
 )

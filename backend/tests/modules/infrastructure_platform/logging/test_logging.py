@@ -28,9 +28,6 @@ from backend.app.modules.infrastructure_platform.logging.handlers.log_manager im
     setup_application_logging,
     get_structured_logger,
 )
-from backend.app.modules.infrastructure_platform.logging.services.log_search_service import (
-    LogSearchService,
-)
 
 TEST_DATABASE_URL = "sqlite+aiosqlite:///:memory:"
 

@@ -1,14 +1,9 @@
 from datetime import date
 from typing import Optional, List
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, and_, or_
+from sqlalchemy import select, or_
 
-from backend.app.modules.instrument_reference_data.instrument_mapping.models import (
-    IdentifierNamespace,
-    ExternalIdentifierMapping,
-    MappingConflictRecord,
-    MappingStatus
-)
+from backend.app.modules.instrument_reference_data.instrument_mapping.models import IdentifierNamespace, ExternalIdentifierMapping, MappingConflictRecord
 
 
 class InstrumentMappingRepository:

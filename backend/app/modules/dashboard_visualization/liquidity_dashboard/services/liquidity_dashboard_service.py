@@ -11,10 +11,9 @@ Institutional presentation service that queries and coordinates upstream authori
 """
 
 import math
-import uuid
 from datetime import datetime, timezone, timedelta
 from decimal import Decimal
-from typing import List, Optional, Dict, Any, Tuple
+from typing import List, Optional
 
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, and_, or_, desc
@@ -35,37 +34,13 @@ from backend.app.modules.market_microstructure.liquidity_estimation.models impor
     LiquidityVolumeAggregate,
     LiquidityTurnoverAggregate,
 )
-from backend.app.modules.market_microstructure.position_liquidation.models.liquidation_models import (
-    PositionLiquidationPlan,
-    PositionLiquidationTarget,
-    PositionLiquidationCostResult,
-    PositionLiquidationHorizonResult,
-)
 from backend.app.modules.market_data_ingestion.adapters.yfinance.adapter import YFinanceMarketDataAdapter
 from backend.app.modules.dashboard_visualization.liquidity_dashboard.models.liquidity_dashboard_models import (
     LiquidityDashboardPreference,
     LiquiditySavedView,
     LiquidityInvestigation,
 )
-from backend.app.modules.dashboard_visualization.liquidity_dashboard.schemas.liquidity_dashboard_schemas import (
-    CurrentQuoteItem,
-    HistoricalSpreadPoint,
-    InstrumentSpreadDetail,
-    DepthLevelItem,
-    OrderBookDepthLadder,
-    ScoreComponentBreakdown,
-    InstrumentLiquidityScore,
-    TargetLiquidationScenario,
-    InstrumentLiquidationProfile,
-    HoldingLiquiditySummary,
-    PortfolioLiquidityDashboardResponse,
-    PreferenceCreateRequest,
-    PreferenceResponse,
-    SavedViewCreateRequest,
-    SavedViewResponse,
-    InvestigationCreateRequest,
-    InvestigationResponse,
-)
+from backend.app.modules.dashboard_visualization.liquidity_dashboard.schemas.liquidity_dashboard_schemas import CurrentQuoteItem, HistoricalSpreadPoint, InstrumentSpreadDetail, DepthLevelItem, OrderBookDepthLadder, ScoreComponentBreakdown, InstrumentLiquidityScore, TargetLiquidationScenario, InstrumentLiquidationProfile, HoldingLiquiditySummary, PortfolioLiquidityDashboardResponse, PreferenceCreateRequest, SavedViewCreateRequest, InvestigationCreateRequest
 
 
 def to_utc(dt: Optional[datetime]) -> Optional[datetime]:
@@ -598,7 +573,7 @@ class LiquidityDashboardService:
             # Dynamically derive empirical liquidity subscores from market data or live quote
             quote = await self.get_current_quote(instrument_id)
             spread_bps_float = float(quote.spread_bps) if quote and quote.spread_bps is not None else 25.0
-            price_float = float(quote.mid_price) if quote and quote.mid_price is not None else 150.0
+            _price_float = float(quote.mid_price) if quote and quote.mid_price is not None else 150.0
 
             volume_info = await volume_context(self.db, instrument_id, symbol, quote.currency or native_currency(symbol))
             adv_float = float(volume_info['adv_shares'] or 0)

@@ -6,16 +6,7 @@ from sqlalchemy import select, and_
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from backend.app.modules.infrastructure_platform.authorization.models.authz_models import (
-    Role,
-    Permission,
-    RolePermission,
-    UserRoleAssignment,
-    AuthorizationDecisionRecord,
-    AssignmentStatus,
-    ScopeType,
-    AuthDecisionType,
-)
+from backend.app.modules.infrastructure_platform.authorization.models.authz_models import Role, RolePermission, UserRoleAssignment, AuthorizationDecisionRecord, AssignmentStatus, AuthDecisionType
 from backend.app.modules.infrastructure_platform.authorization.services.portfolio_scope_service import (
     PortfolioScopeService,
 )

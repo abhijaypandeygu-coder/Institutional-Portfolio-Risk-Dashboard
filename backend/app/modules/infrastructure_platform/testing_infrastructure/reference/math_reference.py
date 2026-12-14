@@ -3,10 +3,9 @@ Institutional Mathematical Reference Models for M15.10 Testing Infrastructure.
 These calculations are derived independently by hand / analytical formulas to serve
 as immutable truth oracles for testing financial and quantitative modules.
 """
-from decimal import Decimal, ROUND_HALF_UP
+from decimal import Decimal
 from typing import List, Dict, Any, Tuple
 import math
-import numpy as np
 
 
 class FinancialMathReference:

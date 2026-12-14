@@ -7,7 +7,7 @@ Strictly adheres to Part B Section 5: NO calculation logic is duplicated here.
 
 from datetime import datetime
 from decimal import Decimal
-from typing import Optional, List, Dict, Any
+from typing import Optional, List
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 

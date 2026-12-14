@@ -11,17 +11,16 @@ Institutional presentation service that queries and coordinates authoritative ou
 - Database persistence for user dashboard preferences, saved comparison views, and scenario annotations.
 """
 
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timezone
 from decimal import Decimal
 import math
 import uuid
-from typing import List, Optional, Dict, Any, Tuple
+from typing import List, Optional, Dict, Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, and_, or_, desc
 from sqlalchemy.orm import joinedload
 
-from backend.app.modules.instrument_reference_data.instrument_master.models import Instrument
 from backend.app.modules.portfolio_management.portfolio_creation.models import Portfolio
 from backend.app.modules.portfolio_management.position_management.models import PositionBook
 from backend.app.modules.portfolio_management.position_valuation.models import PositionValuation
@@ -38,19 +37,8 @@ from backend.app.modules.scenario_analysis.monte_carlo.models.monte_carlo_models
     MonteCarloInstrumentResult,
     MonteCarloAuditEvent,
 )
-from backend.app.modules.scenario_analysis.monte_carlo.calculations.monte_carlo_math import (
-    validate_and_repair_correlation_matrix,
-    compute_cholesky_factor,
-    simulate_geometric_brownian_paths,
-    calculate_portfolio_outcomes,
-)
-from backend.app.modules.scenario_analysis.loss_attribution.models.attribution_models import (
-    StressLossAttribution,
-    StressLossAttributionRun,
-    StressPositionContribution,
-    StressSectorContribution,
-    StressFactorContribution,
-)
+from backend.app.modules.scenario_analysis.monte_carlo.calculations.monte_carlo_math import validate_and_repair_correlation_matrix, compute_cholesky_factor, simulate_geometric_brownian_paths
+from backend.app.modules.scenario_analysis.loss_attribution.models.attribution_models import StressLossAttributionRun, StressPositionContribution, StressSectorContribution, StressFactorContribution
 from backend.app.modules.dashboard_visualization.stress_dashboard.models.stress_dashboard_models import (
     StressDashboardPreference,
     StressSavedView,
@@ -761,7 +749,7 @@ class StressDashboardService:
 
         # Build empirical histogram bins directly from terminal P&L of the reproducible simulation run
         saved_terminal_pnl = sim_matrix[:, -1] - base_val
-        sb_min, sb_max = float(np.min(saved_terminal_pnl)), float(np.max(saved_terminal_pnl))
+        _, _ = float(np.min(saved_terminal_pnl)), float(np.max(saved_terminal_pnl))
         n_bins = 15
         counts, bin_edges = np.histogram(saved_terminal_pnl, bins=n_bins)
         histogram_bins = []

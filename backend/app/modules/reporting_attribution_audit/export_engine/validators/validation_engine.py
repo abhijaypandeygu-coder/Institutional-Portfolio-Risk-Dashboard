@@ -1,4 +1,4 @@
-from typing import Dict, Any, List, Optional
+from typing import Dict, Any, List
 from datetime import datetime
 from backend.app.modules.reporting_attribution_audit.export_engine.models.export_models import (
     ExportValidationStatus,

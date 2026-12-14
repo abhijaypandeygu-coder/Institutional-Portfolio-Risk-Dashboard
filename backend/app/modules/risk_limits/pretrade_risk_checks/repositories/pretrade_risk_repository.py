@@ -3,24 +3,12 @@ Repository layer for M11.09 Pre-trade Risk Checks.
 """
 
 from datetime import datetime
-from decimal import Decimal
 from typing import Optional, List, Dict, Any
-from sqlalchemy import select, func, and_, or_, desc
+from sqlalchemy import select, func, and_, desc
 from sqlalchemy.orm import selectinload
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from backend.app.modules.risk_limits.pretrade_risk_checks.models.pretrade_risk_models import (
-    PretradeOrderRequest,
-    PretradeOrderVersion,
-    PretradeEvaluationRun,
-    PretradeCheckResult,
-    PretradeSimulationRun,
-    PretradeRiskDecision,
-    PretradeAuthorization,
-    PretradeRiskReservation,
-    PretradeExecutionReference,
-    PretradeAuditLog,
-)
+from backend.app.modules.risk_limits.pretrade_risk_checks.models.pretrade_risk_models import PretradeOrderRequest, PretradeOrderVersion, PretradeEvaluationRun, PretradeCheckResult, PretradeSimulationRun, PretradeRiskDecision, PretradeAuthorization, PretradeRiskReservation
 
 
 class PretradeRiskRepository:

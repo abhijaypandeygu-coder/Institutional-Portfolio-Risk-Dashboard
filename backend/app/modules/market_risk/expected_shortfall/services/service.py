@@ -13,25 +13,11 @@ from datetime import datetime, timezone, date, timedelta
 from decimal import Decimal, ROUND_HALF_UP
 import math
 import uuid
-from typing import List, Optional, Tuple, Dict, Any
-import numpy as np
-from sqlalchemy import select, and_, desc
+from typing import List, Optional, Tuple, Dict
+from sqlalchemy import select, desc
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from backend.app.modules.market_risk.expected_shortfall.models import (
-    ESMethodology,
-    ESTailWeightingMethod,
-    ESQuantileMethod,
-    ESTailStabilityStatus,
-    ESCalculationStatus,
-    ESTrendDirection,
-    ExpectedShortfallConfig,
-    ExpectedShortfallResult,
-    ESTailObservation,
-    ESDiagnostic,
-    ESContribution,
-    ESHistory,
-)
+from backend.app.modules.market_risk.expected_shortfall.models import ESMethodology, ESCalculationStatus, ESTrendDirection, ExpectedShortfallConfig, ExpectedShortfallResult, ESTailObservation, ESDiagnostic, ESContribution, ESHistory
 from backend.app.modules.market_risk.expected_shortfall.schemas import (
     ESConfigCreateRequest,
     ESConfigResponse,
@@ -206,7 +192,7 @@ class ExpectedShortfallService:
             portfolio_id=req.portfolio_id, as_of=as_of_date
         )
         currency = req.reporting_currency or rep_curr
-        tail_prob = (Decimal("1.0") - req.confidence_level).quantize(Decimal("0.0001"), rounding=ROUND_HALF_UP)
+        (Decimal("1.0") - req.confidence_level).quantize(Decimal("0.0001"), rounding=ROUND_HALF_UP)
 
         res_id = f"ES_{uuid.uuid4().hex[:12].upper()}"
 
@@ -977,7 +963,7 @@ class ExpectedShortfallService:
         )
         if not points:
             # Build mock latest point from latest calculation
-            r = await self.calculate_expected_shortfall(
+            await self.calculate_expected_shortfall(
                 ESCalculateRequest(portfolio_id=portfolio_id, confidence_level=Decimal("0.9750"))
             )
             points = await self.repo.get_history_points(portfolio_id=portfolio_id, limit=lookback_points)

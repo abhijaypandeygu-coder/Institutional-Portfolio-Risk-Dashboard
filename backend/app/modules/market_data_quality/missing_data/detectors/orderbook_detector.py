@@ -2,17 +2,10 @@
 Module 03.01: Missing Data Detection - Missing Order Book Update & Stale Book Detector.
 Monitors M02 order-book reconstruction state, sequence boundaries, and detects prolonged staleness.
 """
-from datetime import datetime, timezone
-from typing import Any, Dict, Optional
-from uuid import uuid4
+from datetime import datetime
+from typing import Optional
 
-from backend.app.modules.market_data_quality.missing_data.models import (
-    ExpectationStatus,
-    IncidentSeverity,
-    IncidentStatus,
-    IssueType,
-    MissingDataIncident,
-)
+from backend.app.modules.market_data_quality.missing_data.models import ExpectationStatus, IncidentSeverity, IssueType, MissingDataIncident
 from backend.app.modules.market_data_quality.missing_data.policies.resolver import ExpectationPolicyResolver
 
 
@@ -44,7 +37,7 @@ class MissingOrderBookDetector:
         2. If elapsed time > stale_threshold_seconds during active session -> Stale Book incident.
         """
         # Ensure data is expected
-        status, reason = self.resolver.evaluate_expectation(
+        status, _ = self.resolver.evaluate_expectation(
             provider_id=provider_id,
             exchange=exchange,
             channel="ORDER_BOOK_L2",

@@ -5,14 +5,8 @@ Applies Level 2 snapshots, processes incremental deltas, verifies sequence conti
 and detects sequence gaps requiring snapshot resynchronization.
 """
 from decimal import Decimal
-from typing import Any, Dict, List, Optional, Tuple
-from backend.app.modules.market_data_ingestion.normalization.schemas import (
-    OrderBookDelta,
-    OrderBookLevel,
-    OrderBookOperation,
-    OrderBookSide,
-    OrderBookSnapshot,
-)
+from typing import Any, Dict, Optional, Tuple
+from backend.app.modules.market_data_ingestion.normalization.schemas import OrderBookDelta, OrderBookOperation, OrderBookSide, OrderBookSnapshot
 
 
 class OrderBookSequenceError(Exception):

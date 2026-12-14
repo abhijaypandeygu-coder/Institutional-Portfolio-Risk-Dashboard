@@ -1,6 +1,5 @@
 from datetime import datetime, date, time
 from zoneinfo import ZoneInfo
-from typing import Tuple
 
 def local_to_utc(local_dt: datetime, timezone_name: str) -> datetime:
     """

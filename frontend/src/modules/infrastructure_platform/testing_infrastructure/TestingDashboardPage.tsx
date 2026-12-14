@@ -1,16 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  Play, 
-  CheckCircle2, 
-  AlertTriangle, 
-  XCircle, 
-  Activity, 
-  ShieldCheck, 
-  Cpu, 
-  FileCheck2, 
-  Layers, 
-  RefreshCw 
-} from 'lucide-react';
+import { Play, CheckCircle2, AlertTriangle, XCircle, Activity, ShieldCheck, FileCheck2, Layers, RefreshCw } from 'lucide-react';
 
 interface TestProfile {
   profile_id: string;

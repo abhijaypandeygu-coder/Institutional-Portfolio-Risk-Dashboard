@@ -12,19 +12,12 @@ Validates:
 import uuid
 import pytest
 from decimal import Decimal
-from datetime import datetime, timezone
 from httpx import AsyncClient, ASGITransport
 
 from backend.app.main import app
 from backend.app.core.database import AsyncSessionLocal, init_db
 from backend.app.modules.market_data_quality.order_book.service import OrderBookValidationService
-from backend.app.modules.market_data_quality.order_book.schemas import (
-    OrderBookValidationInput,
-    OrderBookLevelInput,
-    OrderBookDeltaInput,
-    BookValidationRuleCreate
-)
-from backend.app.modules.market_data_quality.order_book.incidents.repository import BookIncidentRepository
+from backend.app.modules.market_data_quality.order_book.schemas import OrderBookValidationInput, OrderBookLevelInput, OrderBookDeltaInput
 
 
 @pytest.fixture(autouse=True)

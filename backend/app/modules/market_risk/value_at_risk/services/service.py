@@ -4,38 +4,16 @@ Orchestrates portfolio valuation resolution, return series alignment,
 Historical VaR, Parametric VaR with Euler Component attribution, Monte Carlo simulation,
 multi-method comparisons, and historical trends.
 """
-from datetime import datetime, timezone, date, timedelta
+from datetime import datetime, timezone, date
 from decimal import Decimal, ROUND_HALF_UP
 import math
 import uuid
-from typing import List, Optional, Tuple, Dict, Any
-from sqlalchemy import select, and_, desc
+from typing import List, Optional, Tuple, Dict
+from sqlalchemy import select, desc
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from backend.app.modules.market_risk.value_at_risk.models import (
-    VaRMethodology,
-    HistoricalVaRSubMethod,
-    VaRDistributionAssumption,
-    VaRValuationBaseType,
-    VaRQuantileMethod,
-    VaRCalculationStatus,
-    VaRTrendStatus,
-    VaRModelConfig,
-    VaRResult,
-    VaRRiskContribution,
-    VaRCalculationDiagnostic,
-)
-from backend.app.modules.market_risk.value_at_risk.schemas import (
-    VaRModelConfigCreateRequest,
-    VaRModelConfigResponse,
-    VaRCalculateRequest,
-    VaRResultResponse,
-    VaRRiskContributionItem,
-    VaRMethodologyComparisonItem,
-    VaRModelComparisonResponse,
-    VaRHistoricalTrendResponse,
-    VaRHistoricalTrendPoint,
-)
+from backend.app.modules.market_risk.value_at_risk.models import VaRMethodology, VaRValuationBaseType, VaRCalculationStatus, VaRTrendStatus, VaRModelConfig, VaRResult, VaRRiskContribution
+from backend.app.modules.market_risk.value_at_risk.schemas import VaRModelConfigCreateRequest, VaRCalculateRequest, VaRResultResponse, VaRRiskContributionItem, VaRMethodologyComparisonItem, VaRModelComparisonResponse, VaRHistoricalTrendResponse, VaRHistoricalTrendPoint
 from backend.app.modules.market_risk.value_at_risk.repositories.repository import VaRRepository
 from backend.app.modules.market_risk.value_at_risk.calculations.var_math import (
     calculate_loss_quantile_from_returns,

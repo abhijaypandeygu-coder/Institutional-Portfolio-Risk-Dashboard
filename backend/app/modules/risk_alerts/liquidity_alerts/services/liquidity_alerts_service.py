@@ -20,21 +20,10 @@ Implements all 13 features:
 import uuid
 from datetime import datetime
 from decimal import Decimal
-from typing import Optional, List, Dict, Any, Tuple
+from typing import Optional, List, Dict, Any
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from backend.app.modules.risk_alerts.liquidity_alerts.models.liquidity_alerts_models import (
-    LiquidityAlertRule,
-    LiquidityAlertRuleVersion,
-    LiquidityMetricObservation,
-    LiquidityAlertEvaluation,
-    LiquidityAlertEvent,
-    LiquidityAlertEvidence,
-    LiquidityDeteriorationState,
-    LiquidityAlertPortfolioImpact,
-    LiquidityAlertReviewLabel,
-    LiquidityAlertProcessingLog,
-)
+from backend.app.modules.risk_alerts.liquidity_alerts.models.liquidity_alerts_models import LiquidityAlertRule, LiquidityAlertRuleVersion, LiquidityMetricObservation, LiquidityAlertEvaluation, LiquidityAlertEvent, LiquidityAlertEvidence, LiquidityAlertPortfolioImpact, LiquidityAlertReviewLabel, LiquidityAlertProcessingLog
 from backend.app.modules.risk_alerts.liquidity_alerts.repositories.liquidity_alerts_repository import LiquidityAlertsRepository
 from backend.app.modules.risk_alerts.liquidity_alerts.schemas.liquidity_alerts_schemas import (
     LiquidityAlertRuleCreate,
@@ -45,16 +34,7 @@ from backend.app.modules.risk_alerts.liquidity_alerts.schemas.liquidity_alerts_s
     LiquidationRiskEvaluationRequest,
     LiquidityReviewLabelCreate,
 )
-from backend.app.modules.risk_alerts.liquidity_alerts.calculations.liquidity_alerts_math import (
-    calculate_spread_metrics,
-    calculate_robust_spread_deviation,
-    calculate_depth_deterioration,
-    evaluate_depth_state,
-    calculate_liquidity_score_decline,
-    calculate_liquidation_deterioration,
-    map_liquidity_side_for_position,
-    generate_liquidity_event_fingerprint,
-)
+from backend.app.modules.risk_alerts.liquidity_alerts.calculations.liquidity_alerts_math import calculate_spread_metrics, calculate_robust_spread_deviation, calculate_depth_deterioration, evaluate_depth_state, calculate_liquidity_score_decline, map_liquidity_side_for_position, generate_liquidity_event_fingerprint
 
 
 class LiquidityAlertsService:
@@ -162,7 +142,7 @@ class LiquidityAlertsService:
         threshold_unit = rule.threshold_unit
 
         # Save metric observation
-        abs_spread, rel_spread, spread_bps, delta_bps, rel_widening = calculate_spread_metrics(
+        _, _, spread_bps, delta_bps, rel_widening = calculate_spread_metrics(
             best_bid=req.best_bid,
             best_ask=req.best_ask,
             reference_spread_bps=req.baseline_spread_bps,
@@ -205,9 +185,9 @@ class LiquidityAlertsService:
             return None
 
         # Robust baseline evaluation if historical sample provided
-        med_s, mad_s, z_robust, pct_s = None, None, None, None
+        med_s, _, z_robust, pct_s = None, None, None, None
         if req.historical_spreads_bps:
-            med_s, mad_s, z_robust, pct_s = calculate_robust_spread_deviation(spread_bps, req.historical_spreads_bps)
+            med_s, _, z_robust, pct_s = calculate_robust_spread_deviation(spread_bps, req.historical_spreads_bps)
 
         triggered = False
         if threshold_unit == "BPS":
@@ -338,7 +318,6 @@ class LiquidityAlertsService:
 
         # Track state machine
         state_rec = await self.repo.get_or_create_state(req.instrument_id, f"{req.depth_side}_DEPTH", req.depth_side)
-        prev_state = state_rec.current_state
         state_rec.current_state = depth_state
         state_rec.last_valid_observation_at = req.event_timestamp
 

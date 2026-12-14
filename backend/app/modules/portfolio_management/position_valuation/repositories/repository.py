@@ -1,20 +1,12 @@
 """Database repository for M05.03 - Position Valuation."""
-from datetime import datetime, date
+from datetime import datetime
 from decimal import Decimal
-from typing import Optional, List, Dict, Any
-from sqlalchemy import select, and_, or_, func, desc
+from typing import Optional, List
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.app.modules.portfolio_management.position_management.models import PositionSide
-from backend.app.modules.portfolio_management.position_valuation.models import (
-    CostBasisLot,
-    CostBasisAllocation,
-    PositionValuation,
-    PortfolioValuationSnapshot,
-    LotStatus,
-    ValuationStatus,
-    AccountingMethod,
-)
+from backend.app.modules.portfolio_management.position_valuation.models import CostBasisLot, CostBasisAllocation, PositionValuation, PortfolioValuationSnapshot, LotStatus
 
 
 class ValuationRepository:

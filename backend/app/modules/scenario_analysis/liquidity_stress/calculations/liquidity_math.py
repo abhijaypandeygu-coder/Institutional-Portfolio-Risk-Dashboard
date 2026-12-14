@@ -39,7 +39,7 @@ Implements:
 from decimal import Decimal, ROUND_HALF_UP, ROUND_DOWN
 import math
 from typing import Dict, List, Optional, Tuple, Any
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 
 
 # ---------------------------------------------------------

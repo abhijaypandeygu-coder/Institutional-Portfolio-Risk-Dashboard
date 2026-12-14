@@ -10,7 +10,7 @@ Integration and unit tests verifying:
 """
 
 import pytest
-from datetime import datetime, timezone
+from datetime import datetime
 from decimal import Decimal
 from httpx import AsyncClient, ASGITransport
 from backend.app.main import app

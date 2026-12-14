@@ -21,12 +21,7 @@ from backend.app.modules.scenario_analysis.scenario_comparison.models.comparison
     ScenarioComparisonSensitivity,
     ScenarioComparisonAttribution,
 )
-from backend.app.modules.scenario_analysis.scenario_comparison.schemas.comparison_schemas import (
-    ComparisonCreate,
-    ComparisonUpdate,
-    ScenarioMemberCreate,
-    ComparisonExecutionRequest,
-)
+from backend.app.modules.scenario_analysis.scenario_comparison.schemas.comparison_schemas import ComparisonCreate, ScenarioMemberCreate, ComparisonExecutionRequest
 from backend.app.modules.scenario_analysis.scenario_comparison.repositories.comparison_repository import (
     ScenarioComparisonRepository,
 )

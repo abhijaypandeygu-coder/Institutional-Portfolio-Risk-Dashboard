@@ -8,9 +8,8 @@ Provides database access for:
 - Tail Contributions
 - Historical Trend Tracking
 """
-from datetime import date
 from typing import List, Optional
-from sqlalchemy import select, and_, desc
+from sqlalchemy import select, desc
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.app.modules.market_risk.expected_shortfall.models import (

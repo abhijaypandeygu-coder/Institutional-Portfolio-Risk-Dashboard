@@ -4,7 +4,7 @@ Provides real-time quote fetching, top-of-book bid/ask spreads, market depth sim
 ticker search, and historical timeseries using yfinance.
 """
 import asyncio
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timezone
 from decimal import Decimal
 from typing import Any, Dict, List, Optional
 import yfinance as yf
@@ -268,9 +268,8 @@ class YFinanceMarketDataAdapter:
         bids = []
         asks = []
 
-        base_qty = 1000
         # Determine tick size: ₹0.01 for Indian equities (.NS, .BO), $0.01 for US
-        is_inr = symbol_or_id.endswith(".NS") or symbol_or_id.endswith(".BO")
+        _is_inr = symbol_or_id.endswith(".NS") or symbol_or_id.endswith(".BO")
         tick_size = 0.01
 
         # Realistic distribution per level (like official exchange book: non-pyramidal quantities)

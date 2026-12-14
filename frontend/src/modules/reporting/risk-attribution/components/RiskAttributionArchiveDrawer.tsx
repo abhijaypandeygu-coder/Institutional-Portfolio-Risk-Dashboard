@@ -1,15 +1,5 @@
 import React, { useState } from 'react';
-import {
-  X,
-  Download,
-  CheckCircle2,
-  AlertTriangle,
-  FileText,
-  FileSpreadsheet,
-  Globe,
-  Clock,
-  ShieldCheck,
-} from 'lucide-react';
+import { X, Download, CheckCircle2, AlertTriangle, FileText, FileSpreadsheet, Globe, ShieldCheck } from 'lucide-react';
 import {
   RiskAttributionRunSummary,
   AttributionArtifact,

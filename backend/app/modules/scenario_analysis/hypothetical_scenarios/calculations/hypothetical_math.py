@@ -45,10 +45,9 @@ Implements:
 """
 
 from decimal import Decimal, ROUND_HALF_UP
-from typing import List, Dict, Optional, Tuple, Any
+from typing import Dict, Tuple, Any
 import math
 import numpy as np
-from scipy import linalg
 
 
 def to_decimal(val: Any) -> Decimal:

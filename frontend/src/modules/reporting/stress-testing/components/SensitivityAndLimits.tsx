@@ -1,11 +1,5 @@
 import React from 'react';
-import {
-  Sliders,
-  AlertOctagon,
-  Scale,
-  CheckCircle2,
-  AlertTriangle,
-} from 'lucide-react';
+import { Sliders, AlertOctagon, CheckCircle2, AlertTriangle } from 'lucide-react';
 import {
   SensitivityItem,
   LimitImplication,

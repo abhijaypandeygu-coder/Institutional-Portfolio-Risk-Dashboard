@@ -9,35 +9,18 @@ Coordinates:
 6. Correlation regime detection, structural break detection, and alert publishing
 """
 
-from datetime import date, datetime, timezone, timedelta
+from datetime import date, timedelta
 from decimal import Decimal
 import hashlib
 import json
 import math
 from typing import List, Dict, Any, Optional, Tuple
 import numpy as np
-from sqlalchemy import select, and_, desc
+from sqlalchemy import select, and_
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from backend.app.modules.factor_risk.factor_correlation.models import (
-    FactorCorrelationConfig,
-    FactorCorrelationRun,
-    FactorCorrelationPair,
-    FactorCorrelationMatrixSnapshot,
-    FactorCovarianceConfig,
-    FactorCovarianceSnapshot,
-    RollingFactorCorrelation,
-    FactorRegimeAlert,
-    FactorCorrelationMethod,
-    FactorCovarianceMethod,
-    MissingDataPolicy,
-    CorrelationRelationshipClassification,
-    CorrelationStabilityCategory,
-    CorrelationRegimeStatus,
-    RegimeAlertSeverity,
-    RegimeAlertStatus,
-)
+from backend.app.modules.factor_risk.factor_correlation.models import FactorCorrelationConfig, FactorCorrelationRun, FactorCorrelationPair, FactorCorrelationMatrixSnapshot, FactorCovarianceSnapshot, RollingFactorCorrelation, FactorRegimeAlert, FactorCorrelationMethod, CorrelationRelationshipClassification, CorrelationStabilityCategory, RegimeAlertSeverity, RegimeAlertStatus
 from backend.app.modules.factor_risk.factor_correlation.schemas import (
     FactorCorrelationConfigCreate,
     FactorCorrelationCalculateRequest,
@@ -54,11 +37,7 @@ from backend.app.modules.factor_risk.factor_correlation.calculations.factor_corr
     compute_rolling_factor_relationships,
     evaluate_correlation_regimes,
 )
-from backend.app.modules.factor_risk.factor_definition.models import (
-    FactorModel,
-    FactorModelVersion,
-    FactorLifecycleStatus,
-)
+from backend.app.modules.factor_risk.factor_definition.models import FactorModelVersion, FactorLifecycleStatus
 from backend.app.modules.factor_risk.factor_exposure.models import (
     FactorReturnObservation,
     FactorReturnSeries,
@@ -360,7 +339,7 @@ class FactorCorrelationService:
         Guarantees Sigma_F == D * P_F * D consistency and spectral PSD validation.
         """
         # Align returns
-        returns_mat, factor_ids, factor_codes, dates = await self._resolve_and_align_factor_returns(
+        returns_mat, _, factor_codes, dates = await self._resolve_and_align_factor_returns(
             factor_model_version_id=req.factor_model_version_id,
             as_of_date=req.as_of_date,
             lookback_days=req.estimation_window,
@@ -531,7 +510,7 @@ class FactorCorrelationService:
     async def evaluate_regimes(
         self, req: FactorRegimeEvaluateRequest
     ) -> Dict[str, Any]:
-        returns_mat, factor_ids, factor_codes, dates = await self._resolve_and_align_factor_returns(
+        returns_mat, _, factor_codes, dates = await self._resolve_and_align_factor_returns(
             factor_model_version_id=req.factor_model_version_id,
             as_of_date=req.as_of_date,
             lookback_days=req.window_length * 3,

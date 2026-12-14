@@ -21,7 +21,7 @@ Validates:
    - POST /api/v1/dashboard/correlation/investigations
 """
 
-from datetime import datetime, date, timedelta, timezone
+from datetime import datetime, date, timedelta
 from decimal import Decimal
 import uuid
 import pytest
@@ -29,32 +29,8 @@ from httpx import AsyncClient, ASGITransport
 
 from backend.app.core.database import AsyncSessionLocal, init_db
 from backend.app.main import app
-from backend.app.modules.dashboard_visualization.correlation_dashboard.services.correlation_dashboard_service import (
-    CorrelationDashboardService,
-    CorrelationUniverseService,
-    CorrelationMatrixPresentationService,
-    CorrelationClusterPresentationService,
-    CorrelationOutlierService,
-    CorrelationPairDetailService,
-    CorrelationPreferenceAndInvestigationService,
-)
-from backend.app.modules.dashboard_visualization.correlation_dashboard.schemas import (
-    UniverseType,
-    SamplingFrequency,
-    CorrelationEstimatorType,
-    MatrixSortOrder,
-    ClusteringMethod,
-    HierarchicalLinkage,
-    OutlierDetectionReason,
-    UniverseResolveRequest,
-    CorrelationMatrixViewRequest,
-    MatrixComparisonRequest,
-    CorrelationClusteringRequest,
-    CorrelationOutliersRequest,
-    CorrelationDashboardPreferenceCreate,
-    CorrelationSavedUniverseCreate,
-    CorrelationInvestigationCreate,
-)
+from backend.app.modules.dashboard_visualization.correlation_dashboard.services.correlation_dashboard_service import CorrelationDashboardService
+from backend.app.modules.dashboard_visualization.correlation_dashboard.schemas import UniverseType, CorrelationEstimatorType, MatrixSortOrder, ClusteringMethod, HierarchicalLinkage, UniverseResolveRequest, CorrelationMatrixViewRequest, MatrixComparisonRequest, CorrelationClusteringRequest, CorrelationOutliersRequest
 from backend.app.modules.instrument_reference_data.instrument_master.models import Instrument
 from backend.app.modules.instrument_reference_data.price_reference.models import (
     PriceReferenceObservation,

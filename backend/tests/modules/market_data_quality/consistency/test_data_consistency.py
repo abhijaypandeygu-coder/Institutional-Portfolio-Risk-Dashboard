@@ -17,14 +17,7 @@ from httpx import AsyncClient, ASGITransport
 from backend.app.main import app
 from backend.app.core.database import AsyncSessionLocal, init_db
 from backend.app.modules.market_data_quality.consistency.service import DataConsistencyService
-from backend.app.modules.market_data_quality.consistency.schemas import (
-    ObservationComparisonInput,
-    CrossFeedCompareRequest,
-    OHLCFieldValidationInput,
-    QuoteFieldValidationInput,
-    SourcePrecedenceRuleCreate,
-    ConflictResolutionActionRequest,
-)
+from backend.app.modules.market_data_quality.consistency.schemas import ObservationComparisonInput, CrossFeedCompareRequest, OHLCFieldValidationInput, QuoteFieldValidationInput, SourcePrecedenceRuleCreate
 from backend.app.modules.market_data_quality.consistency.conflicts.repository import ConsistencyRepository
 
 

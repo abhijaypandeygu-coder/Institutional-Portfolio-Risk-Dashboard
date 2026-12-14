@@ -3,52 +3,16 @@ Core business logic and evaluation pipeline for M11.06 — Breach Detection.
 """
 
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime
 from decimal import Decimal
-from typing import Optional, List, Dict, Any, Tuple
+from typing import Optional, List, Dict
 
-from backend.app.modules.risk_limits.breach_detection.models.breach_detection_models import (
-    BreachEvaluation,
-    BreachEpisode,
-    BreachObservation,
-    BreachEvent,
-    BreachDetectionRule,
-    BreachDetectionRuleVersion,
-    BreachEventLink,
-    BreachAuditEvent,
-)
+from backend.app.modules.risk_limits.breach_detection.models.breach_detection_models import BreachEvaluation, BreachEpisode, BreachObservation, BreachEvent, BreachDetectionRule, BreachDetectionRuleVersion, BreachAuditEvent
 from backend.app.modules.risk_limits.breach_detection.repositories.breach_detection_repository import (
     BreachDetectionRepository,
 )
-from backend.app.modules.risk_limits.breach_detection.schemas.breach_detection_schemas import (
-    RiskMetricInput,
-    DetectionRuleCreate,
-    DetectionRuleApprovalRequest,
-)
-from backend.app.modules.risk_limits.breach_detection.calculations.breach_detection_math import (
-    to_decimal,
-    evaluate_boundary_violation,
-    calculate_utilization_and_magnitude,
-    check_input_freshness,
-    classify_breach_severity,
-    evaluate_persistence,
-    check_recovery_hysteresis,
-    THRESHOLD_TYPE_MAX,
-    THRESHOLD_TYPE_MIN,
-    STATUS_WITHIN_LIMIT,
-    STATUS_WARNING,
-    STATUS_HARD_BREACH,
-    STATUS_PERSISTENT_BREACH,
-    STATUS_RECOVERY_PENDING,
-    STATUS_RECOVERED,
-    STATUS_STALE_INPUT,
-    STATUS_INVALID_INPUT,
-    STATUS_LIMIT_UNAVAILABLE,
-    SEVERITY_LOW,
-    SEVERITY_MEDIUM,
-    SEVERITY_HIGH,
-    SEVERITY_CRITICAL,
-)
+from backend.app.modules.risk_limits.breach_detection.schemas.breach_detection_schemas import RiskMetricInput, DetectionRuleCreate
+from backend.app.modules.risk_limits.breach_detection.calculations.breach_detection_math import to_decimal, evaluate_boundary_violation, calculate_utilization_and_magnitude, check_input_freshness, classify_breach_severity, evaluate_persistence, check_recovery_hysteresis, THRESHOLD_TYPE_MAX, THRESHOLD_TYPE_MIN, STATUS_WITHIN_LIMIT, STATUS_WARNING, STATUS_HARD_BREACH, STATUS_STALE_INPUT, STATUS_INVALID_INPUT, STATUS_LIMIT_UNAVAILABLE, SEVERITY_LOW, SEVERITY_MEDIUM, SEVERITY_HIGH, SEVERITY_CRITICAL
 
 
 class BreachDetectionService:
@@ -88,7 +52,7 @@ class BreachDetectionService:
             created_at=now,
         )
 
-        created_rule = await self.repo.create_rule(rule)
+        await self.repo.create_rule(rule)
 
         # Create version 1 record
         ver_id = f"rlv_{uuid.uuid4().hex[:12]}"
@@ -174,7 +138,7 @@ class BreachDetectionService:
             return await self.repo.create_evaluation(evaluation)
 
         # Freshness Check
-        is_fresh, age_sec = check_input_freshness(
+        is_fresh, _ = check_input_freshness(
             metric.metric_timestamp, now, max_permitted_age_seconds=max_permitted_age_seconds
         )
         if not is_fresh or metric.input_quality_status.upper() == "STALE":
@@ -421,7 +385,7 @@ class BreachDetectionService:
             obs_history = [(o.metric_timestamp, o.comparison_result == "VIOLATING") for o in existing_obs]
             obs_history.append((metric.metric_timestamp, is_hard_violation))
 
-            is_persistent, pers_status = evaluate_persistence(
+            is_persistent, _ = evaluate_persistence(
                 observations=obs_history,
                 first_violation_at=active_episode.first_violation_at,
                 current_time=now,

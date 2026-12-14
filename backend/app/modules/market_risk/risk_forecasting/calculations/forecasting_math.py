@@ -9,14 +9,11 @@ Vectorized implementations of:
 6. Walk-Forward Simulation and Diebold-Mariano Loss Differential Comparison
 """
 import math
-from typing import List, Dict, Any, Tuple, Optional
+from typing import Dict, Any, Optional
 import numpy as np
 from scipy.optimize import minimize
 
-from backend.app.modules.market_risk.risk_forecasting.models import (
-    ForecastModelType,
-    ForecastStatus,
-)
+from backend.app.modules.market_risk.risk_forecasting.models import ForecastStatus
 
 
 def forecast_rolling_historical_variance(
@@ -248,7 +245,6 @@ def fit_and_forecast_garch_1_1(
     # Multi-step forecasting path
     # h_{t+k|t} = V_L + (alpha + beta)^{k-1} * (h_{t+1|t} - V_L)
     path_vars = []
-    curr_h = one_step_var
     for k in range(1, horizon + 1):
         if k == 1:
             step_v = one_step_var

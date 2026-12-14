@@ -3,19 +3,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.app.core.database import get_db
-from backend.app.modules.infrastructure_platform.backend_api.schemas.common_schemas import (
-    SingleResourceResponse,
-    PaginatedCollectionResponse,
-    APIResponseMeta,
-)
-from backend.app.modules.infrastructure_platform.backend_api.router.core_router import create_meta
-from backend.app.modules.infrastructure_platform.database_infrastructure.schemas.db_schemas import (
-    DatabaseHealthSummary,
-    PartitionMetadataResponse,
-    BackupCreateRequest,
-    BackupRecordResponse,
-    QueryBaselineResponse,
-)
+from backend.app.modules.infrastructure_platform.database_infrastructure.schemas.db_schemas import DatabaseHealthSummary, PartitionMetadataResponse, BackupCreateRequest, BackupRecordResponse
 from backend.app.modules.infrastructure_platform.database_infrastructure.services.database_service import (
     DatabaseInfrastructureService,
 )

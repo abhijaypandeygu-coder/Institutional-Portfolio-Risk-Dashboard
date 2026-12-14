@@ -1,18 +1,12 @@
 """Service layer for M05.03 - Position Valuation."""
 import uuid
-from datetime import datetime, date
+from datetime import datetime
 from decimal import Decimal
-from typing import Optional, List, Dict, Any
+from typing import Optional, List, Dict
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.app.modules.portfolio_management.portfolio_creation.repositories.repository import PortfolioRepository as PortfolioMetaRepo
-from backend.app.modules.portfolio_management.position_management.models import (
-    PositionBook,
-    PositionSnapshot,
-    PositionSide,
-    PositionStatus,
-    PositionEventType,
-)
+from backend.app.modules.portfolio_management.position_management.models import PositionSide
 from backend.app.modules.portfolio_management.position_management.repositories.repository import PositionRepository
 from backend.app.modules.portfolio_management.position_valuation.models import (
     CostBasisLot,

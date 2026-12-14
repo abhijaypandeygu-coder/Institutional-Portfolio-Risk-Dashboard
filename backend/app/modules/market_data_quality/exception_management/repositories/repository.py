@@ -3,33 +3,12 @@ Repositories for M03.08 Exception Management entities.
 Provides atomic transactions, indexed lookups, and audit event logging.
 """
 from datetime import datetime, timezone
-from typing import Optional, List, Dict, Any, Tuple
-from sqlalchemy import select, update, func, and_, desc
+from typing import Optional, List, Dict, Any
+from sqlalchemy import select, func, desc
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from backend.app.modules.market_data_quality.exception_management.models import (
-    ExceptionRecord,
-    ExceptionObservation,
-    ExceptionFinding,
-    QuarantineRecord,
-    RejectionRecord,
-    CorrectionProposal,
-    CorrectionFieldChange,
-    CorrectionApproval,
-    ReplayRequest,
-    ReplayRecordResult,
-    ExceptionNote,
-    ExceptionAuditEvent,
-    ExceptionReasonCode,
-    ExceptionPolicy,
-    compute_payload_hash,
-)
-from backend.app.modules.market_data_quality.exception_management.state_machine.transitions import (
-    WorkflowStatus,
-    RecordDisposition,
-    ApprovalStatus,
-    ReplayStatus,
-)
+from backend.app.modules.market_data_quality.exception_management.models import ExceptionRecord, ExceptionObservation, ExceptionFinding, QuarantineRecord, RejectionRecord, CorrectionProposal, ReplayRequest, ReplayRecordResult, ExceptionNote, ExceptionAuditEvent, ExceptionReasonCode
+from backend.app.modules.market_data_quality.exception_management.state_machine.transitions import WorkflowStatus, ReplayStatus
 
 
 def utc_now() -> datetime:

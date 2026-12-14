@@ -3,23 +3,12 @@ M08.01 Factor Definition Repository Layer.
 Handles CRUD and persistence operations for factor definitions, versions,
 characteristics, factor models, and pinned memberships.
 """
-from datetime import date, datetime
 from typing import List, Optional
 from sqlalchemy import select, desc, and_
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from backend.app.modules.factor_risk.factor_definition.models import (
-    FactorDefinition,
-    FactorDefinitionVersion,
-    FactorCharacteristic,
-    FactorModel,
-    FactorModelVersion,
-    FactorModelMembership,
-    FactorFamily,
-    MarketScope,
-    FactorLifecycleStatus,
-)
+from backend.app.modules.factor_risk.factor_definition.models import FactorDefinition, FactorDefinitionVersion, FactorModel, FactorModelVersion, FactorFamily, MarketScope, FactorLifecycleStatus
 
 
 class FactorDefinitionRepository:

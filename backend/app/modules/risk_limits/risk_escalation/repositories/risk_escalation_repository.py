@@ -2,35 +2,12 @@
 Repository layer for M11.08 Risk Escalation.
 """
 
-from datetime import datetime, timezone
-from decimal import Decimal
 from typing import Optional, List, Dict, Any
-from sqlalchemy import select, update, func, and_, or_, desc
+from sqlalchemy import select, func, desc
 from sqlalchemy.orm import selectinload
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from backend.app.modules.risk_limits.risk_escalation.models.risk_escalation_models import (
-    RiskBreachWorkflow,
-    RiskBreachAcknowledgement,
-    RiskBreachAssignment,
-    RiskEscalationPolicy,
-    RiskEscalationPolicyVersion,
-    RiskEscalationLevel,
-    RiskEscalationEvent,
-    RiskResolutionPlan,
-    RiskResolutionAction,
-    RiskMitigationUpdate,
-    RiskMitigationEvidence,
-    RiskBreachLifecycleEvent,
-    RiskBreachClosureRequest,
-    RiskBreachClosureRecord,
-    RiskBreachReopenEvent,
-    RiskWorkflowSLAInstance,
-    RiskWorkflowSLAPause,
-    RiskEscalationNotification,
-    RiskEscalationAuditLog,
-    RiskWorkflowIdempotencyKey,
-)
+from backend.app.modules.risk_limits.risk_escalation.models.risk_escalation_models import RiskBreachWorkflow, RiskBreachAcknowledgement, RiskBreachAssignment, RiskEscalationPolicy, RiskEscalationPolicyVersion, RiskEscalationEvent, RiskResolutionPlan, RiskResolutionAction, RiskMitigationUpdate, RiskMitigationEvidence, RiskBreachLifecycleEvent, RiskBreachClosureRequest, RiskBreachClosureRecord, RiskBreachReopenEvent, RiskWorkflowSLAInstance, RiskWorkflowSLAPause, RiskEscalationNotification, RiskEscalationAuditLog, RiskWorkflowIdempotencyKey
 
 
 class RiskEscalationRepository:

@@ -28,35 +28,15 @@ Verifies:
    - Acknowledge breach through API.
 """
 
-from datetime import date, datetime, timedelta
+from datetime import date
 from decimal import Decimal
-import math
 import uuid
-import numpy as np
 import pytest
 from httpx import AsyncClient, ASGITransport
 
 from backend.app.main import app
-from backend.app.core.database import Base, engine, get_db, init_db, AsyncSessionLocal
-from backend.app.modules.factor_risk.factor_monitoring.calculations.monitoring_math import (
-    compute_factor_exposure_drift,
-    decompose_exposure_drift_holdings_vs_loadings,
-    compute_exposure_based_concentration,
-    compute_risk_contribution_based_concentration,
-    evaluate_threshold_metric,
-    compute_monitoring_trend_statistics,
-)
-from backend.app.modules.factor_risk.factor_monitoring.models import (
-    MonitoringScope,
-    EvaluationFrequency,
-    DriftReferenceType,
-    DriftClassification,
-    ConcentrationStatus,
-    ThresholdMetricType,
-    ThresholdEvaluationStatus,
-    BreachSeverity,
-    BreachStatus,
-)
+from backend.app.core.database import init_db, AsyncSessionLocal
+from backend.app.modules.factor_risk.factor_monitoring.calculations.monitoring_math import compute_factor_exposure_drift, decompose_exposure_drift_holdings_vs_loadings, compute_exposure_based_concentration, evaluate_threshold_metric
 from backend.app.modules.factor_risk.factor_definition.models import (
     FactorModel,
     FactorModelVersion,
@@ -69,11 +49,7 @@ from backend.app.modules.factor_risk.factor_definition.models import (
     FactorType,
     ConstructionType,
 )
-from backend.app.modules.factor_risk.factor_exposure.models import (
-    PortfolioFactorExposureSnapshot,
-    FactorReturnObservation,
-    FactorReturnSeries,
-)
+from backend.app.modules.factor_risk.factor_exposure.models import PortfolioFactorExposureSnapshot
 from backend.app.modules.portfolio_management.portfolio_creation.models import Portfolio
 
 
@@ -355,20 +331,7 @@ async def test_factor_monitoring_api_lifecycle():
 
         load_run_id = str(uuid.uuid4())
         cfg_exposure_id = str(uuid.uuid4())
-        from backend.app.modules.factor_risk.factor_exposure.models import (
-            FactorExposureEstimationConfig,
-            FactorLoadingRun,
-            WeightingBasis,
-            TiltClassification,
-            LoadingQualityStatus,
-            RestatementStatus,
-            EstimationMethod,
-            DependentReturnBasis,
-            ReturnType,
-            CorporateActionBasis,
-            StandardErrorMethod,
-            RunStatus,
-        )
+        from backend.app.modules.factor_risk.factor_exposure.models import FactorExposureEstimationConfig, FactorLoadingRun, WeightingBasis, TiltClassification, EstimationMethod, RunStatus
         exp_cfg = FactorExposureEstimationConfig(
             config_id=cfg_exposure_id,
             config_code=f"EXP_CFG_{uuid.uuid4().hex[:6]}",
@@ -497,7 +460,7 @@ async def test_factor_monitoring_api_lifecycle():
         }
         resp = await client.post("/api/v1/factor-monitoring/threshold-policies", json=policy_payload)
         assert resp.status_code == 201, resp.text
-        policy_data = resp.json()
+        resp.json()
 
         # Step 4: Create Monitoring Config
         config_payload = {

@@ -1,7 +1,7 @@
 """M09 Fixed-Income Pricing, Clean/Dirty Price, Accrued Interest & Duration/Convexity."""
 from datetime import date
 import math
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict
 
 
 def day_count_fraction(start: date, end: date, convention: str = "ACT/ACT") -> float:

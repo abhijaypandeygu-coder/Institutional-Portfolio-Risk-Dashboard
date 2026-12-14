@@ -16,10 +16,8 @@ Provides pure, mathematically correct, auditable routines for:
    - Cross-Sectional Residual Dependence (mean absolute correlation, matrix rank)
    - Aggregate Model Misspecification Status
 """
-from datetime import date
-from decimal import Decimal
 import math
-from typing import List, Dict, Any, Optional, Tuple
+from typing import List, Dict, Any
 import numpy as np
 import scipy.stats as stats
 
@@ -71,7 +69,7 @@ def compute_residual_volatility(
 
     ew_mean = float(np.sum(ew_weights * r))
     ew_var_period = float(np.sum(ew_weights * ((r - ew_mean) ** 2)))
-    ew_vol_period = math.sqrt(max(0.0, ew_var_period))
+    math.sqrt(max(0.0, ew_var_period))
     ew_vol_ann = math.sqrt(max(0.0, ew_var_period * annualization_factor))
     effective_sample_size = float(1.0 / np.sum(ew_weights ** 2))
 
@@ -459,7 +457,7 @@ def evaluate_residual_diagnostics(
     if len(sq_r) > 5 and np.var(sq_r) > 1e-12:
         y_arch = sq_r[1:]
         x_arch = sq_r[:-1]
-        slope, intercept, r_value, p_val_arch, std_err = stats.linregress(x_arch, y_arch)
+        _, _, r_value, _, _ = stats.linregress(x_arch, y_arch)
         arch_lm_stat = float((N - 1) * (r_value ** 2))
         arch_lm_p_val = float(1.0 - stats.chi2.cdf(arch_lm_stat, df=1))
     else:

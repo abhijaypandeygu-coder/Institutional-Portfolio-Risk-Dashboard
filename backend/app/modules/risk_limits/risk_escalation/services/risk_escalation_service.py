@@ -2,62 +2,17 @@
 Service layer for M11.08 Risk Escalation.
 """
 
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta
 from decimal import Decimal
 import uuid
-from typing import Optional, List, Dict, Any
+from typing import Optional
 from fastapi import HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from backend.app.modules.risk_limits.risk_escalation.calculations.risk_escalation_math import (
-    calculate_acknowledgement_time,
-    calculate_mitigation_time,
-    calculate_resolution_time,
-    calculate_sla_compliance_rate,
-    calculate_reopening_rate,
-    calculate_escalation_frequency,
-    is_sla_breached,
-)
-from backend.app.modules.risk_limits.risk_escalation.models.risk_escalation_models import (
-    RiskBreachWorkflow,
-    RiskBreachAcknowledgement,
-    RiskBreachAssignment,
-    RiskEscalationPolicy,
-    RiskEscalationPolicyVersion,
-    RiskEscalationLevel,
-    RiskEscalationEvent,
-    RiskResolutionPlan,
-    RiskResolutionAction,
-    RiskMitigationUpdate,
-    RiskMitigationEvidence,
-    RiskBreachLifecycleEvent,
-    RiskBreachClosureRequest,
-    RiskBreachClosureRecord,
-    RiskBreachReopenEvent,
-    RiskWorkflowSLAInstance,
-    RiskWorkflowSLAPause,
-    RiskEscalationNotification,
-    RiskEscalationAuditLog,
-)
+from backend.app.modules.risk_limits.risk_escalation.calculations.risk_escalation_math import calculate_sla_compliance_rate, calculate_reopening_rate, calculate_escalation_frequency
+from backend.app.modules.risk_limits.risk_escalation.models.risk_escalation_models import RiskBreachWorkflow, RiskBreachAcknowledgement, RiskBreachAssignment, RiskEscalationEvent, RiskResolutionPlan, RiskResolutionAction, RiskMitigationUpdate, RiskMitigationEvidence, RiskBreachLifecycleEvent, RiskBreachClosureRequest, RiskBreachClosureRecord, RiskBreachReopenEvent, RiskWorkflowSLAInstance, RiskEscalationNotification
 from backend.app.modules.risk_limits.risk_escalation.repositories.risk_escalation_repository import RiskEscalationRepository
-from backend.app.modules.risk_limits.risk_escalation.schemas.risk_escalation_schemas import (
-    RiskWorkflowCreateInput,
-    BreachAcknowledgeInput,
-    BreachAssignInput,
-    ManualEscalateInput,
-    ResolutionPlanCreateInput,
-    ResolutionActionProgressInput,
-    MitigationEvidenceInput,
-    BreachTransitionInput,
-    ClosureRequestInput,
-    ClosureApproveInput,
-    ClosureRejectInput,
-    BreachReopenInput,
-    SLAPauseInput,
-    SLAResumeInput,
-    RiskEscalationPolicyCreateInput,
-    EscalationDashboardSummary,
-)
+from backend.app.modules.risk_limits.risk_escalation.schemas.risk_escalation_schemas import RiskWorkflowCreateInput, BreachAcknowledgeInput, BreachAssignInput, ResolutionPlanCreateInput, ResolutionActionProgressInput, MitigationEvidenceInput, ClosureRequestInput, ClosureApproveInput, BreachReopenInput, EscalationDashboardSummary
 
 
 def utc_now() -> datetime:

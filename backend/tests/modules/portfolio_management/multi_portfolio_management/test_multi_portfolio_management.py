@@ -6,7 +6,7 @@ and shared setting inheritance & overrides.
 """
 
 import pytest
-from datetime import datetime, timedelta
+from datetime import datetime
 from decimal import Decimal
 from httpx import AsyncClient, ASGITransport
 from backend.app.main import app
@@ -143,7 +143,7 @@ async def test_cross_portfolio_consolidation_and_analytical_netting():
         # 2. Record Positions in M05.02:
         # P1 is Long 1000 shares of AAPL
         # P2 is Short 400 shares of AAPL
-        now = datetime.utcnow()
+        datetime.utcnow()
         await client.post(
             "/api/v1/positions/events",
             json={

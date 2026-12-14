@@ -3,25 +3,12 @@ FastAPI router for M14.02 — Portfolio Performance Reports.
 Mounted under /api/v1/reports/performance.
 """
 
-from typing import List, Optional
-from datetime import date
+from typing import List
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.app.core.database import get_db
-from backend.app.modules.reporting_attribution_audit.portfolio_performance.schemas.performance_report_schemas import (
-    PerformanceReportConfigCreate,
-    PerformanceReportConfigUpdate,
-    PerformanceReportConfigResponse,
-    PerformanceReportGenerateRequest,
-    CanonicalPerformanceReport,
-    PerformanceReportRunResponse,
-    PerformanceIntegrityVerificationResponse,
-    ReturnObservationSchema,
-    PnLComponentSchema,
-    BenchmarkObservationSchema,
-    PerformanceCaveatSchema,
-)
+from backend.app.modules.reporting_attribution_audit.portfolio_performance.schemas.performance_report_schemas import PerformanceReportConfigCreate, PerformanceReportConfigResponse, PerformanceReportGenerateRequest, CanonicalPerformanceReport, PerformanceReportRunResponse, PerformanceIntegrityVerificationResponse, ReturnObservationSchema, PnLComponentSchema, BenchmarkObservationSchema, PerformanceCaveatSchema
 from backend.app.modules.reporting_attribution_audit.portfolio_performance.services.performance_report_service import (
     PortfolioPerformanceReportService,
 )

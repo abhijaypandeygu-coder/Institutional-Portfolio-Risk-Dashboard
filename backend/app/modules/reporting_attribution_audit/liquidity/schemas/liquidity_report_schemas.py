@@ -1,7 +1,7 @@
 """Pydantic schemas and contracts for M14.05 Liquidity Reports."""
 
 from datetime import datetime
-from typing import List, Optional, Dict, Any
+from typing import List, Optional, Dict
 from pydantic import BaseModel, Field
 
 from backend.app.modules.reporting_attribution_audit.liquidity.models.liquidity_report_models import (

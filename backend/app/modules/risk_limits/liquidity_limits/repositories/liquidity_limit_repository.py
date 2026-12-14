@@ -4,7 +4,7 @@ Provides async database CRUD operations and audit logging.
 """
 
 from typing import List, Optional
-from sqlalchemy import select, or_
+from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 from sqlalchemy.ext.asyncio import AsyncSession
 

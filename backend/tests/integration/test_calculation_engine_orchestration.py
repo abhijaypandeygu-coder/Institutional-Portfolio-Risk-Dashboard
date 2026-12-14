@@ -17,11 +17,7 @@ from backend.app.modules.calculation_engine.determinism import (
     simulate_correlated_normal_paths,
 )
 from backend.app.modules.calculation_engine.lifecycle import validate_transition
-from backend.app.modules.calculation_engine.models import (
-    CalculationDependencyEdge,
-    CalculationStatus,
-    ExecutionMode,
-)
+from backend.app.modules.calculation_engine.models import CalculationStatus
 from backend.app.modules.calculation_engine.numerical import (
     benchmark_workload,
     chunked_portfolio_returns,
@@ -165,7 +161,7 @@ async def test_orchestration_idempotency_snapshots_and_invalidation(db_session: 
 
     # Complete unrelated run
     await CalculationEngineService.start_run(db_session, r_unrel.run_id)
-    snap_unrel = await CalculationEngineService.complete_run(
+    await CalculationEngineService.complete_run(
         db_session,
         r_unrel.run_id,
         CalculationRunCompleteRequest(outputs_summary={"nav": 500000.0}),

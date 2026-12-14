@@ -8,15 +8,7 @@ from sqlalchemy import select, and_, or_, desc
 from sqlalchemy.orm import selectinload
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from backend.app.modules.risk_limits.position_limits.models.position_limit_models import (
-    PositionLimitConfiguration,
-    PositionLimitProfile,
-    PositionLimitAssignment,
-    PositionLimitEvaluation,
-    PositionLimitEvaluationResult,
-    PositionLimitBreachEvent,
-    PositionLimitAuditLog,
-)
+from backend.app.modules.risk_limits.position_limits.models.position_limit_models import PositionLimitConfiguration, PositionLimitProfile, PositionLimitAssignment, PositionLimitEvaluation, PositionLimitBreachEvent, PositionLimitAuditLog
 
 
 class PositionLimitRepository:

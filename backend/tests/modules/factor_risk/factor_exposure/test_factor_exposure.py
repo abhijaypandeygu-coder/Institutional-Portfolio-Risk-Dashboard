@@ -37,13 +37,7 @@ from httpx import AsyncClient, ASGITransport
 
 from backend.app.main import app
 from backend.app.core.database import init_db
-from backend.app.modules.factor_risk.factor_exposure.calculations.exposure_math import (
-    estimate_multifactor_loadings,
-    compute_standardized_loading,
-    compute_cross_sectional_zscores,
-    aggregate_portfolio_factor_exposure,
-    decompose_exposure_change,
-)
+from backend.app.modules.factor_risk.factor_exposure.calculations.exposure_math import estimate_multifactor_loadings, aggregate_portfolio_factor_exposure, decompose_exposure_change
 from backend.app.modules.factor_risk.factor_exposure.models import (
     EstimationMethod,
     StandardErrorMethod,

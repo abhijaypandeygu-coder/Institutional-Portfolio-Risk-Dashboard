@@ -6,11 +6,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker
 
 from backend.app.core.database import Base
-from backend.app.modules.portfolio_management.accounting_ledger.models import (
-    AccountingPosition,
-    CashAccountBalance,
-    RealizedPnlRecord,
-)
+from backend.app.modules.portfolio_management.accounting_ledger.models import AccountingPosition, RealizedPnlRecord
 from backend.app.modules.portfolio_management.accounting_ledger.service import (
     AuthoritativeAccountingService,
 )

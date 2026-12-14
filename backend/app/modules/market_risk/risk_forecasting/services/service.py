@@ -10,33 +10,10 @@ import math
 import uuid
 from typing import List, Dict, Any, Optional, Tuple
 import numpy as np
-from sqlalchemy import select, desc
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from backend.app.modules.market_risk.risk_forecasting.models import (
-    RiskForecastCalculationRun,
-    VolatilityForecastResult,
-    RiskForecastEvaluationResult,
-    RiskForecastModelComparison,
-    RiskForecastMonitoringEvent,
-    ForecastModelType,
-    ForecastCalculationScope,
-    ForecastTargetMeasure,
-    RealizedVarianceProxyType,
-    ForecastStatus,
-    EvaluationStatus,
-    MonitoringEventType,
-)
-from backend.app.modules.market_risk.risk_forecasting.schemas import (
-    VolatilityForecastRequest,
-    VolatilityForecastResponse,
-    ForecastStepPoint,
-    ForecastEvaluationItem,
-    ModelComparisonRequest,
-    ModelComparisonResponse,
-    ModelComparisonSummary,
-    MonitoringEventResponse,
-)
+from backend.app.modules.market_risk.risk_forecasting.models import RiskForecastCalculationRun, VolatilityForecastResult, RiskForecastEvaluationResult, RiskForecastModelComparison, RiskForecastMonitoringEvent, ForecastModelType, ForecastCalculationScope, RealizedVarianceProxyType, ForecastStatus, EvaluationStatus, MonitoringEventType
+from backend.app.modules.market_risk.risk_forecasting.schemas import VolatilityForecastRequest, VolatilityForecastResponse, ForecastStepPoint, ForecastEvaluationItem, ModelComparisonRequest, ModelComparisonResponse, ModelComparisonSummary
 from backend.app.modules.market_risk.risk_forecasting.calculations.forecasting_math import (
     forecast_rolling_historical_variance,
     forecast_ewma_variance,
@@ -57,9 +34,6 @@ from backend.app.modules.market_risk.historical_volatility.models import (
 )
 from backend.app.modules.market_risk.historical_volatility.calculations.volatility_math import (
     calculate_return,
-)
-from backend.app.modules.portfolio_management.portfolio_history.models import (
-    PortfolioBookSnapshot,
 )
 
 

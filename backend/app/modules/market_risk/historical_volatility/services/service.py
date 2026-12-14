@@ -3,30 +3,14 @@ Module M07.01: Historical Volatility Service.
 Orchestrates price series retrieval, return series generation, rolling standard deviation,
 annualization, window comparison, trend evaluation, and intraday suitability checks.
 """
-from datetime import datetime, timezone, date, timedelta
+from datetime import datetime, timezone, date
 from decimal import Decimal, ROUND_HALF_UP
 import math
-from typing import List, Optional, Tuple, Dict, Any
-from sqlalchemy import select, and_, desc
+from typing import List, Optional, Tuple, Dict
+from sqlalchemy import select, and_
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from backend.app.modules.market_risk.historical_volatility.models import (
-    VolatilityScopeType,
-    ReturnType,
-    ReturnFrequency,
-    PriceSourceType,
-    PriceMeasure,
-    CorporateActionAdjustmentPolicy,
-    StatisticalEstimator,
-    VolatilityCalculationStatus,
-    VolatilityTrendClassification,
-    VolatilityWindowComparisonLabel,
-    VolatilityAnnualizationConvention,
-    HistoricalVolatilityConfig,
-    HistoricalVolatilityResult,
-    RollingVolatilityPoint,
-    VolatilityCalculationDiagnostic,
-)
+from backend.app.modules.market_risk.historical_volatility.models import VolatilityScopeType, ReturnType, ReturnFrequency, PriceSourceType, PriceMeasure, StatisticalEstimator, VolatilityCalculationStatus, VolatilityTrendClassification, VolatilityAnnualizationConvention, HistoricalVolatilityConfig, HistoricalVolatilityResult, RollingVolatilityPoint
 from backend.app.modules.market_risk.historical_volatility.schemas import (
     AnnualizationConventionCreateRequest,
     VolatilityConfigCreateRequest,
@@ -50,7 +34,7 @@ from backend.app.modules.market_risk.historical_volatility.calculations.volatili
     PRECISION_EIGHT,
     PRECISION_SIX,
 )
-from backend.app.modules.market_data_ingestion.persistence.models import MarketOHLCV, NormalizedMarketTick
+from backend.app.modules.market_data_ingestion.persistence.models import MarketOHLCV
 from backend.app.modules.instrument_reference_data.price_reference.models import PriceReferenceObservation
 from backend.app.modules.portfolio_management.portfolio_history.models import PortfolioBookSnapshot
 
@@ -242,7 +226,7 @@ class HistoricalVolatilityService:
         if obs_count < expected_obs:
             calc_status = VolatilityCalculationStatus.PARTIAL_WINDOW
 
-        mean_ret, var, std_dev = calculate_sample_variance_and_std_dev(
+        mean_ret, _, std_dev = calculate_sample_variance_and_std_dev(
             window_returns, estimator=StatisticalEstimator.SAMPLE_STD_DEV
         )
         _, ann_vol = annualize_volatility(std_dev, annual_sessions)
@@ -311,7 +295,7 @@ class HistoricalVolatilityService:
             return_points.append((dt, r))
 
         rolling_records: List[RollingVolatilityPoint] = []
-        factor, _ = annualize_volatility(Decimal("0.0"), 252)
+        _, _ = annualize_volatility(Decimal("0.0"), 252)
 
         # Rolling window across returns
         for idx in range(len(return_points)):
@@ -516,7 +500,7 @@ class HistoricalVolatilityService:
         price_source: PriceSourceType = PriceSourceType.OHLCV_BAR_CLOSE,
         as_of: Optional[date] = None,
     ) -> IntradayVolatilityResponse:
-        as_of_dt = as_of or date.today()
+        _as_of_dt = as_of or date.today()
         # Retrieve intraday bars from M02 MarketOHLCV
         stmt = select(MarketOHLCV).where(
             and_(

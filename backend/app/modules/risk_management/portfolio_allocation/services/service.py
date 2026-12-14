@@ -6,12 +6,10 @@ strategies, and sleeves using an explicitly declared NAV denominator. Reconciles
 calculates dual percentage weights, handles target allocation drift, and compares against historical snapshots.
 """
 
-import uuid
 from datetime import datetime, timezone
 from decimal import Decimal, ROUND_HALF_UP
-from typing import Optional, List, Dict, Any, Tuple
+from typing import List
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select
 
 from backend.app.modules.risk_management.portfolio_allocation.models import (
     PortfolioAllocationResult,

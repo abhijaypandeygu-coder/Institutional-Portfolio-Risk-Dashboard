@@ -1,13 +1,5 @@
 import React from 'react';
-import {
-  ShieldCheck,
-  Cpu,
-  Fingerprint,
-  TrendingUp,
-  CheckCircle2,
-  AlertTriangle,
-  Scale,
-} from 'lucide-react';
+import { ShieldCheck, Cpu, Fingerprint, CheckCircle2, AlertTriangle, Scale } from 'lucide-react';
 import {
   RiskComposition,
   ReconciliationStatusType,

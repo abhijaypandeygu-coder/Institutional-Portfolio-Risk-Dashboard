@@ -5,7 +5,7 @@ Service layer for M11.09 Pre-trade Risk Checks.
 from datetime import datetime, timedelta
 from decimal import Decimal
 import uuid
-from typing import Optional, List, Dict, Any, Tuple
+from typing import Optional, List, Dict, Any
 from fastapi import HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -17,17 +17,7 @@ from backend.app.modules.risk_limits.pretrade_risk_checks.calculations.pretrade_
     calculate_parametric_var,
     calculate_participation_rate,
 )
-from backend.app.modules.risk_limits.pretrade_risk_checks.models.pretrade_risk_models import (
-    PretradeOrderRequest,
-    PretradeOrderVersion,
-    PretradeEvaluationRun,
-    PretradeCheckResult,
-    PretradeSimulationRun,
-    PretradeRiskDecision,
-    PretradeAuthorization,
-    PretradeRiskReservation,
-    PretradeAuditLog,
-)
+from backend.app.modules.risk_limits.pretrade_risk_checks.models.pretrade_risk_models import PretradeOrderRequest, PretradeOrderVersion, PretradeEvaluationRun, PretradeCheckResult, PretradeSimulationRun, PretradeRiskDecision, PretradeAuthorization, PretradeRiskReservation
 from backend.app.modules.risk_limits.pretrade_risk_checks.repositories.pretrade_risk_repository import PretradeRiskRepository
 from backend.app.modules.risk_limits.pretrade_risk_checks.schemas.pretrade_risk_schemas import (
     ProposedOrderInput,
@@ -172,7 +162,7 @@ class PretradeRiskService:
         )
 
         # Simulate Position
-        proj_qty, direction, transition = calculate_projected_position(
+        proj_qty, _, transition = calculate_projected_position(
             curr_qty + reserved_sym_qty, payload.side, payload.quantity
         )
         proj_val = proj_qty * mkt_price

@@ -1,11 +1,5 @@
 import React, { useState } from 'react';
-import {
-  PieChart,
-  Layers,
-  ArrowRight,
-  TrendingDown,
-  Building,
-} from 'lucide-react';
+import { PieChart, TrendingDown, Building } from 'lucide-react';
 import { GroupContribution } from '../../../../types/riskAttribution';
 
 interface SectorIndustryAttributionProps {

@@ -4,7 +4,7 @@ Mounted under:
 - /api/v1/market-risk/covariance
 - /api/v1/portfolios/{portfolio_id}/risk/covariance
 """
-from typing import List, Optional
+from typing import List
 from fastapi import APIRouter, Depends, Query, Path
 from sqlalchemy.ext.asyncio import AsyncSession
 

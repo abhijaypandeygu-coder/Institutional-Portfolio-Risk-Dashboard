@@ -2,15 +2,10 @@
 FastAPI Router for M06.06 Concentration Analytics.
 """
 
-from typing import Optional, List
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.app.core.database import get_db
-from backend.app.modules.risk_management.concentration_analytics.models import (
-    ConcentrationGroupingDimension,
-    ConcentrationExposureBasis,
-)
 from backend.app.modules.risk_management.concentration_analytics.schemas import (
     ConcentrationCalculateRequest,
     ConcentrationSummaryResponse,

@@ -3,13 +3,8 @@ Module 02: Market Data Ingestion Engine - Database Models (SQLAlchemy 2.x).
 Defines persistence models for raw events, normalized ticks, OHLCV, trades,
 order book snapshots/deltas, checkpoints, and backfill jobs.
 """
-import uuid
 from datetime import datetime, timezone
-from decimal import Decimal
-from sqlalchemy import (
-    Column, String, Integer, BigInteger, DateTime, Numeric, JSON, Boolean, Text, Index, UniqueConstraint, ForeignKey
-)
-from sqlalchemy.dialects.postgresql import UUID as PG_UUID
+from sqlalchemy import Column, String, Integer, BigInteger, DateTime, Numeric, JSON, Text, Index, UniqueConstraint
 from backend.app.core.database import Base
 
 

@@ -1,16 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  ShieldAlert, 
-  Power, 
-  CheckCircle2, 
-  AlertTriangle, 
-  XCircle, 
-  RefreshCw, 
-  BookOpen, 
-  Activity,
-  Lock,
-  Unlock
-} from 'lucide-react';
+import { ShieldAlert, Power, RefreshCw, BookOpen, Activity, Lock, Unlock } from 'lucide-react';
 
 interface KillSwitch {
   switch_code: string;

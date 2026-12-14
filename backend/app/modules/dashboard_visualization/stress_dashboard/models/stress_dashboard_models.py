@@ -9,20 +9,7 @@ Defines persistence for:
 
 import uuid
 from datetime import datetime, timezone
-from sqlalchemy import (
-    Column,
-    String,
-    Integer,
-    Numeric,
-    DateTime,
-    Boolean,
-    Text,
-    ForeignKey,
-    Index,
-    UniqueConstraint,
-    JSON,
-)
-from sqlalchemy.orm import relationship
+from sqlalchemy import Column, String, Integer, DateTime, Boolean, Text, UniqueConstraint, JSON
 
 from backend.app.core.database import Base
 

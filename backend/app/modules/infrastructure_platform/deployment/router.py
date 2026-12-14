@@ -3,9 +3,9 @@ FastAPI Router for M15.11 Deployment.
 Exposes read-only lifecycle state, environment validation, release history,
 and release manifest generation.
 """
-from typing import List, Dict, Any
+from typing import List
 from datetime import datetime, timezone
-from fastapi import APIRouter, HTTPException, Depends, status
+from fastapi import APIRouter, status
 from backend.app.modules.infrastructure_platform.deployment.schemas import (
     DeploymentEnvironmentValidationResult,
     ApplicationDeploymentStatusResponse,

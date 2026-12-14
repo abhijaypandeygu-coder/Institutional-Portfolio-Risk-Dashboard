@@ -4,7 +4,7 @@ M03.05 - Duplicate Detection Pydantic Schemas.
 
 from datetime import datetime
 from decimal import Decimal
-from typing import Optional, Dict, Any, List
+from typing import Optional, Dict, Any
 from pydantic import BaseModel, Field, ConfigDict
 
 

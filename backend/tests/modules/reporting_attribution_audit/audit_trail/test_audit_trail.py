@@ -6,20 +6,8 @@ from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine, async_sess
 
 from backend.app.core.database import Base, get_db
 from backend.app.main import app
-from backend.app.modules.reporting_attribution_audit.audit_trail.models.audit_models import (
-    ActorType,
-    EventCategory,
-    EventSeverity,
-    EventOutcome,
-    IntegrityVerificationStatus,
-    AuditEvent,
-)
-from backend.app.modules.reporting_attribution_audit.audit_trail.schemas.audit_schemas import (
-    AuditEventCreateRequest,
-    AuditActorInput,
-    ConfigurationChangeInput,
-    ApprovalDetailsInput,
-)
+from backend.app.modules.reporting_attribution_audit.audit_trail.models.audit_models import ActorType, EventCategory, EventSeverity, IntegrityVerificationStatus
+from backend.app.modules.reporting_attribution_audit.audit_trail.schemas.audit_schemas import AuditEventCreateRequest, AuditActorInput, ConfigurationChangeInput
 from backend.app.modules.reporting_attribution_audit.audit_trail.services.audit_trail_service import (
     AuditTrailService,
 )

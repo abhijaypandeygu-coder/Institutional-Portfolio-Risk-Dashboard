@@ -9,22 +9,10 @@ import json
 import uuid
 from datetime import datetime
 from decimal import Decimal
-from typing import Optional, List, Dict, Any, Tuple
+from typing import Optional, List, Dict
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from backend.app.modules.risk_management.gross_exposure.models import (
-    ExposurePolicy,
-    ExposureCalculationRun,
-    ExposureResult,
-    ExposureContribution,
-    ExposureBreakdown,
-    ExposureThresholdEvent,
-    DenominatorType,
-    ExposureCalculationScope,
-    ExposureRunStatus,
-    RatioStatus,
-    ThresholdStatus,
-)
+from backend.app.modules.risk_management.gross_exposure.models import ExposureCalculationRun, ExposureResult, ExposureContribution, ExposureBreakdown, ExposureThresholdEvent, ExposureCalculationScope, ExposureRunStatus, RatioStatus, ThresholdStatus
 from backend.app.modules.risk_management.gross_exposure.schemas import (
     ExposureCalculationExecuteRequest,
     GrossExposureSummaryResponse,
@@ -81,7 +69,7 @@ class GrossExposureService:
         contributions: List[ExposureContribution] = []
         tot_long_exp = Decimal("0.000000")
         tot_short_exp = Decimal("0.000000")
-        tot_signed_mv = Decimal("0.000000")
+        Decimal("0.000000")
 
         inst_breakdown: Dict[str, Dict[str, Decimal]] = {}
         acc_breakdown: Dict[str, Dict[str, Decimal]] = {}
@@ -125,7 +113,7 @@ class GrossExposureService:
             else:
                 tot_short_exp += abs_contrib
 
-            tot_signed_mv += converted_mv
+            _tot_signed_mv += converted_mv
             eligible_pos_count += 1
 
             contrib = ExposureContribution(
@@ -371,7 +359,7 @@ class GrossExposureService:
         contributions: List[ExposureContribution] = []
         tot_long_exp = Decimal("0.000000")
         tot_short_exp = Decimal("0.000000")
-        tot_signed_mv = Decimal("0.000000")
+        Decimal("0.000000")
 
         inst_breakdown: Dict[str, Dict[str, Decimal]] = {}
         port_breakdown: Dict[str, Dict[str, Decimal]] = {}
@@ -404,7 +392,7 @@ class GrossExposureService:
                 else:
                     tot_short_exp += abs_contrib
 
-                tot_signed_mv += converted_mv
+                _tot_signed_mv += converted_mv
                 eligible_pos_count += 1
 
                 contrib = ExposureContribution(

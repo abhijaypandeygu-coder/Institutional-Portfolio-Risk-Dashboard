@@ -10,23 +10,6 @@ from decimal import Decimal
 from httpx import AsyncClient, ASGITransport
 from backend.app.main import app
 from backend.app.core.database import init_db
-from backend.app.modules.portfolio_management.portfolio_history.models import (
-    SnapshotType,
-    ChangeEventCategory,
-)
-from backend.app.modules.portfolio_management.portfolio_history.schemas import (
-    PortfolioBookSnapshotCreateRequest,
-    HistoricalPositionItemSchema,
-    HistoricalCashItemSchema,
-    HistoricalValuationItemSchema,
-    SnapshotSourceManifestSchema,
-    PortfolioChangeRecordCreateRequest,
-    BitemporalStateQueryRequest,
-    RiskRunInputManifestCreateRequest,
-)
-from backend.app.modules.portfolio_management.portfolio_history.services.service import (
-    PortfolioHistoryService,
-)
 
 
 @pytest.mark.asyncio

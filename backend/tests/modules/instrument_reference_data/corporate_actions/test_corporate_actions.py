@@ -1,32 +1,19 @@
 import pytest
 import uuid
 from decimal import Decimal
-from datetime import date, datetime
+from datetime import date
 import httpx
 
 from backend.app.main import app
 from backend.app.core.database import AsyncSessionLocal, init_db
 from backend.app.modules.instrument_reference_data.instrument_master.services.service import InstrumentMasterService
 from backend.app.modules.instrument_reference_data.instrument_master.schemas import InstrumentCreateRequest
-from backend.app.modules.instrument_reference_data.corporate_actions.models import (
-    CorporateActionType,
-    LifecycleStatus,
-    ConsiderationType,
-    GrossNetBasis
-)
-from backend.app.modules.instrument_reference_data.corporate_actions.schemas import (
-    CorporateActionCreate,
-    CorporateActionUpdate,
-    DividendDetailCreate,
-    RatioDetailCreate,
-    MergerDetailCreate,
-    CalculateAdjustmentRequest
-)
+from backend.app.modules.instrument_reference_data.corporate_actions.models import CorporateActionType, LifecycleStatus, GrossNetBasis
+from backend.app.modules.instrument_reference_data.corporate_actions.schemas import CorporateActionCreate, DividendDetailCreate, RatioDetailCreate, CalculateAdjustmentRequest
 from backend.app.modules.instrument_reference_data.corporate_actions.services.service import CorporateActionService
 from backend.app.modules.instrument_reference_data.corporate_actions.calculations.split_calculator import compute_split_factors
 from backend.app.modules.instrument_reference_data.corporate_actions.calculations.bonus_calculator import compute_bonus_factors
 from backend.app.modules.instrument_reference_data.corporate_actions.calculations.dividend_calculator import compute_cash_dividend_factor
-from backend.app.modules.instrument_reference_data.corporate_actions.calculations.cumulative_calculator import compound_factors
 
 
 @pytest.fixture(autouse=True)

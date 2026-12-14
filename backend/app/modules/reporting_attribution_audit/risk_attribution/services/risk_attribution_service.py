@@ -53,27 +53,10 @@ from backend.app.modules.reporting_attribution_audit.risk_attribution.schemas.ri
 )
 
 # Upstream models
-from backend.app.modules.market_risk.risk_contribution.models import (
-    RiskContributionCalculationRun,
-    HoldingRiskContributionResult,
-    GroupRiskContributionResult,
-    GroupingDimension,
-)
-from backend.app.modules.factor_risk.systematic_risk.models import (
-    SystematicRiskRun,
-    PortfolioSystematicRisk,
-)
-from backend.app.modules.factor_risk.idiosyncratic_risk.models import (
-    PortfolioIdiosyncraticRiskRun,
-    SecurityResidualRiskContribution,
-)
-from backend.app.modules.factor_risk.factor_exposure.models import (
-    PortfolioFactorExposureSnapshot,
-)
-from backend.app.modules.instrument_reference_data.security_classification.models import (
-    InstrumentClassificationAssignment,
-    ClassificationNode,
-)
+from backend.app.modules.market_risk.risk_contribution.models import RiskContributionCalculationRun
+from backend.app.modules.factor_risk.systematic_risk.models import PortfolioSystematicRisk
+from backend.app.modules.factor_risk.idiosyncratic_risk.models import PortfolioIdiosyncraticRiskRun
+from backend.app.modules.instrument_reference_data.security_classification.models import InstrumentClassificationAssignment
 from backend.app.modules.portfolio_management.position_management.models import (
     PositionBook,
     PositionStatus,
@@ -481,13 +464,12 @@ class RiskAttributionReportService:
         holdings = []
         # Synthetic variance = 0.0324 (vol = 0.18)
         port_vol = 0.18
-        accum_crc = 0.0
         for i, p in enumerate(positions):
             val = float(p.quantity * p.average_buy_price)
             w = val / float(total_mv)
             mrc = port_vol * (0.9 + 0.2 * (i % 3))
             crc = w * mrc
-            accum_crc += crc
+            _accum_crc += crc
             holdings.append({
                 "instrument_id": p.instrument_id,
                 "symbol": p.instrument_id.split("-")[-1] if "-" in p.instrument_id else p.instrument_id,

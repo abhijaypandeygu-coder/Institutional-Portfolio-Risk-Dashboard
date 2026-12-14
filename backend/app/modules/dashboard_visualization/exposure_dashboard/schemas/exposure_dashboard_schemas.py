@@ -10,7 +10,7 @@ Defines presentation-layer contracts for:
 Strictly adheres to Part B Section 3: NO financial calculations are duplicated here.
 """
 
-from datetime import datetime, date
+from datetime import datetime
 from decimal import Decimal
 from enum import Enum
 from typing import Optional, List, Dict, Any

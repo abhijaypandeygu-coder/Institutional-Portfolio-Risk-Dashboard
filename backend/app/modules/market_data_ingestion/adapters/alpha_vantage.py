@@ -19,11 +19,7 @@ import httpx
 
 from backend.app.core.config import settings
 from backend.app.modules.market_data_ingestion.adapters.base import BaseProviderAdapter
-from backend.app.modules.market_data_ingestion.adapters.quota_scheduler import (
-    AlphaVantageQuotaScheduler,
-    QuotaExceededException,
-    quota_scheduler,
-)
+from backend.app.modules.market_data_ingestion.adapters.quota_scheduler import AlphaVantageQuotaScheduler, quota_scheduler
 from backend.app.modules.market_data_ingestion.normalization.schemas import (
     DataFreshness,
     MarketDataChannel,

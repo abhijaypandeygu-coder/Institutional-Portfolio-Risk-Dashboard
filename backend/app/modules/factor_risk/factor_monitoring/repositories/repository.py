@@ -2,27 +2,13 @@
 SQLAlchemy 2.x Async Repository for M08.08 Factor Monitoring.
 """
 
-from datetime import date, datetime
-from typing import List, Optional, Dict, Any
-from sqlalchemy import select, and_, or_, desc, update
+from datetime import date
+from typing import List, Optional
+from sqlalchemy import select, and_, or_
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from backend.app.modules.factor_risk.factor_monitoring.models import (
-    FactorMonitoringConfig,
-    FactorExposureTarget,
-    FactorExposureTargetComponent,
-    FactorThresholdPolicy,
-    FactorMonitoringRun,
-    FactorExposureDriftResult,
-    FactorConcentrationResult,
-    FactorThresholdEvaluation,
-    FactorMonitoringBreach,
-    FactorMonitoringEvent,
-    BreachStatus,
-    BreachSeverity,
-    ThresholdMetricType,
-)
+from backend.app.modules.factor_risk.factor_monitoring.models import FactorMonitoringConfig, FactorExposureTarget, FactorThresholdPolicy, FactorMonitoringRun, FactorConcentrationResult, FactorMonitoringBreach, FactorMonitoringEvent, BreachStatus, BreachSeverity
 
 
 class FactorMonitoringRepository:

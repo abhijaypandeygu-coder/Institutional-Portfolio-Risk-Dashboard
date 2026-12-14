@@ -8,18 +8,7 @@ from sqlalchemy import select, and_, desc
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from backend.app.modules.factor_risk.factor_correlation.models import (
-    FactorCorrelationConfig,
-    FactorCorrelationRun,
-    FactorCorrelationPair,
-    FactorCorrelationMatrixSnapshot,
-    FactorCovarianceConfig,
-    FactorCovarianceSnapshot,
-    RollingFactorCorrelation,
-    FactorRegimeAlertConfig,
-    FactorRegimeAlert,
-    RegimeAlertStatus,
-)
+from backend.app.modules.factor_risk.factor_correlation.models import FactorCorrelationConfig, FactorCorrelationRun, FactorCorrelationPair, FactorCorrelationMatrixSnapshot, FactorCovarianceSnapshot, RollingFactorCorrelation, FactorRegimeAlert, RegimeAlertStatus
 
 
 class FactorCorrelationRepository:

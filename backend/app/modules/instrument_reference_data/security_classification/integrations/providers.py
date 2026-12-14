@@ -2,7 +2,7 @@
 Integration interfaces exposing M04.02 Security Classification to Portfolio Management and Risk Analytics.
 """
 from datetime import datetime
-from typing import Optional, List, Dict, Any
+from typing import Optional, List
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.app.modules.instrument_reference_data.security_classification.services.service import (

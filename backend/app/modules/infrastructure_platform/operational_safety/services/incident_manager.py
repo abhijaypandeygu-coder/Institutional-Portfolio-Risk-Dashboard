@@ -2,7 +2,7 @@
 Incident Management & Runbook Registry for M15.12.
 Manages operational safety incident lifecycle, evidence references, and structured runbooks.
 """
-from typing import Dict, Any, List, Optional
+from typing import Dict, Any, List
 from datetime import datetime, timezone
 import uuid
 from backend.app.modules.infrastructure_platform.operational_safety.models.safety_models import (

@@ -19,9 +19,8 @@ Features implemented:
 """
 
 from datetime import datetime
-from decimal import Decimal
 import uuid
-from typing import Optional, List, Dict, Any, Tuple
+from typing import Optional, List, Dict, Any
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.app.modules.risk_alerts.alert_management.models.alert_management_models import (
@@ -40,20 +39,7 @@ from backend.app.modules.risk_alerts.alert_management.models.alert_management_mo
 from backend.app.modules.risk_alerts.alert_management.repositories.alert_management_repository import (
     AlertManagementRepository,
 )
-from backend.app.modules.risk_alerts.alert_management.schemas.alert_management_schemas import (
-    AlertAcknowledgeRequest,
-    AlertAssignRequest,
-    AlertWorkflowTransitionRequest,
-    AlertCommentCreate,
-    AlertCommentUpdate,
-    AlertEvidenceCreate,
-    AlertDispositionCreate,
-    AlertResolutionAssessmentCreate,
-    AlertCloseRequest,
-    AlertReopenRequest,
-    AlertWorkQueueItem,
-    AlertManagementSummary,
-)
+from backend.app.modules.risk_alerts.alert_management.schemas.alert_management_schemas import AlertAcknowledgeRequest, AlertAssignRequest, AlertWorkflowTransitionRequest, AlertCommentCreate, AlertCommentUpdate, AlertEvidenceCreate, AlertDispositionCreate, AlertResolutionAssessmentCreate, AlertCloseRequest, AlertReopenRequest, AlertWorkQueueItem
 
 
 # Allowed State Machine Transitions

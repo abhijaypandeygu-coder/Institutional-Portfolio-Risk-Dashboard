@@ -2,52 +2,16 @@
 Service layer for M12 Risk Alerts & Notification Engine.
 """
 
-from datetime import datetime, timezone
+from datetime import datetime
 from decimal import Decimal
 import uuid
-from typing import Optional, List, Dict, Any, Tuple
 from fastapi import HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from backend.app.modules.risk_alerts.calculations.risk_alerts_math import (
-    to_decimal,
-    calculate_threshold_proximity,
-    calculate_relative_var_pct,
-    calculate_volatility_change,
-    calculate_drawdown_magnitude,
-    evaluate_threshold_state,
-    build_deduplication_key,
-)
-from backend.app.modules.risk_alerts.models.risk_alerts_models import (
-    AlertRule,
-    AlertRuleVersion,
-    AlertThresholdDefinition,
-    AlertThresholdState,
-    AlertThresholdTransition,
-    AlertEvent,
-    AlertEvidence,
-    AlertLifecycleEvent,
-    NotificationPreference,
-    NotificationMessage,
-    NotificationDeliveryAttempt,
-    AlertAuditLog,
-)
+from backend.app.modules.risk_alerts.calculations.risk_alerts_math import calculate_threshold_proximity, evaluate_threshold_state, build_deduplication_key
+from backend.app.modules.risk_alerts.models.risk_alerts_models import AlertRule, AlertRuleVersion, AlertThresholdDefinition, AlertThresholdState, AlertThresholdTransition, AlertEvent, AlertEvidence, AlertLifecycleEvent, NotificationMessage
 from backend.app.modules.risk_alerts.repositories.risk_alerts_repository import RiskAlertsRepository
-from backend.app.modules.risk_alerts.schemas.risk_alerts_schemas import (
-    AlertRuleCreateInput,
-    ThresholdMetricEvaluateInput,
-    EventAlertCreateInput,
-    AlertAcknowledgeInput,
-    AlertAssignInput,
-    AlertResolveInput,
-    AlertReopenInput,
-    NotificationPreferenceUpdateInput,
-    AlertRuleResponse,
-    AlertEventResponse,
-    AlertEvidenceResponse,
-    ThresholdEvaluationResultResponse,
-    AlertDashboardSummary,
-)
+from backend.app.modules.risk_alerts.schemas.risk_alerts_schemas import AlertRuleCreateInput, ThresholdMetricEvaluateInput, EventAlertCreateInput, AlertAcknowledgeInput, AlertAssignInput, AlertResolveInput, AlertReopenInput, AlertEventResponse, AlertEvidenceResponse, ThresholdEvaluationResultResponse, AlertDashboardSummary
 
 
 class RiskAlertsService:

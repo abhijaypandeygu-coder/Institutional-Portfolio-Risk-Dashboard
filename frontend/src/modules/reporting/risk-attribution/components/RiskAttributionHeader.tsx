@@ -1,14 +1,5 @@
 import React from 'react';
-import {
-  ShieldAlert,
-  Calendar,
-  Layers,
-  Sparkles,
-  RefreshCw,
-  FolderArchive,
-  BarChart3,
-  Sliders,
-} from 'lucide-react';
+import { ShieldAlert, Calendar, Layers, RefreshCw, FolderArchive, BarChart3, Sliders } from 'lucide-react';
 import { RiskMeasureType, ValuationCutoffPolicy } from '../../../../types/riskAttribution';
 
 interface RiskAttributionHeaderProps {

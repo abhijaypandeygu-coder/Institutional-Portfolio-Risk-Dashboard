@@ -5,7 +5,7 @@ Strict validation using Pydantic 2.x and ConfigDict.
 
 from pydantic import BaseModel, ConfigDict, Field
 from decimal import Decimal
-from typing import List, Optional, Dict, Any
+from typing import List, Optional, Dict
 from datetime import datetime
 
 

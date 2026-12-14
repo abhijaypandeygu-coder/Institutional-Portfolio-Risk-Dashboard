@@ -27,12 +27,7 @@ from backend.app.modules.portfolio_management.portfolio_creation.models import (
     MarketScopeEnum,
 )
 from backend.app.modules.instrument_reference_data.instrument_master.models import Instrument
-from backend.app.modules.risk_limits.breach_detection.models.breach_detection_models import (
-    BreachEvaluation,
-    BreachEpisode,
-    BreachObservation,
-    BreachEvent,
-)
+from backend.app.modules.risk_limits.breach_detection.models.breach_detection_models import BreachEvaluation, BreachEpisode, BreachEvent
 from backend.app.modules.risk_limits.risk_escalation.models.risk_escalation_models import (
     RiskBreachWorkflow,
 )

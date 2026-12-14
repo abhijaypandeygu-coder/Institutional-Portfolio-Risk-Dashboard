@@ -12,7 +12,6 @@ from datetime import date, datetime, time, timedelta, timezone
 import uuid
 import pytest
 from httpx import AsyncClient, ASGITransport
-from zoneinfo import ZoneInfo
 
 from backend.app.core.database import AsyncSessionLocal, init_db
 from backend.app.main import app
@@ -26,23 +25,11 @@ from backend.app.modules.market_data_quality.timestamp_validation.foundation.par
 from backend.app.modules.market_data_quality.timestamp_validation.freshness.stale_detector import (
     StaleTimestampDetector,
 )
-from backend.app.modules.market_data_quality.timestamp_validation.models import (
-    ClockStatus,
-    FinalTimestampStatus,
-    FreshnessStatus,
-    OrderingStatus,
-    SessionStatus,
-    TimestampAnomalyStatus,
-    TimestampRuleCategory,
-)
+from backend.app.modules.market_data_quality.timestamp_validation.models import ClockStatus, FinalTimestampStatus, FreshnessStatus, OrderingStatus, SessionStatus
 from backend.app.modules.market_data_quality.timestamp_validation.ordering.ordering_detector import (
     OutOfOrderDetector,
 )
-from backend.app.modules.market_data_quality.timestamp_validation.schemas import (
-    BatchTimestampObservationInput,
-    SessionCheckRequest,
-    TimestampObservationInput,
-)
+from backend.app.modules.market_data_quality.timestamp_validation.schemas import TimestampObservationInput
 from backend.app.modules.market_data_quality.timestamp_validation.service import (
     TimestampValidationService,
 )
@@ -73,7 +60,7 @@ def readonly_headers():
 def test_timestamp_foundation_parsing_and_timezones():
     """Verify parsing ISO strings, epoch timestamps, date-only formats, and timezone conversions."""
     # 1. ISO UTC with 'Z'
-    dt, prec, is_date = TimestampFoundation.parse_and_normalize("2026-11-01T04:30:00Z")
+    dt, _, is_date = TimestampFoundation.parse_and_normalize("2026-11-01T04:30:00Z")
     assert dt is not None and dt.tzinfo == timezone.utc
     assert dt.hour == 4 and dt.minute == 30
     assert not is_date

@@ -1,28 +1,11 @@
 """FastAPI Router for M05.04 Cash Management."""
-from datetime import datetime, date
-from decimal import Decimal
+from datetime import datetime
 from typing import Optional, List
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.app.core.database import get_db
-from backend.app.modules.portfolio_management.cash_management.schemas import (
-    CashAccountCreate,
-    CashAccountResponse,
-    CashBalanceResponse,
-    AvailableCashExplanation,
-    DepositCreate,
-    WithdrawalCreate,
-    CashMovementResponse,
-    CashReservationCreate,
-    CashReservationRelease,
-    CashReservationAdjust,
-    CashReservationResponse,
-    CashTransferCreate,
-    CashTransferResponse,
-    CashReconciliationRunCreate,
-    CashReconciliationResponse,
-)
+from backend.app.modules.portfolio_management.cash_management.schemas import CashBalanceResponse, AvailableCashExplanation, DepositCreate, WithdrawalCreate, CashMovementResponse, CashReservationCreate, CashReservationRelease, CashReservationAdjust, CashReservationResponse, CashTransferCreate, CashTransferResponse, CashReconciliationRunCreate, CashReconciliationResponse
 from backend.app.modules.portfolio_management.cash_management.services.service import CashManagementService
 from backend.app.modules.portfolio_management.cash_management.models import (
     CashMovementType,

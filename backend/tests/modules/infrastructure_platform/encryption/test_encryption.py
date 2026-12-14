@@ -197,7 +197,6 @@ async def test_api_security_encryption_endpoints(db_session, client):
     assert sec_data["secret_name"] == "Bloomberg Terminal B-PIPE Secret"
     assert "plaintext_value" not in sec_data
     assert "ciphertext_payload" not in sec_data # Plaintext and ciphertext never exposed in response
-    sec_id = sec_data["secret_id"]
 
     # 3. List secrets
     list_resp = await client.get("/api/v1/security/secrets", headers=headers)

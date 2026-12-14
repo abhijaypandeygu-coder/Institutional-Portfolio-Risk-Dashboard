@@ -9,13 +9,12 @@ Collects authoritative financial states, quantitative risk metrics, and limit co
 - M03 / M02: Data Quality & Freshness Watermarks.
 """
 
-from datetime import datetime, timezone, date, timedelta
-from decimal import Decimal
+from datetime import datetime, timezone, date
 import hashlib
 import json
 import uuid
-from typing import Optional, Dict, Any, List, Tuple
-from sqlalchemy import select, and_, or_, desc
+from typing import Optional, Dict, List, Tuple
+from sqlalchemy import select, and_
 from sqlalchemy.ext.asyncio import AsyncSession
 from fastapi import HTTPException, status
 
@@ -27,33 +26,7 @@ from backend.app.modules.reporting_attribution_audit.daily_risk_reports.models.d
     DailyReportVersion,
     DailyReportGenerationEvent,
 )
-from backend.app.modules.reporting_attribution_audit.daily_risk_reports.schemas.daily_risk_report_schemas import (
-    ReportGenerationStatus,
-    OverallControlStatus,
-    OverallFreshnessStatus,
-    BreachSeverity,
-    BreachLifecycleStatus,
-    ReportPortfolioContext,
-    ReportPortfolioSummaryData,
-    ReportVaRMetric,
-    ReportESMetric,
-    ReportVolatilityMetric,
-    ReportDrawdownMetric,
-    ReportRiskMetricsData,
-    ReportLimitItem,
-    ReportControlStatusData,
-    ReportSourceFreshnessItem,
-    ReportFreshnessData,
-    CanonicalDailyRiskReport,
-    DailyReportGenerateRequest,
-    DailyReportRunResponse,
-    DailyReportArtifactResponse,
-    DailyReportVersionResponse,
-    DailyReportIntegrityVerificationResponse,
-    DailyReportConfigurationCreate,
-    DailyReportConfigurationUpdate,
-    DailyReportConfigurationResponse,
-)
+from backend.app.modules.reporting_attribution_audit.daily_risk_reports.schemas.daily_risk_report_schemas import ReportGenerationStatus, OverallControlStatus, OverallFreshnessStatus, BreachSeverity, BreachLifecycleStatus, ReportPortfolioContext, ReportPortfolioSummaryData, ReportVaRMetric, ReportESMetric, ReportVolatilityMetric, ReportDrawdownMetric, ReportRiskMetricsData, ReportLimitItem, ReportControlStatusData, ReportSourceFreshnessItem, ReportFreshnessData, CanonicalDailyRiskReport, DailyReportGenerateRequest, DailyReportRunResponse, DailyReportIntegrityVerificationResponse, DailyReportConfigurationCreate, DailyReportConfigurationResponse
 
 # Upstream model imports
 from backend.app.modules.portfolio_management.portfolio_history.models import (

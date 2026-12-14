@@ -1,30 +1,11 @@
 """Service layer for M05.01 - Portfolio Creation."""
 import json
 import uuid
-from datetime import date, datetime
-from typing import Optional, List, Dict, Any
+from datetime import date
+from typing import Optional
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from backend.app.modules.portfolio_management.portfolio_creation.models import (
-    Portfolio,
-    PortfolioTypeEnum,
-    PortfolioLifecycleStatus,
-    CreationSourceEnum,
-    MarketScopeEnum,
-    PortfolioStrategy,
-    PortfolioStrategyAssignment,
-    PortfolioMandate,
-    PortfolioMandateAssignment,
-    PortfolioBenchmark,
-    PortfolioOwnership,
-    PortfolioHierarchy,
-    PortfolioValuationSettings,
-    PortfolioAccountingSettings,
-    PortfolioLimit,
-    PortfolioConfigurationVersion,
-    PortfolioLifecycleEvent,
-    PortfolioAuditEvent,
-)
+from backend.app.modules.portfolio_management.portfolio_creation.models import Portfolio, PortfolioLifecycleStatus, PortfolioStrategy, PortfolioStrategyAssignment, PortfolioMandate, PortfolioMandateAssignment, PortfolioBenchmark, PortfolioOwnership, PortfolioHierarchy, PortfolioValuationSettings, PortfolioAccountingSettings, PortfolioLimit, PortfolioConfigurationVersion, PortfolioLifecycleEvent, PortfolioAuditEvent
 from backend.app.modules.portfolio_management.portfolio_creation.schemas import (
     PortfolioCreateRequest,
     PortfolioUpdateRequest,

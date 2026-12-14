@@ -6,13 +6,7 @@ from typing import List, Optional
 from sqlalchemy import select, desc
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from backend.app.modules.market_risk.sharpe_sortino.models import (
-    RiskFreeRateSeries,
-    RiskFreeRateObservation,
-    RiskAdjustedReturnConfig,
-    SharpeRatioResult,
-    SortinoRatioResult,
-)
+from backend.app.modules.market_risk.sharpe_sortino.models import RiskFreeRateSeries, RiskFreeRateObservation, SharpeRatioResult, SortinoRatioResult
 
 
 class SharpeSortinoRepository:

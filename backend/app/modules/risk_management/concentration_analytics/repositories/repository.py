@@ -7,14 +7,7 @@ from sqlalchemy import select, desc
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from backend.app.modules.risk_management.concentration_analytics.models import (
-    ConcentrationResult,
-    ConcentrationContributor,
-    ConcentrationComparison,
-    ConcentrationPolicy,
-    ConcentrationGroupingDimension,
-    ConcentrationExposureBasis,
-)
+from backend.app.modules.risk_management.concentration_analytics.models import ConcentrationResult, ConcentrationComparison, ConcentrationPolicy, ConcentrationGroupingDimension, ConcentrationExposureBasis
 
 
 class ConcentrationRepository:

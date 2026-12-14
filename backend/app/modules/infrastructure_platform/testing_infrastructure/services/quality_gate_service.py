@@ -39,8 +39,6 @@ class QualityGateService:
         # 1. Test Run Failures
         failed_count = run_summary.get("failed_count", 0)
         passed_count = run_summary.get("passed_count", 0)
-        total_tests = passed_count + failed_count
-        unit_pass_rate = (passed_count / total_tests) if total_tests > 0 else 1.0
 
         if failed_count > thresholds["max_failed_tests"]:
             blocking_failures.append(

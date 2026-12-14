@@ -2,10 +2,8 @@
 M06.05 Geographic Exposure - Repository layer.
 """
 
-from datetime import datetime
-from decimal import Decimal
-from typing import Optional, List, Dict, Any, Sequence
-from sqlalchemy import select, and_, or_, desc, asc
+from typing import Optional, List, Sequence
+from sqlalchemy import select, and_, desc, asc
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.app.modules.risk_management.geographic_exposure.models import (

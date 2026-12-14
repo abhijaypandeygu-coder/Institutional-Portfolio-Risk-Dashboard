@@ -30,9 +30,7 @@ Implements:
 """
 
 from decimal import Decimal, ROUND_HALF_UP
-from typing import List, Dict, Optional, Tuple, Any
-import math
-import numpy as np
+from typing import List, Dict, Optional, Any
 
 
 def to_decimal(val: Any) -> Decimal:

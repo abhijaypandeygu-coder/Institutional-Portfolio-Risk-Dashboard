@@ -3,7 +3,6 @@ Pytest integration test suite for M12 Risk Alerts & Notification Engine.
 """
 
 import pytest
-from datetime import datetime, timedelta
 from decimal import Decimal
 import uuid
 import pytest_asyncio
@@ -11,14 +10,7 @@ from httpx import AsyncClient, ASGITransport
 
 from backend.app.main import app
 from backend.app.core.database import AsyncSessionLocal, init_db
-from backend.app.modules.risk_alerts.calculations.risk_alerts_math import (
-    calculate_threshold_proximity,
-    calculate_relative_var_pct,
-    calculate_volatility_change,
-    calculate_drawdown_magnitude,
-    evaluate_threshold_state,
-    build_deduplication_key,
-)
+from backend.app.modules.risk_alerts.calculations.risk_alerts_math import calculate_threshold_proximity, calculate_relative_var_pct, calculate_volatility_change, calculate_drawdown_magnitude, evaluate_threshold_state
 from backend.app.modules.risk_alerts.services.risk_alerts_service import RiskAlertsService
 from backend.app.modules.risk_alerts.schemas.risk_alerts_schemas import (
     AlertRuleCreateInput,
@@ -59,11 +51,11 @@ async def test_risk_alerts_math_and_hysteresis():
     assert ch1 is True
 
     # Drop slightly, still within hysteresis (recovery threshold is 72.0)
-    state2, ch2 = evaluate_threshold_state(Decimal("75.00"), Decimal("80.00"), Decimal("100.00"), current_state="WARNING")
+    state2, _ = evaluate_threshold_state(Decimal("75.00"), Decimal("80.00"), Decimal("100.00"), current_state="WARNING")
     assert state2 == "RECOVERING"
 
     # Drop below recovery
-    state3, ch3 = evaluate_threshold_state(Decimal("70.00"), Decimal("80.00"), Decimal("100.00"), current_state="WARNING")
+    state3, _ = evaluate_threshold_state(Decimal("70.00"), Decimal("80.00"), Decimal("100.00"), current_state="WARNING")
     assert state3 == "RECOVERED"
 
 

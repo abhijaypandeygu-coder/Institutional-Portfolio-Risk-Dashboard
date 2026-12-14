@@ -7,7 +7,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 
 from backend.app.core.security import UserRole, require_role
 from backend.app.modules.external_data.service import ProviderError
-from .service import broker, DEFAULT_LIMITS, normalize_quote, now
+from .service import broker, normalize_quote, now
 from .stream import stream
 
 router = APIRouter(prefix='/api/v1/broker/upstox', tags=['Upstox integrated analytics'],

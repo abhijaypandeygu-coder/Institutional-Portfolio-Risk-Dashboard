@@ -1,30 +1,10 @@
 """Database repository for M05.01 - Portfolio Creation."""
-import json
-import uuid
-from datetime import date, datetime
-from typing import Optional, List, Dict, Any, Tuple
-from sqlalchemy import select, and_, or_, func, desc
+from datetime import date
+from typing import Optional, List, Dict, Any
+from sqlalchemy import select, or_, func
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from backend.app.modules.portfolio_management.portfolio_creation.models import (
-    Portfolio,
-    PortfolioTypeEnum,
-    PortfolioLifecycleStatus,
-    PortfolioStrategy,
-    PortfolioStrategyAssignment,
-    PortfolioMandate,
-    PortfolioMandateAssignment,
-    PortfolioBenchmark,
-    PortfolioOwnership,
-    PortfolioHierarchy,
-    PortfolioValuationSettings,
-    PortfolioAccountingSettings,
-    PortfolioLimit,
-    PortfolioConfigurationVersion,
-    PortfolioLifecycleEvent,
-    PortfolioAuditEvent,
-    HierarchyTypeEnum,
-)
+from backend.app.modules.portfolio_management.portfolio_creation.models import Portfolio, PortfolioTypeEnum, PortfolioLifecycleStatus, PortfolioStrategy, PortfolioStrategyAssignment, PortfolioMandate, PortfolioMandateAssignment, PortfolioBenchmark, PortfolioOwnership, PortfolioHierarchy, PortfolioValuationSettings, PortfolioAccountingSettings, PortfolioLimit, PortfolioConfigurationVersion, PortfolioLifecycleEvent, PortfolioAuditEvent
 
 
 class PortfolioRepository:

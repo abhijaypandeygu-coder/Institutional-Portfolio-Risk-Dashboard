@@ -4,9 +4,8 @@ Handles database persistence and queries for spread observations, configs, quali
 """
 
 from datetime import datetime, date
-from decimal import Decimal
-from typing import Any, Dict, List, Optional
-from sqlalchemy import select, and_, or_, desc, func
+from typing import List, Optional
+from sqlalchemy import select, desc
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.app.modules.market_microstructure.bid_ask_spread.models import (

@@ -1,19 +1,9 @@
 from datetime import date, datetime, time, timedelta
-from typing import Optional, List, Dict, Any
+from typing import Optional, List
 from sqlalchemy.ext.asyncio import AsyncSession
 from zoneinfo import ZoneInfo
 
-from backend.app.modules.instrument_reference_data.trading_calendar.models import (
-    ExchangeCalendar,
-    MarketSessionDefinition,
-    ExchangeHoliday,
-    CalendarException,
-    TradingDayClassification,
-    SessionType,
-    TradingImpact,
-    ExceptionType,
-    CalendarStatus
-)
+from backend.app.modules.instrument_reference_data.trading_calendar.models import ExchangeCalendar, MarketSessionDefinition, ExchangeHoliday, CalendarException, TradingDayClassification, SessionType, TradingImpact, ExceptionType
 from backend.app.modules.instrument_reference_data.trading_calendar.schemas import (
     ExchangeCalendarCreate,
     MarketSessionCreate,

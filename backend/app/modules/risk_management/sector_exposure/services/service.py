@@ -9,23 +9,10 @@ import hashlib
 import uuid
 from datetime import datetime, timezone
 from decimal import Decimal
-from typing import Optional, List, Dict, Any, Tuple
+from typing import List, Dict, Any, Tuple
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from backend.app.modules.risk_management.sector_exposure.models import (
-    SectorExposurePolicy,
-    SectorExposureCalculationRun,
-    SectorExposureResult,
-    IndustryExposureResult,
-    UnclassifiedExposureResult,
-    ClassificationCoverage,
-    BenchmarkSectorComposition,
-    RelativeSectorExposureResult,
-    SectorWeightBasis,
-    ClassificationCoverageStatus,
-    ActiveWeightStatus,
-    SectorClassificationStatus,
-)
+from backend.app.modules.risk_management.sector_exposure.models import SectorExposureCalculationRun, SectorExposureResult, IndustryExposureResult, UnclassifiedExposureResult, ClassificationCoverage, RelativeSectorExposureResult, SectorWeightBasis, ClassificationCoverageStatus, ActiveWeightStatus, SectorClassificationStatus
 from backend.app.modules.risk_management.sector_exposure.schemas import (
     SectorExposureCalculateRequest,
     SectorExposureSummaryResponse,
@@ -124,7 +111,7 @@ class SectorExposureService:
             class_res = await self.repo.get_instrument_classification(inst, as_of, scheme_code)
 
             if class_res:
-                asn, sec_node, ind_node = class_res
+                _, sec_node, ind_node = class_res
                 classified_positions += 1
                 classified_gross += abs_mv
 
@@ -455,7 +442,7 @@ class SectorExposureService:
                 class_res = await self.repo.get_instrument_classification(inst, as_of, scheme_code)
 
                 if class_res:
-                    asn, sec_node, ind_node = class_res
+                    _, sec_node, ind_node = class_res
                     classified_positions += 1
                     classified_gross += abs_mv
 

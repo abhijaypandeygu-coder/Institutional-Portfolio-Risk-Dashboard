@@ -10,7 +10,7 @@ import hashlib
 import json
 import time
 import uuid
-from typing import List, Dict, Any, Optional, Tuple
+from typing import List, Optional, Tuple
 
 import numpy as np
 from sqlalchemy import select, desc
@@ -21,11 +21,7 @@ from backend.app.modules.instrument_reference_data.instrument_master.models impo
     InstrumentListing,
 )
 from backend.app.modules.portfolio_management.portfolio_creation.models import Portfolio
-from backend.app.modules.portfolio_management.position_management.models import (
-    PositionBook,
-    PositionSnapshot,
-    PositionStatus,
-)
+from backend.app.modules.portfolio_management.position_management.models import PositionBook, PositionSnapshot
 from backend.app.modules.portfolio_management.position_valuation.models import (
     PositionValuation,
     PortfolioValuationSnapshot,
@@ -618,7 +614,7 @@ class MonteCarloService:
 
         # Build risk metrics
         risk_metric_objs = []
-        for level_str, m in var_metrics.items():
+        for _, m in var_metrics.items():
             conf = m["confidence_level"]
             var_l = m["var_loss"]
             cvar_l = m["cvar_loss"]

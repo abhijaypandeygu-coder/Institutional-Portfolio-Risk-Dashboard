@@ -10,7 +10,7 @@ Coordinates:
 7. Residual Diagnostics (Moments, Jarque-Bera, Outliers, Ljung-Box, ARCH-LM, CUSUM)
 """
 
-from datetime import date, datetime, timezone, timedelta
+from datetime import date, datetime, timedelta
 from decimal import Decimal
 import hashlib
 import json
@@ -51,22 +51,13 @@ from backend.app.modules.factor_risk.idiosyncratic_risk.calculations.idiosyncrat
     aggregate_issuer_idiosyncratic_risk,
     evaluate_residual_diagnostics,
 )
-from backend.app.modules.factor_risk.factor_definition.models import (
-    FactorModel,
-    FactorModelVersion,
-    FactorLifecycleStatus,
-)
+from backend.app.modules.factor_risk.factor_definition.models import FactorModelVersion, FactorLifecycleStatus
 from backend.app.modules.factor_risk.factor_exposure.models import (
     FactorReturnObservation,
     FactorReturnSeries,
     InstrumentFactorLoading,
 )
-from backend.app.modules.factor_risk.factor_sensitivity.models import (
-    FactorSensitivityRun,
-    FactorSensitivityCoefficient,
-    FactorSensitivityModelDiagnostics,
-    TargetType,
-)
+from backend.app.modules.factor_risk.factor_sensitivity.models import FactorSensitivityRun
 from backend.app.modules.portfolio_management.position_valuation.models import (
     PositionValuation,
 )
@@ -308,7 +299,7 @@ class IdiosyncraticRiskService:
         estimator_type = "EWMA" if cfg.variance_estimator == ResidualVarianceEstimator.EXPONENTIALLY_WEIGHTED else cfg.variance_estimator.value
         decay_factor = float(cfg.decay_factor) if cfg.decay_factor is not None else 0.94
 
-        residuals, dates, meta = await self._extract_residual_series(
+        residuals, _, _ = await self._extract_residual_series(
             instrument_id=req.instrument_id,
             factor_model_version_id=cfg.factor_model_version_id,
             as_of_date=req.as_of_date,
@@ -463,7 +454,6 @@ class IdiosyncraticRiskService:
             weights_dict = {k: v / tot_w for k, v in weights_dict.items()}
 
         instrument_ids = list(weights_dict.keys())
-        N_holdings = len(instrument_ids)
 
         # 2. Get covariance snapshot
         cov_snapshot = await self.get_or_create_residual_covariance(

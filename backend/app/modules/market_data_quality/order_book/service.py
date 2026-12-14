@@ -6,9 +6,8 @@ Applies downstream metric gating and triggers M02 resynchronization when gaps ar
 
 import uuid
 import logging
-from datetime import datetime, timezone
 from decimal import Decimal
-from typing import Optional, Dict, Any, List
+from typing import Optional, Dict, Any
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.app.modules.market_data_quality.order_book.schemas import (
@@ -21,7 +20,6 @@ from backend.app.modules.market_data_quality.order_book.validators.locked_valida
 from backend.app.modules.market_data_quality.order_book.validators.quantity_validator import QuantityValidator
 from backend.app.modules.market_data_quality.order_book.validators.structure_validator import StructureValidator
 from backend.app.modules.market_data_quality.order_book.validators.continuity_validator import ContinuityValidator
-from backend.app.modules.market_data_quality.order_book.semantics.venue_resolver import VenuePolicyResolver
 from backend.app.modules.market_data_quality.order_book.incidents.repository import BookIncidentRepository
 
 logger = logging.getLogger(__name__)
@@ -166,7 +164,7 @@ class OrderBookValidationService:
 
         else:
             # Incremental Delta
-            delta_ok, delta_errs, parsed_delta = QuantityValidator.validate_delta(
+            delta_ok, delta_errs, _ = QuantityValidator.validate_delta(
                 delta=input_data.delta,
                 allow_fractional=allow_fractional,
                 min_lot_size=min_lot_size,

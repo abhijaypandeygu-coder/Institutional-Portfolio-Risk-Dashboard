@@ -164,7 +164,7 @@ def test_matrix_repair_algorithms():
     assert audit_clip["pre_repair_status"] == MatrixValidationStatus.INVALID_NON_PSD.value
 
     # Method 2: Higham Alternating Projections
-    repaired_higham, audit_higham = repair_correlation_matrix(
+    repaired_higham, _ = repair_correlation_matrix(
         non_psd_mat, method=MatrixRepairMethod.HIGHAM_NEAREST, higham_max_iter=50
     )
     diag_higham = validate_correlation_matrix(repaired_higham)

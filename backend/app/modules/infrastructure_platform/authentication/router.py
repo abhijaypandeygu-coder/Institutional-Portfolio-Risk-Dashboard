@@ -1,16 +1,9 @@
-from typing import Optional, List
+from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status, Header
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.app.core.database import get_db
-from backend.app.modules.infrastructure_platform.authentication.schemas.auth_schemas import (
-    LoginRequest,
-    LoginResponse,
-    UserProfileResponse,
-    SessionResponse,
-    ChangePasswordRequest,
-    SessionSummaryResponse,
-)
+from backend.app.modules.infrastructure_platform.authentication.schemas.auth_schemas import LoginRequest, LoginResponse, UserProfileResponse, SessionResponse
 from backend.app.modules.infrastructure_platform.authentication.services.auth_service import (
     AuthenticationService,
 )
@@ -107,7 +100,7 @@ async def logout(
     db: AsyncSession = Depends(get_db),
 ):
     """Revokes active session on server and purges session cookie."""
-    user, session = auth_context
+    _, session = auth_context
     service = AuthenticationService(db)
     await service.revoke_session(session.session_id, reason="USER_LOGOUT")
     response.delete_cookie(SESSION_COOKIE_NAME)

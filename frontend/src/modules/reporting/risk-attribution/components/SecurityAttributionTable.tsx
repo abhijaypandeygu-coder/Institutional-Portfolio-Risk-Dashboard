@@ -1,13 +1,5 @@
 import React, { useState } from 'react';
-import {
-  Table,
-  ArrowUpDown,
-  Search,
-  CheckCircle,
-  AlertCircle,
-  TrendingDown,
-  TrendingUp,
-} from 'lucide-react';
+import { Table, ArrowUpDown, Search, CheckCircle, TrendingDown } from 'lucide-react';
 import { SecurityContribution } from '../../../../types/riskAttribution';
 
 interface SecurityAttributionTableProps {

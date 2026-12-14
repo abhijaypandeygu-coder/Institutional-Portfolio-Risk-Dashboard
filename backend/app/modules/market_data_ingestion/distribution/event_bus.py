@@ -4,7 +4,7 @@ Delivers normalized market events to internal subscribers (M03 Quality, M05 Port
 with consumer isolation and asynchronous decoupling.
 """
 import asyncio
-from typing import Callable, Coroutine, Dict, List, Set
+from typing import Callable, Coroutine, Dict, List
 from backend.app.modules.market_data_ingestion.normalization.schemas import MarketDataChannel
 
 

@@ -20,10 +20,7 @@ from backend.app.core.database import AsyncSessionLocal, init_db
 from backend.app.modules.market_data_quality.duplicate_detection.service import (
     DuplicateDetectionService,
 )
-from backend.app.modules.market_data_quality.duplicate_detection.schemas import (
-    EventDetectionInput,
-    DuplicateDetectionRuleCreate,
-)
+from backend.app.modules.market_data_quality.duplicate_detection.schemas import EventDetectionInput
 from backend.app.modules.market_data_quality.duplicate_detection.audit.repository import (
     DuplicateRepository,
 )

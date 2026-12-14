@@ -10,20 +10,11 @@ from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 from uuid import UUID
 
-from sqlalchemy import delete, desc, select, update
+from sqlalchemy import desc, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from backend.app.modules.market_data_quality.price_validation.models import (
-    AnomalyIncidentStatus,
-    PriceAnomalyIncident,
-    PriceReferenceSnapshot,
-    PriceValidationEvidence,
-    PriceValidationResult,
-    PriceValidationRule,
-    ValidationSeverity,
-    ValidationStatus,
-)
+from backend.app.modules.market_data_quality.price_validation.models import AnomalyIncidentStatus, PriceAnomalyIncident, PriceReferenceSnapshot, PriceValidationEvidence, PriceValidationResult, PriceValidationRule, ValidationStatus
 
 
 def utc_now() -> datetime:

@@ -9,14 +9,10 @@ Provides authoritative quantitative implementations for:
 6. Total Modeled Risk with Factor-Residual Covariance interaction
 7. Formal Attribution Reconciliation Bridge (Return & Risk reconciliation residuals)
 """
-from typing import Dict, Any, List, Optional, Tuple
+from typing import Dict, Any, List, Optional
 import math
 import numpy as np
-from scipy import stats
 
-from backend.app.modules.factor_risk.factor_sensitivity.models import (
-    StandardErrorMethod,
-)
 
 
 # ============================================================================
@@ -275,7 +271,6 @@ def compute_systematic_factor_risk(
         sum_k RC_k^{var} == sigma_{sys}^2
         sum_k RC_k^{vol} == sigma_{sys}
     """
-    K = len(factor_names)
     beta = np.array(beta_vector, dtype=np.float64).reshape(-1)
     Sigma = np.array(cov_matrix, dtype=np.float64)
 

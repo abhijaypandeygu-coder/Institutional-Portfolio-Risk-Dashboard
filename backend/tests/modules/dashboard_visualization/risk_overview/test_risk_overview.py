@@ -17,7 +17,7 @@ Validates:
    - GET /api/v1/dashboard/portfolios/{id}/risk-overview/methodology
 """
 
-from datetime import datetime, timedelta, date
+from datetime import datetime, timedelta
 from decimal import Decimal
 import uuid
 import pytest
@@ -25,13 +25,7 @@ from httpx import AsyncClient, ASGITransport
 
 from backend.app.core.database import AsyncSessionLocal, init_db
 from backend.app.main import app
-from backend.app.modules.dashboard_visualization.risk_overview.services.risk_overview_service import (
-    RiskOverviewService,
-    VaRPresentationService,
-    ExpectedShortfallPresentationService,
-    VolatilityPresentationService,
-    DrawdownPresentationService,
-)
+from backend.app.modules.dashboard_visualization.risk_overview.services.risk_overview_service import RiskOverviewService
 from backend.app.modules.portfolio_management.portfolio_creation.models import (
     Portfolio,
     PortfolioLifecycleStatus,
@@ -39,10 +33,7 @@ from backend.app.modules.portfolio_management.portfolio_creation.models import (
     CreationSourceEnum,
     MarketScopeEnum,
 )
-from backend.app.modules.portfolio_management.position_valuation.models import (
-    PortfolioValuationSnapshot,
-    PositionValuation,
-)
+from backend.app.modules.portfolio_management.position_valuation.models import PortfolioValuationSnapshot
 
 
 @pytest.fixture(autouse=True)

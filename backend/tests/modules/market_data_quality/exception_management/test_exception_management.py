@@ -13,32 +13,13 @@ Tests:
 import uuid
 import pytest
 from datetime import datetime, timezone
-from decimal import Decimal
 from httpx import AsyncClient, ASGITransport
-from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.app.main import app
 from backend.app.core.database import AsyncSessionLocal, init_db
 from backend.app.core.config import settings
-from backend.app.modules.market_data_quality.exception_management.models import (
-    ExceptionRecord,
-    QuarantineRecord,
-    CorrectionProposal,
-    ReplayRequest,
-    compute_payload_hash,
-)
-from backend.app.modules.market_data_quality.exception_management.schemas import (
-    FindingIntakeSchema,
-    ExceptionCreateRequest,
-    QuarantineCreateRequest,
-    QuarantineReleaseRequest,
-    RejectionCreateRequest,
-    CorrectionProposalCreate,
-    FieldChangeSchema,
-    CorrectionApprovalRequest,
-    ReplaySubmitRequest,
-    ExceptionReopenRequest,
-)
+from backend.app.modules.market_data_quality.exception_management.models import compute_payload_hash
+from backend.app.modules.market_data_quality.exception_management.schemas import FindingIntakeSchema, ExceptionCreateRequest, QuarantineReleaseRequest, RejectionCreateRequest, CorrectionProposalCreate, FieldChangeSchema, CorrectionApprovalRequest, ReplaySubmitRequest
 from backend.app.modules.market_data_quality.exception_management.services.service import (
     ExceptionManagementService,
 )
@@ -157,7 +138,7 @@ async def test_quarantine_isolation_and_release():
             source_event_timestamp=datetime(2026, 11, 1, 10, 0, tzinfo=timezone.utc),
             raw_payload={"best_bid": 2500, "best_ask": 2490},
         )
-        exc = await ExceptionManagementService.register_exception(
+        await ExceptionManagementService.register_exception(
             session,
             ExceptionCreateRequest(
                 category="MICROSTRUCTURE",

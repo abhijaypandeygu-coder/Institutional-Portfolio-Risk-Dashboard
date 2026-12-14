@@ -8,16 +8,7 @@ from sqlalchemy import select, desc, and_
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from backend.app.modules.market_risk.risk_forecasting.models import (
-    RiskForecastConfiguration,
-    RiskForecastCalculationRun,
-    VolatilityForecastResult,
-    RiskForecastEvaluationResult,
-    RiskForecastModelComparison,
-    RiskForecastMonitoringEvent,
-    ForecastCalculationScope,
-    ForecastModelType,
-)
+from backend.app.modules.market_risk.risk_forecasting.models import RiskForecastCalculationRun, RiskForecastEvaluationResult, RiskForecastModelComparison, RiskForecastMonitoringEvent, ForecastCalculationScope, ForecastModelType
 
 
 class RiskForecastingRepository:

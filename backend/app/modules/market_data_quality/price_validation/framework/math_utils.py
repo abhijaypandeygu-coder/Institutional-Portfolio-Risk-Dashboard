@@ -76,7 +76,7 @@ def is_tick_size_valid(price: Decimal, tick_size: Decimal) -> bool:
 
 def count_decimal_places(price: Decimal) -> int:
     """Return the number of digits after the decimal point."""
-    sign, digits, exponent = price.as_tuple()
+    _, _, exponent = price.as_tuple()
     if exponent >= 0:
         return 0
     return abs(exponent)

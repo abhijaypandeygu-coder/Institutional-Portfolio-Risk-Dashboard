@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import uuid
 from datetime import date, datetime, timezone
-from typing import Any, Dict, List, Optional
+from typing import List, Optional
 
 from sqlalchemy import Boolean, Date, DateTime, Integer, String, Text, select
 from sqlalchemy.ext.asyncio import AsyncSession

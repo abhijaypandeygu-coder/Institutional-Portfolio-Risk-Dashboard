@@ -12,13 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from backend.app.core.database import get_db
 from backend.app.modules.market_risk.sharpe_sortino.services.service import SharpeSortinoService
 from backend.app.modules.market_risk.sharpe_sortino.repositories.repository import SharpeSortinoRepository
-from backend.app.modules.market_risk.sharpe_sortino.models import (
-    RiskFreeRateSeries,
-    RiskFreeRateObservation,
-    SharpeDenominatorPolicy,
-    SortinoTargetPolicy,
-    SortinoDenominatorPolicy,
-)
+from backend.app.modules.market_risk.sharpe_sortino.models import RiskFreeRateSeries, RiskFreeRateObservation
 from backend.app.modules.market_risk.sharpe_sortino.schemas import (
     RiskFreeRateSeriesCreate,
     RiskFreeRateSeriesResponse,

@@ -3,7 +3,6 @@ FastAPI router for M11.07 — Breach Classification.
 """
 
 from typing import List, Optional
-from decimal import Decimal
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 

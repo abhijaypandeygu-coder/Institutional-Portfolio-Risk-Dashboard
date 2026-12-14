@@ -9,15 +9,7 @@ from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker, Asyn
 
 from backend.app.core.database import Base, get_db
 from backend.app.main import app
-from backend.app.modules.reporting_attribution_audit.report_archive.models.archive_models import (
-    ReportArchive,
-    ReportArchiveType,
-    ArchiveStatus,
-    GenerationReason,
-    ArtifactFormat,
-    IntegrityStatus,
-    LegalHoldStatus,
-)
+from backend.app.modules.reporting_attribution_audit.report_archive.models.archive_models import ReportArchiveType, ArchiveStatus, GenerationReason, ArtifactFormat, LegalHoldStatus
 from backend.app.modules.reporting_attribution_audit.report_archive.schemas.archive_schemas import (
     ArchiveSubmissionRequest,
     ProvenanceInput,

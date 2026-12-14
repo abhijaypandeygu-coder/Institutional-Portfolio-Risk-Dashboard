@@ -12,16 +12,7 @@ from decimal import Decimal
 import numpy as np
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from ..models.hypothetical_models import (
-    HypotheticalScenarioTemplate,
-    HypotheticalScenarioTemplateVersion,
-    HypotheticalScenarioRun,
-    HypotheticalScenarioPositionResult,
-    HypotheticalScenarioRiskResult,
-    HypotheticalScenarioLiquidityResult,
-    HypotheticalScenarioWarning,
-    HypotheticalScenarioAuditLog
-)
+from ..models.hypothetical_models import HypotheticalScenarioTemplate, HypotheticalScenarioTemplateVersion, HypotheticalScenarioRun, HypotheticalScenarioPositionResult, HypotheticalScenarioRiskResult, HypotheticalScenarioLiquidityResult, HypotheticalScenarioWarning
 from ..schemas.hypothetical_schemas import (
     ScenarioTemplateCreate,
     ScenarioTemplateResponse,
@@ -33,17 +24,7 @@ from ..schemas.hypothetical_schemas import (
     ScenarioRunSummaryResponse
 )
 from ..repositories.hypothetical_repository import HypotheticalScenariosRepository
-from ..calculations.hypothetical_math import (
-    to_decimal,
-    apply_price_shock,
-    apply_factor_shock,
-    apply_volatility_shock,
-    validate_and_repair_correlation_matrix,
-    reconstruct_covariance_matrix,
-    compute_stressed_risk_metrics,
-    revalue_hypothetical_position,
-    apply_liquidity_overlay
-)
+from ..calculations.hypothetical_math import apply_price_shock, apply_factor_shock, apply_volatility_shock, validate_and_repair_correlation_matrix, reconstruct_covariance_matrix, compute_stressed_risk_metrics, revalue_hypothetical_position, apply_liquidity_overlay
 
 
 class HypotheticalScenariosService:
@@ -236,7 +217,7 @@ class HypotheticalScenariosService:
                     corr_matrix[idx_b, idx_a] = float(c_def.target_correlation)
 
             # Validate & Repair Correlation Matrix
-            valid_corr, is_valid, diag = validate_and_repair_correlation_matrix(
+            valid_corr, _, diag = validate_and_repair_correlation_matrix(
                 corr_matrix=corr_matrix,
                 repair_policy=req.correlation_validation_policy
             )

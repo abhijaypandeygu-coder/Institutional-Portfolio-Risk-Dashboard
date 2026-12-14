@@ -27,12 +27,7 @@ from backend.app.modules.portfolio_analytics.attribution.brinson_math import (
     compute_carino_linked_attribution,
     compute_single_period_brinson,
 )
-from backend.app.modules.portfolio_analytics.attribution.schemas import (
-    BrinsonSegmentInput,
-    MultiPeriodAttributionRequest,
-    MultiPeriodPeriodInput,
-    SinglePeriodAttributionRequest,
-)
+from backend.app.modules.portfolio_analytics.attribution.schemas import BrinsonSegmentInput, MultiPeriodAttributionRequest, MultiPeriodPeriodInput
 from backend.app.modules.portfolio_analytics.attribution.service import AttributionService
 from backend.app.modules.portfolio_analytics.benchmark_engine.schemas import (
     BenchmarkRebalanceRequest,

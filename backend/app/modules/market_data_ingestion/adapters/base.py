@@ -3,7 +3,7 @@ Module 02: Market Data Ingestion Engine - Abstract Provider Adapter Base Interfa
 All streaming and REST provider adapters implement this contract.
 """
 from abc import ABC, abstractmethod
-from typing import Any, AsyncGenerator, Dict, List, Optional
+from typing import Any, AsyncGenerator, Dict, List
 from backend.app.modules.market_data_ingestion.normalization.schemas import MarketDataChannel
 
 

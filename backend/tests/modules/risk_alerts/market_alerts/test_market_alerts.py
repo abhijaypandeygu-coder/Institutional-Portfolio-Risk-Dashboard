@@ -19,9 +19,7 @@ from datetime import datetime, timedelta
 from decimal import Decimal
 import uuid
 import pytest_asyncio
-from httpx import AsyncClient, ASGITransport
 
-from backend.app.main import app
 from backend.app.core.database import AsyncSessionLocal, init_db
 from backend.app.modules.risk_alerts.market_alerts.calculations.market_alerts_math import (
     calculate_price_movement,
@@ -34,17 +32,7 @@ from backend.app.modules.risk_alerts.market_alerts.calculations.market_alerts_ma
     classify_directional_impact,
 )
 from backend.app.modules.risk_alerts.market_alerts.services.market_alerts_service import MarketAlertsService
-from backend.app.modules.risk_alerts.market_alerts.schemas.market_alerts_schemas import (
-    MarketAlertRuleCreate,
-    MarketAlertRuleUpdate,
-    PriceObservationInput,
-    PriceMovementEvaluationRequest,
-    VolatilityEvaluationRequest,
-    MarketBandEvaluationRequest,
-    TradingStatusEventRequest,
-    MarketWideEventRequest,
-    ReviewLabelCreate,
-)
+from backend.app.modules.risk_alerts.market_alerts.schemas.market_alerts_schemas import MarketAlertRuleCreate, MarketAlertRuleUpdate, PriceObservationInput, PriceMovementEvaluationRequest, TradingStatusEventRequest, MarketWideEventRequest, ReviewLabelCreate
 
 
 @pytest_asyncio.fixture(autouse=True)
@@ -70,7 +58,7 @@ def test_abnormal_price_movement_math():
     assert direction2 == "UPWARD"
 
     # Zero reference price
-    delta_p3, pct_change3, direction3 = calculate_price_movement(curr, Decimal("0"))
+    _, _, direction3 = calculate_price_movement(curr, Decimal("0"))
     assert direction3 == "UNAVAILABLE"
 
 

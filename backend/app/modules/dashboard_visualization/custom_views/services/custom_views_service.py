@@ -12,9 +12,8 @@ Encapsulates all business logic for:
 """
 
 from datetime import datetime, timezone
-import uuid
-from typing import List, Optional, Dict, Any, Tuple
-from sqlalchemy import select, and_, or_, update, delete
+from typing import List, Optional, Tuple
+from sqlalchemy import select, and_, or_, delete
 from sqlalchemy.ext.asyncio import AsyncSession
 from fastapi import HTTPException, status
 
@@ -45,10 +44,7 @@ from backend.app.modules.dashboard_visualization.custom_views.schemas.custom_vie
     UserPreferenceUpdate,
     UserPreferenceResponse,
 )
-from backend.app.modules.dashboard_visualization.custom_views.widget_registry import (
-    WidgetRegistryService,
-    REGISTERED_WIDGETS,
-)
+from backend.app.modules.dashboard_visualization.custom_views.widget_registry import WidgetRegistryService
 
 
 def utc_now() -> datetime:

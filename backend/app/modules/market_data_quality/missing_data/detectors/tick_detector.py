@@ -4,16 +4,9 @@ Identifies sequence discontinuities in tick streams and detects prolonged quote/
 while respecting provider capabilities and exchange session status.
 """
 from datetime import datetime, timezone
-from typing import Any, Dict, List, Optional
-from uuid import uuid4
+from typing import Optional
 
-from backend.app.modules.market_data_quality.missing_data.models import (
-    ExpectationStatus,
-    IncidentSeverity,
-    IncidentStatus,
-    IssueType,
-    MissingDataIncident,
-)
+from backend.app.modules.market_data_quality.missing_data.models import ExpectationStatus, IncidentSeverity, IssueType, MissingDataIncident
 from backend.app.modules.market_data_quality.missing_data.policies.resolver import ExpectationPolicyResolver
 
 
@@ -43,7 +36,7 @@ class MissingTickDetector:
             return None
 
         event_time = event_time or datetime.now(timezone.utc)
-        status, reason = self.resolver.evaluate_expectation(
+        status, _ = self.resolver.evaluate_expectation(
             provider_id=provider_id,
             exchange=exchange,
             channel=channel,
@@ -91,7 +84,7 @@ class MissingTickDetector:
         channel: str = "TICK",
     ) -> Optional[MissingDataIncident]:
         """Detects absent updates when elapsed time exceeds the inactivity threshold during active sessions."""
-        status, reason = self.resolver.evaluate_expectation(
+        status, _ = self.resolver.evaluate_expectation(
             provider_id=provider_id,
             exchange=exchange,
             channel=channel,

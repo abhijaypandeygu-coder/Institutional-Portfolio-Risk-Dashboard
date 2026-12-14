@@ -9,8 +9,6 @@ Evaluates:
 """
 from dataclasses import dataclass
 from datetime import date, datetime, time, timezone
-from typing import Optional
-from zoneinfo import ZoneInfo
 
 from backend.app.modules.market_data_quality.missing_data.integrations.calendar_interface import (
     ExchangeSessionResolver,

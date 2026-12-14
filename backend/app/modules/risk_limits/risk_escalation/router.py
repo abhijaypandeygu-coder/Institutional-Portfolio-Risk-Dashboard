@@ -7,26 +7,7 @@ from fastapi import APIRouter, Depends, Query, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.app.core.database import get_db
-from backend.app.modules.risk_limits.risk_escalation.schemas.risk_escalation_schemas import (
-    RiskWorkflowCreateInput,
-    BreachAcknowledgeInput,
-    BreachAssignInput,
-    ManualEscalateInput,
-    ResolutionPlanCreateInput,
-    ResolutionActionProgressInput,
-    MitigationEvidenceInput,
-    ClosureRequestInput,
-    ClosureApproveInput,
-    ClosureRejectInput,
-    BreachReopenInput,
-    RiskBreachWorkflowResponse,
-    RiskBreachAcknowledgementResponse,
-    RiskBreachAssignmentResponse,
-    RiskEscalationEventResponse,
-    RiskResolutionPlanResponse,
-    RiskResolutionActionResponse,
-    EscalationDashboardSummary,
-)
+from backend.app.modules.risk_limits.risk_escalation.schemas.risk_escalation_schemas import RiskWorkflowCreateInput, BreachAcknowledgeInput, BreachAssignInput, ManualEscalateInput, ResolutionPlanCreateInput, ResolutionActionProgressInput, MitigationEvidenceInput, ClosureRequestInput, ClosureApproveInput, BreachReopenInput, RiskBreachWorkflowResponse, RiskResolutionPlanResponse, RiskResolutionActionResponse, EscalationDashboardSummary
 from backend.app.modules.risk_limits.risk_escalation.services.risk_escalation_service import RiskEscalationService
 
 router = APIRouter(prefix="/api/v1/risk-escalation", tags=["M11.08 Risk Escalation"])

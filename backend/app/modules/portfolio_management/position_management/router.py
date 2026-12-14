@@ -1,6 +1,5 @@
 """REST API Router for M05.02 - Position Management."""
-from datetime import datetime, date
-from decimal import Decimal
+from datetime import datetime
 from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlalchemy.ext.asyncio import AsyncSession

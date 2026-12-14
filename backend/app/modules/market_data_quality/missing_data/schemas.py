@@ -2,16 +2,10 @@
 Module 03.01: Missing Data Detection - Pydantic 2.x API Schemas.
 """
 from datetime import datetime
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, Optional
 from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field
 
-from backend.app.modules.market_data_quality.missing_data.models import (
-    CoverageStatus,
-    IncidentSeverity,
-    IncidentStatus,
-    IssueType,
-)
 
 
 class ORMModel(BaseModel):

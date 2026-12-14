@@ -8,24 +8,13 @@ Handles database queries and persistence for:
 - Portfolio factor exposure snapshots
 - Exposure change attributions
 """
-from datetime import date, datetime
-from typing import List, Optional, Dict, Any
+from datetime import date
+from typing import List, Optional
 from sqlalchemy import select, and_, desc
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from backend.app.modules.factor_risk.factor_exposure.models import (
-    FactorReturnSeries,
-    FactorReturnObservation,
-    FactorExposureEstimationConfig,
-    FactorLoadingRun,
-    InstrumentFactorLoading,
-    PortfolioFactorExposureSnapshot,
-    FactorExposureNormalization,
-    FactorExposureChangeAttribution,
-    WeightingBasis,
-    RestatementStatus,
-)
+from backend.app.modules.factor_risk.factor_exposure.models import FactorReturnSeries, FactorReturnObservation, FactorExposureEstimationConfig, FactorLoadingRun, InstrumentFactorLoading, PortfolioFactorExposureSnapshot, FactorExposureChangeAttribution, WeightingBasis
 
 
 class FactorExposureRepository:

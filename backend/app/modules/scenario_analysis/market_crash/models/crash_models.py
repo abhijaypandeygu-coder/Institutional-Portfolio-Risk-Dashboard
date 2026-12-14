@@ -18,20 +18,7 @@ Entities:
 """
 
 from datetime import datetime, timezone
-from decimal import Decimal
-from typing import Optional, Dict, Any, List
-from sqlalchemy import (
-    Column,
-    String,
-    Integer,
-    Numeric,
-    DateTime,
-    Boolean,
-    ForeignKey,
-    JSON,
-    Index,
-    Text
-)
+from sqlalchemy import Column, String, Integer, Numeric, DateTime, Boolean, ForeignKey, JSON, Text
 from sqlalchemy.orm import relationship
 
 from backend.app.core.database import Base

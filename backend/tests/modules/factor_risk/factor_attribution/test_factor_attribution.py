@@ -33,20 +33,8 @@ from httpx import AsyncClient, ASGITransport
 
 from backend.app.main import app
 from backend.app.core.database import init_db, AsyncSessionLocal
-from backend.app.modules.factor_risk.factor_attribution.calculations.attribution_math import (
-    compute_single_period_return_attribution,
-    compute_bottom_up_instrument_attribution,
-    compute_carino_multi_period_linking,
-    validate_factor_covariance_matrix,
-    compute_systematic_factor_risk,
-    compute_total_modeled_risk,
-    build_attribution_reconciliation_bridge,
-)
-from backend.app.modules.factor_risk.factor_attribution.models import (
-    AttributionMode,
-    MultiPeriodLinkingMethod,
-    AttributionReconciliationStatus,
-)
+from backend.app.modules.factor_risk.factor_attribution.calculations.attribution_math import compute_single_period_return_attribution, compute_bottom_up_instrument_attribution, compute_carino_multi_period_linking, compute_systematic_factor_risk, compute_total_modeled_risk, build_attribution_reconciliation_bridge
+from backend.app.modules.factor_risk.factor_attribution.models import AttributionReconciliationStatus
 
 
 # ============================================================================
@@ -456,7 +444,6 @@ async def test_factor_attribution_api_lifecycle():
         assert float(risk_data["systematic_volatility"]) > 0.0
         assert float(risk_data["total_modeled_volatility"]) > 0.0
 
-        risk_run_id = risk_data["run_id"]
 
         # Step 10: Query Run Detail & Reconciliation Endpoints
         get_run = await client.get(f"/api/v1/factor-attribution/runs/{return_run_id}")

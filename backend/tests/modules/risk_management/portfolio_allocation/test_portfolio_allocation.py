@@ -6,9 +6,8 @@ target allocation drift, and historical snapshot comparisons.
 """
 
 import pytest
-import uuid
 from decimal import Decimal
-from datetime import datetime, timezone
+from datetime import datetime
 from httpx import AsyncClient, ASGITransport
 
 from backend.app.main import app
@@ -24,12 +23,6 @@ from backend.app.modules.portfolio_management.cash_management.services.service i
 )
 from backend.app.modules.portfolio_management.cash_management.schemas import (
     DepositCreate,
-)
-from backend.app.modules.risk_management.portfolio_allocation.models import (
-    AllocationGroupingDimension,
-    AllocationViewType,
-    AllocationReconciliationStatus,
-    AllocationDriftStatus,
 )
 
 

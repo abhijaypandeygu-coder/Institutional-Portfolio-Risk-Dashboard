@@ -64,7 +64,7 @@ def test_spread_math_and_robust_deviation():
         Decimal("12.0"), Decimal("14.0"), Decimal("15.0"), Decimal("16.0"),
         Decimal("14.5"), Decimal("15.5"), Decimal("13.0"), Decimal("15.0"),
     ]
-    med_s, mad_s, z_robust, pct_s = calculate_robust_spread_deviation(Decimal("40.0"), historical_bps)
+    med_s, _, z_robust, pct_s = calculate_robust_spread_deviation(Decimal("40.0"), historical_bps)
     assert med_s is not None
     assert z_robust is not None
     assert z_robust > Decimal("5.0")  # Major outlier

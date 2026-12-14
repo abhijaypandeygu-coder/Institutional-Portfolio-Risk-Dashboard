@@ -3,7 +3,7 @@ Execution Safety Gateway for M15.12.
 Acts as a trusted backend enforcement boundary immediately before order dispatch,
 validating kill-switch status, dependency health, pre-trade approval, and idempotency.
 """
-from typing import Dict, Any, List, Optional
+from typing import Dict, Any, List
 from datetime import datetime, timezone, timedelta
 import uuid
 from backend.app.modules.infrastructure_platform.operational_safety.models.safety_models import (

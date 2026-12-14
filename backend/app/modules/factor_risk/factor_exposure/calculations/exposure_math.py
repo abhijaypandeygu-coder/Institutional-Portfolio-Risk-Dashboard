@@ -9,7 +9,7 @@ Provides:
 6. Portfolio Aggregation: Signed NAV-weighted & Gross-normalized aggregation with coverage tracking
 7. Symmetric Exact Decomposition: Delta(w*beta) = Delta(w)*((beta_t + beta_t-1)/2) + Delta(beta)*((w_t + w_t-1)/2)
 """
-from typing import Dict, Any, List, Optional, Tuple
+from typing import Dict, Any, List, Optional
 import math
 import numpy as np
 from scipy import stats

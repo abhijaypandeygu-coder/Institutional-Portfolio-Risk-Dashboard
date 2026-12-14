@@ -3,10 +3,9 @@ M09.03 Liquidity Estimation - Repository Layer.
 Async database operations for metrics, volumes, turnovers, scores, and bucket snapshots.
 """
 
-from datetime import datetime, timezone
-from decimal import Decimal
+from datetime import datetime
 from typing import Optional, List, Dict, Any
-from sqlalchemy import select, and_, desc, func
+from sqlalchemy import select, and_, desc
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.app.modules.market_microstructure.liquidity_estimation.models import (

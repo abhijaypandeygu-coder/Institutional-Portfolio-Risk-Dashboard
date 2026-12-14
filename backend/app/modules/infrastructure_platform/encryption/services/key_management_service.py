@@ -1,8 +1,7 @@
 import uuid
-import base64
 from datetime import datetime, timezone
-from typing import Optional, List, Tuple
-from sqlalchemy import select, and_
+from typing import List, Tuple
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.app.modules.infrastructure_platform.encryption.models.encryption_models import (

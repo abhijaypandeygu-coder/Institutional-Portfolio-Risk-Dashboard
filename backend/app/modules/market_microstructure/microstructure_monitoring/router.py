@@ -10,23 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.app.core.database import get_db
 from .services.monitoring_service import MicrostructureMonitoringService
-from .schemas.monitoring_schemas import (
-    MonitoringConfigCreate,
-    MonitoringConfigResponse,
-    SpreadMonitoringRequest,
-    SpreadMonitoringResponse,
-    DepthMonitoringRequest,
-    DepthMonitoringResponse,
-    DepthEventInput,
-    UpdateIntensityRequest,
-    UpdateIntensityResponse,
-    FeedFreshnessRequest,
-    FeedFreshnessResponse,
-    AnomalyEventResponse,
-    AnomalyAcknowledgeRequest,
-    AnomalyResolveRequest,
-    CurrentMonitoringOverviewResponse
-)
+from .schemas.monitoring_schemas import MonitoringConfigCreate, MonitoringConfigResponse, SpreadMonitoringRequest, SpreadMonitoringResponse, DepthMonitoringRequest, DepthMonitoringResponse, UpdateIntensityRequest, UpdateIntensityResponse, FeedFreshnessRequest, FeedFreshnessResponse, AnomalyEventResponse, AnomalyAcknowledgeRequest, AnomalyResolveRequest, CurrentMonitoringOverviewResponse
 
 router = APIRouter(
     prefix="/api/v1/market-microstructure/monitoring",

@@ -30,7 +30,7 @@ Tests cover:
 
 import pytest
 from decimal import Decimal
-from datetime import datetime, timedelta
+from datetime import datetime
 from httpx import AsyncClient, ASGITransport
 
 from backend.app.main import app

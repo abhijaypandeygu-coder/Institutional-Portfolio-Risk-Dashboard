@@ -1,17 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  Server, 
-  CheckCircle2, 
-  AlertTriangle, 
-  XCircle, 
-  Database, 
-  Cpu, 
-  Layers, 
-  RefreshCw, 
-  FileText, 
-  PlayCircle,
-  ExternalLink
-} from 'lucide-react';
+import { Server, CheckCircle2, AlertTriangle, Database, Cpu, Layers, RefreshCw, FileText } from 'lucide-react';
 
 interface ServiceItem {
   service_code: string;

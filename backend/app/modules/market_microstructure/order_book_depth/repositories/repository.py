@@ -4,9 +4,8 @@ Handles asynchronous database access for depth configurations, snapshots, levels
 """
 
 from datetime import datetime
-from decimal import Decimal
-from typing import Any, Dict, List, Optional
-from sqlalchemy import select, and_, or_, desc
+from typing import List, Optional
+from sqlalchemy import select, desc
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.app.modules.market_microstructure.order_book_depth.models import (

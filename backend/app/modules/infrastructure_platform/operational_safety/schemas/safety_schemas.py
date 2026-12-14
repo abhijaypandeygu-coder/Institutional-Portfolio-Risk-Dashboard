@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Optional, Dict, Any, List
+from typing import Optional, List
 from pydantic import BaseModel, Field, ConfigDict
 from backend.app.modules.infrastructure_platform.operational_safety.models.safety_models import (
     SafetyStateCategory,

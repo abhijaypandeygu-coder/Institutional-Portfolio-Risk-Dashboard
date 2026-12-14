@@ -5,33 +5,12 @@ correlation timelines, configuration before-and-after diffs, and integrity verif
 """
 
 from datetime import datetime, timezone
-from typing import Optional, List, Dict, Any, Tuple
+from typing import Optional, List
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, desc, func
-from fastapi import HTTPException
 
-from backend.app.modules.reporting_attribution_audit.audit_trail.models.audit_models import (
-    AuditEvent,
-    AuditConfigurationChange,
-    AuditApprovalEvent,
-    AuditChainCheckpoint,
-    AuditIntegrityRun,
-    AuditRetentionPolicy,
-    ActorType,
-    EventCategory,
-    EventSeverity,
-    EventOutcome,
-    IntegrityVerificationStatus,
-)
-from backend.app.modules.reporting_attribution_audit.audit_trail.schemas.audit_schemas import (
-    AuditEventCreateRequest,
-    AuditEventResponse,
-    AuditConfigurationChangeResponse,
-    AuditApprovalResponse,
-    AuditSearchResponse,
-    AuditIntegrityRunResponse,
-    AuditCheckpointResponse,
-)
+from backend.app.modules.reporting_attribution_audit.audit_trail.models.audit_models import AuditEvent, AuditConfigurationChange, AuditApprovalEvent, AuditChainCheckpoint, AuditIntegrityRun, EventCategory, IntegrityVerificationStatus
+from backend.app.modules.reporting_attribution_audit.audit_trail.schemas.audit_schemas import AuditEventCreateRequest, AuditEventResponse, AuditConfigurationChangeResponse, AuditApprovalResponse, AuditSearchResponse, AuditIntegrityRunResponse
 from backend.app.modules.reporting_attribution_audit.audit_trail.integrity.hasher import (
     CanonicalEventSerializer,
 )

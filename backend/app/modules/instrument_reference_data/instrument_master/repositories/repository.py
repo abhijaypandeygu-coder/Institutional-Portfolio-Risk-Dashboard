@@ -2,23 +2,11 @@
 Repositories for M04.01 Instrument Master.
 Implements indexed queries, temporal effective-date filtering, and audit trail persistence.
 """
-from datetime import datetime, timezone
-from typing import Optional, List, Dict, Any, Tuple
-from sqlalchemy import select, update, func, and_, or_, desc
+from typing import Optional, List, Dict, Any
+from sqlalchemy import select, or_, desc
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from backend.app.modules.instrument_reference_data.instrument_master.models import (
-    Instrument,
-    InstrumentListing,
-    InstrumentIdentifier,
-    InstrumentSource,
-    InstrumentAttributeHistory,
-    InstrumentImportBatch,
-    InstrumentImportRecord,
-    InstrumentIdentityReview,
-    InstrumentAuditEvent,
-    utc_now,
-)
+from backend.app.modules.instrument_reference_data.instrument_master.models import Instrument, InstrumentListing, InstrumentAttributeHistory, InstrumentImportBatch, InstrumentIdentityReview, InstrumentAuditEvent
 
 
 class InstrumentRepository:

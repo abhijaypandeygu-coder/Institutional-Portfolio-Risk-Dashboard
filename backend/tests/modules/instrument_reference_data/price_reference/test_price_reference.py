@@ -1,7 +1,7 @@
 import pytest
 import uuid
 from decimal import Decimal
-from datetime import date, datetime, time
+from datetime import date, time
 import httpx
 
 from backend.app.main import app

@@ -10,42 +10,17 @@ Coordinates:
 import hashlib
 import json
 import uuid
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timezone
 from decimal import Decimal
-from typing import Any, Dict, List, Optional, Tuple
+from typing import List, Optional, Tuple
 
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, desc
 
-from backend.app.modules.market_microstructure.order_book_depth.calculations import (
-    sort_and_validate_levels,
-    compute_depth_by_level,
-    compute_cumulative_depth,
-    compute_depth_imbalance,
-    compute_distance_weighted_depth,
-    compute_price_band_depth,
-    compute_depth_persistence,
-)
-from backend.app.modules.market_microstructure.order_book_depth.models import (
-    DepthCalculationConfig,
-    OrderBookDepthSnapshot,
-    OrderBookDepthLevel,
-    OrderBookDepthBand,
-    OrderBookDepthPersistence,
-    OrderBookDepthHistoryAggregate,
-)
+from backend.app.modules.market_microstructure.order_book_depth.calculations import compute_depth_by_level, compute_depth_imbalance, compute_distance_weighted_depth, compute_price_band_depth, compute_depth_persistence
+from backend.app.modules.market_microstructure.order_book_depth.models import DepthCalculationConfig, OrderBookDepthSnapshot, OrderBookDepthLevel, OrderBookDepthBand, OrderBookDepthPersistence
 from backend.app.modules.market_microstructure.order_book_depth.repositories.repository import DepthRepository
-from backend.app.modules.market_microstructure.order_book_depth.schemas import (
-    DirectDepthCalculationRequest,
-    DirectDepthLevelInput,
-    DepthCalculationConfigCreate,
-    OrderBookDepthSnapshotResponse,
-    OrderBookDepthLevelResponse,
-    OrderBookDepthBandResponse,
-    CumulativeDepthResponse,
-    DepthImbalanceResponse,
-    DepthPersistenceResponse,
-)
+from backend.app.modules.market_microstructure.order_book_depth.schemas import DirectDepthCalculationRequest, DirectDepthLevelInput, DepthCalculationConfigCreate
 
 
 def utc_now() -> datetime:

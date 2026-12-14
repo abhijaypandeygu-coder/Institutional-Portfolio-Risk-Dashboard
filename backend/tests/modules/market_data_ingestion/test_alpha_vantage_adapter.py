@@ -12,7 +12,7 @@ Covers:
 9. Classification of provider errors (invalid key, unsupported symbol, rate limit)
 10. API key credential redaction in logs/requests
 """
-from datetime import datetime, timezone
+from datetime import timezone
 from decimal import Decimal
 from unittest.mock import AsyncMock, patch
 import pytest

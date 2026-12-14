@@ -4,7 +4,7 @@ Pydantic schemas for M11.09 Pre-trade Risk Checks.
 
 from datetime import datetime
 from decimal import Decimal
-from typing import Optional, List, Dict, Any
+from typing import Optional, List, Dict
 from pydantic import BaseModel, Field, ConfigDict
 
 

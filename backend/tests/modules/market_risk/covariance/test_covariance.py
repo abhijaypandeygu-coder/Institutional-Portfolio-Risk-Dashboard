@@ -9,20 +9,8 @@ from httpx import AsyncClient, ASGITransport
 
 from backend.app.main import app
 from backend.app.core.database import AsyncSessionLocal, init_db
-from backend.app.modules.market_risk.covariance.calculations.covariance_math import (
-    calculate_sample_covariance,
-    compute_covariance_matrix,
-    repair_covariance_psd,
-    calculate_portfolio_variance_and_risk_contributions,
-    calculate_portfolio_pair_covariance,
-    calculate_rolling_covariance,
-)
-from backend.app.modules.market_risk.covariance.models import (
-    CovarianceEstimator,
-    DenominatorPolicy,
-    MatrixPSDStatus,
-    WeightBasis,
-)
+from backend.app.modules.market_risk.covariance.calculations.covariance_math import calculate_sample_covariance, calculate_portfolio_variance_and_risk_contributions, calculate_portfolio_pair_covariance, calculate_rolling_covariance
+from backend.app.modules.market_risk.covariance.models import DenominatorPolicy
 from backend.app.modules.instrument_reference_data.instrument_master.models import Instrument
 from backend.app.modules.instrument_reference_data.price_reference.models import (
     PriceReferenceObservation,

@@ -8,7 +8,6 @@ Endpoints for:
 4. Heatmap Drill-Through: Underlying positions breakdown and valuation provenance
 """
 
-from datetime import date
 from typing import Optional
 from fastapi import APIRouter, Depends, Query, Path
 from sqlalchemy.ext.asyncio import AsyncSession

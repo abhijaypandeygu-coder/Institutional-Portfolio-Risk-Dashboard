@@ -7,7 +7,7 @@ selection, multi-format artifact generation (CSV, XLSX, PDF), output validation,
 from datetime import datetime, timezone, timedelta
 from typing import Optional, List, Dict, Any, Tuple
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, desc
+from sqlalchemy import select
 from fastapi import HTTPException
 
 from backend.app.modules.reporting_attribution_audit.export_engine.models.export_models import (
@@ -46,19 +46,10 @@ from backend.app.modules.reporting_attribution_audit.export_engine.storage.stora
 )
 
 # Upstream models for live data extraction
-from backend.app.modules.portfolio_management.portfolio_creation.models import Portfolio
 from backend.app.modules.reporting_attribution_audit.daily_risk_reports.models.daily_risk_report_models import (
     DailyReportRun,
 )
-from backend.app.modules.reporting_attribution_audit.liquidity.models.liquidity_report_models import (
-    LiquidityReport,
-    LiquidityReportPosition,
-    LiquidityReportLiquidation,
-)
-from backend.app.modules.reporting_attribution_audit.stress_testing.models.stress_report_models import (
-    StressReport,
-    StressReportScenario,
-)
+from backend.app.modules.reporting_attribution_audit.liquidity.models.liquidity_report_models import LiquidityReportPosition
 
 
 class ExportOrchestrationService:

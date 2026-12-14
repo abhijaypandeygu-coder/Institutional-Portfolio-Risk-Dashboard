@@ -5,8 +5,6 @@ Provides unified lifecycle control: validate, start, status, stop, and release m
 """
 import sys
 import argparse
-import subprocess
-import os
 from pathlib import Path
 
 # Add project root to path

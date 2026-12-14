@@ -10,20 +10,11 @@ Authoritative quantitative computational core for:
 7. Rolling coefficient stability metrics (volatility, sign changes, range, relative change)
 8. Structural Break Tests: Chow F-test and CUSUM recursive residual test
 """
-from typing import Dict, Any, List, Optional, Tuple
-import math
+from typing import Dict, Any, List, Optional
 import numpy as np
 from scipy import stats
 
-from backend.app.modules.factor_risk.factor_sensitivity.models import (
-    ModelFamily,
-    StandardErrorMethod,
-    StatisticalSignificanceCategory,
-    CoefficientStabilityStatus,
-    StructuralBreakTestType,
-    StructuralBreakResultStatus,
-    SensitivityRunStatus,
-)
+from backend.app.modules.factor_risk.factor_sensitivity.models import ModelFamily, StandardErrorMethod, StatisticalSignificanceCategory, CoefficientStabilityStatus, StructuralBreakResultStatus, SensitivityRunStatus
 
 
 # ============================================================================

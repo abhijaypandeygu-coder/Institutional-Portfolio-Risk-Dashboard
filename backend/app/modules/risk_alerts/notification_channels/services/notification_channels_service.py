@@ -6,23 +6,10 @@ from datetime import datetime
 from decimal import Decimal
 import html
 from typing import Optional, List, Dict, Any, Tuple
-import uuid
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from backend.app.modules.risk_alerts.notification_channels.models.notification_channels_models import (
-    NotificationChannelRegistry,
-    NotificationChannelConfigHistory,
-    UserNotificationChannelPreference,
-    NotificationPortfolioSubscription,
-    InAppNotification,
-    NotificationChannelDelivery,
-    NotificationChannelDeliveryAttempt,
-    NotificationChannelStatusHistory,
-    NotificationTemplate,
-    NotificationChannelOutbox,
-    NotificationDeadLetter,
-)
+from backend.app.modules.risk_alerts.notification_channels.models.notification_channels_models import InAppNotification, NotificationChannelDelivery
 from backend.app.modules.risk_alerts.notification_channels.repositories.notification_channels_repository import (
     NotificationChannelsRepository,
 )
@@ -34,11 +21,7 @@ from backend.app.modules.risk_alerts.notification_channels.calculations.notifica
     evaluate_category_eligibility,
     calculate_delivery_latency_ms,
 )
-from backend.app.modules.risk_alerts.notification_channels.services.email_provider_adapter import (
-    EmailProviderAdapter,
-    MockEmailProvider,
-    SMTPEmailProvider,
-)
+from backend.app.modules.risk_alerts.notification_channels.services.email_provider_adapter import EmailProviderAdapter, MockEmailProvider
 from backend.app.modules.risk_alerts.notification_channels.schemas.notification_channels_schemas import (
     AlertNotificationIngestRequest,
 )

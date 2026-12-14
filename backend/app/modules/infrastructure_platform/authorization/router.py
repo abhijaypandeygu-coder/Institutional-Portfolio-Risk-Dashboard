@@ -1,6 +1,5 @@
-from typing import List, Optional
-from datetime import datetime
-from fastapi import APIRouter, Depends, HTTPException, Request, status
+from typing import List
+from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 
@@ -11,25 +10,8 @@ from backend.app.modules.infrastructure_platform.authentication.router import (
 from backend.app.modules.infrastructure_platform.authorization.dependencies import (
     require_permission,
 )
-from backend.app.modules.infrastructure_platform.authorization.models.authz_models import (
-    Role,
-    Permission,
-    UserRoleAssignment,
-    ResourceAccessAssignment,
-    AuthorizationDecisionRecord,
-)
-from backend.app.modules.infrastructure_platform.authorization.schemas.authz_schemas import (
-    RoleResponse,
-    RoleCreateRequest,
-    RolePermissionsUpdateRequest,
-    PermissionResponse,
-    UserRoleAssignmentRequest,
-    UserRoleAssignmentResponse,
-    ResourceAccessAssignmentRequest,
-    ResourceAccessAssignmentResponse,
-    EffectivePermissionsResponse,
-    AuthorizationDecisionResponse,
-)
+from backend.app.modules.infrastructure_platform.authorization.models.authz_models import Permission
+from backend.app.modules.infrastructure_platform.authorization.schemas.authz_schemas import RoleResponse, RoleCreateRequest, RolePermissionsUpdateRequest, PermissionResponse, UserRoleAssignmentRequest, UserRoleAssignmentResponse, ResourceAccessAssignmentRequest, ResourceAccessAssignmentResponse, EffectivePermissionsResponse
 from backend.app.modules.infrastructure_platform.authorization.services.role_service import (
     RoleManagementService,
 )

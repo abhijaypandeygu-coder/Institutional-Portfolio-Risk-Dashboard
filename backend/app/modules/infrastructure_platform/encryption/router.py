@@ -1,5 +1,5 @@
 from datetime import datetime, timezone
-from typing import List, Optional
+from typing import List
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func
@@ -8,23 +8,8 @@ from backend.app.core.database import get_db
 from backend.app.modules.infrastructure_platform.authorization.dependencies import (
     require_permission,
 )
-from backend.app.modules.infrastructure_platform.encryption.models.encryption_models import (
-    EncryptionKeyRecord,
-    ManagedSecretRecord,
-    SecurityAuditEventRecord,
-    EncryptionPolicyRecord,
-    KeyStatus,
-    SecretStatus,
-)
-from backend.app.modules.infrastructure_platform.encryption.schemas.encryption_schemas import (
-    SecretCreateRequest,
-    SecretRotateRequest,
-    SecretMetadataResponse,
-    KeyMetadataResponse,
-    PolicyResponse,
-    SecurityEventResponse,
-    EncryptionHealthResponse,
-)
+from backend.app.modules.infrastructure_platform.encryption.models.encryption_models import EncryptionKeyRecord, ManagedSecretRecord, SecurityAuditEventRecord, KeyStatus, SecretStatus
+from backend.app.modules.infrastructure_platform.encryption.schemas.encryption_schemas import SecretCreateRequest, SecretRotateRequest, SecretMetadataResponse, KeyMetadataResponse, SecurityEventResponse, EncryptionHealthResponse
 from backend.app.modules.infrastructure_platform.encryption.services.key_management_service import (
     KeyManagementService,
 )

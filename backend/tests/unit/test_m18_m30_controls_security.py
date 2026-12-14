@@ -85,7 +85,7 @@ def test_risk_alerts_proximity_hysteresis_and_dedup_key():
     assert s2 == "CRITICAL"
     s3, _ = evaluate_threshold_state(Decimal("95"), Decimal("100"), Decimal("120"), recovery_threshold=Decimal("90"), current_state="CRITICAL")
     assert s3 == "RECOVERING"
-    s4, _ = evaluate_threshold_state(Decimal("88"), Decimal("100"), Decimal("120"), recovery_threshold=Decimal("90"), current_state="RECOVERING")
+    _, _ = evaluate_threshold_state(Decimal("88"), Decimal("100"), Decimal("120"), recovery_threshold=Decimal("90"), current_state="RECOVERING")
     # From CRITICAL/WARNING below recovery_threshold -> RECOVERED
     s5, _ = evaluate_threshold_state(Decimal("88"), Decimal("100"), Decimal("120"), recovery_threshold=Decimal("90"), current_state="CRITICAL")
     assert s5 == "RECOVERED"

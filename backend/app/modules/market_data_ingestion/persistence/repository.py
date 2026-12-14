@@ -15,16 +15,7 @@ from backend.app.modules.market_data_ingestion.normalization.schemas import (
     OrderBookSnapshot,
     TradeEvent,
 )
-from backend.app.modules.market_data_ingestion.persistence.models import (
-    HistoricalBackfillJob,
-    IngestionCheckpoint,
-    MarketOHLCV,
-    MarketTradeEvent,
-    NormalizedMarketTick,
-    OrderBookDeltaRecord,
-    OrderBookSnapshotRecord,
-    RawMarketEvent,
-)
+from backend.app.modules.market_data_ingestion.persistence.models import HistoricalBackfillJob, MarketOHLCV, MarketTradeEvent, NormalizedMarketTick, OrderBookDeltaRecord, OrderBookSnapshotRecord, RawMarketEvent
 
 
 class IngestionRepository:

@@ -1,26 +1,11 @@
 """Service layer for M05.02 - Position Management."""
 import uuid
-from datetime import datetime, date
+from datetime import datetime
 from decimal import Decimal
-from typing import Optional, List, Dict, Any
+from typing import Optional
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from backend.app.modules.portfolio_management.position_management.models import (
-    PositionBook,
-    PositionEvent,
-    PositionSnapshot,
-    PortfolioPositionAggregate,
-    PositionBorrowMetadata,
-    PositionTransfer,
-    PositionReconciliationRecord,
-    PositionSide,
-    PositionStatus,
-    PositionEventType,
-    PositionEventStatus,
-    TransferStatus,
-    BorrowStatus,
-    ReconciliationStatus,
-)
+from backend.app.modules.portfolio_management.position_management.models import PositionBook, PositionEvent, PositionSnapshot, PortfolioPositionAggregate, PositionBorrowMetadata, PositionTransfer, PositionReconciliationRecord, PositionSide, PositionStatus, PositionEventType, PositionEventStatus, TransferStatus, ReconciliationStatus
 from backend.app.modules.portfolio_management.position_management.schemas import (
     PositionBookRegisterRequest,
     PositionEventRegisterRequest,

@@ -22,20 +22,12 @@ Validates:
 import pytest
 import uuid
 from decimal import Decimal
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timezone
 from httpx import AsyncClient, ASGITransport
 
 from backend.app.main import app
 from backend.app.core.database import init_db
-from backend.app.modules.scenario_analysis.historical_scenarios.calculations.scenario_math import (
-    to_decimal,
-    compute_simple_return,
-    compute_cumulative_compounded_return,
-    compute_currency_adjusted_return,
-    estimate_factor_shock,
-    revalue_position,
-    aggregate_portfolio_replay
-)
+from backend.app.modules.scenario_analysis.historical_scenarios.calculations.scenario_math import compute_cumulative_compounded_return, compute_currency_adjusted_return, estimate_factor_shock, revalue_position, aggregate_portfolio_replay
 
 
 def test_hand_calculated_return_compounding_and_fx():

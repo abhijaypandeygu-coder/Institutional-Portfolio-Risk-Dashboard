@@ -2,7 +2,7 @@ import hashlib
 import secrets
 import uuid
 from datetime import datetime, timezone, timedelta
-from typing import Optional, List, Tuple
+from typing import Optional, Tuple
 
 from sqlalchemy import select, and_
 from sqlalchemy.ext.asyncio import AsyncSession

@@ -1,7 +1,7 @@
 """Pydantic v2 Schemas for M10 Look-Through Holdings Analytics."""
 from datetime import date
 from decimal import Decimal
-from typing import Dict, List, Optional
+from typing import Dict, List
 from pydantic import BaseModel, Field
 
 

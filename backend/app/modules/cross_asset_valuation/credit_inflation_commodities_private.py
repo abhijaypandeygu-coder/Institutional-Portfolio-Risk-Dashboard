@@ -1,6 +1,6 @@
 """M09 Credit-Sensitive, Inflation-Linked, Commodity & Private Asset Valuation."""
 import math
-from typing import Any, Dict, List
+from typing import Dict, List
 
 
 def survival_probability(hazard_rate: float, time_years: float) -> float:

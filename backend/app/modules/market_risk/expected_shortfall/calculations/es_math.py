@@ -15,7 +15,7 @@ Implements:
 from decimal import Decimal, ROUND_HALF_UP
 import math
 import numpy as np
-from typing import List, Tuple, Optional, Dict, Any
+from typing import List, Tuple, Dict, Any
 
 from backend.app.modules.market_risk.expected_shortfall.models import (
     ESQuantileMethod,
@@ -108,7 +108,7 @@ def calculate_fractional_tail_expected_shortfall(
 
     last_boundary_weight = 1.0
 
-    for rank, (orig_idx, fl_loss, dec_loss) in enumerate(indexed_losses):
+    for _, (orig_idx, fl_loss, dec_loss) in enumerate(indexed_losses):
         p_s = 1.0 / n
         if accumulated_mass + p_s <= target_mass + 1e-12:
             # Full observation included in tail
@@ -245,7 +245,7 @@ def calculate_scenario_tail_attributions(
     total_w = sum(weights) or 1.0
     norm_weights = [w / total_w for w in weights]
 
-    for inst_id, inst_name, val_amount, port_w in holdings:
+    for inst_id, inst_name, _, port_w in holdings:
         inst_losses = instrument_scenario_losses.get(inst_id, [])
         if not inst_losses:
             # If instrument has no loss series, contribution is zero

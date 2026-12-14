@@ -3,10 +3,9 @@ M09.04 Market Impact - FastAPI Router.
 Mounted under /api/v1/market-microstructure/impact
 """
 
-from datetime import datetime, timezone
 from decimal import Decimal
 import math
-from typing import Optional, List, Dict, Any
+from typing import Optional, List
 from fastapi import APIRouter, Depends, Query, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -29,15 +28,7 @@ from backend.app.modules.market_microstructure.market_impact.schemas import (
     DepthLevelInput,
 )
 from backend.app.modules.market_microstructure.market_impact.services.service import MarketImpactService
-from backend.app.modules.market_microstructure.market_impact.calculations.impact_math import (
-    simulate_depth_walk,
-    compute_order_size_sensitivity,
-    compute_participation_cap,
-    compute_execution_schedule,
-    compute_square_root_impact,
-    compute_empirical_regression_impact,
-    compute_kyle_order_flow_impact,
-)
+from backend.app.modules.market_microstructure.market_impact.calculations.impact_math import simulate_depth_walk, compute_order_size_sensitivity, compute_square_root_impact, compute_empirical_regression_impact, compute_kyle_order_flow_impact
 
 router = APIRouter(prefix="/impact", tags=["Market Microstructure - Market Impact Analytics"])
 

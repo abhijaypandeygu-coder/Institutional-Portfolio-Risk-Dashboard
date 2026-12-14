@@ -8,9 +8,9 @@ Implements:
 4. Cumulative compounding and annualization.
 """
 
-from datetime import date, datetime
+from datetime import date
 from decimal import Decimal
-from typing import List, Tuple, Optional, Dict, Any
+from typing import List, Tuple, Optional
 import math
 
 

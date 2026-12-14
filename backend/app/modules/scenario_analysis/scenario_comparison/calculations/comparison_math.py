@@ -147,7 +147,6 @@ def rank_scenarios(
     )
 
     # Assign deterministic ranks and tie groups
-    current_rank = 1
     for idx, item in enumerate(sorted_items):
         if idx > 0 and sorted_items[idx]["ranking_score"] == sorted_items[idx - 1]["ranking_score"]:
             item["rank_position"] = sorted_items[idx - 1]["rank_position"]

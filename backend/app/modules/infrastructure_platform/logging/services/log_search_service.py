@@ -1,7 +1,6 @@
 import os
 import json
 from typing import List, Optional, Dict, Any
-from datetime import datetime, timezone
 from backend.app.modules.infrastructure_platform.logging.handlers.log_manager import (
     LOG_FILE_PATH,
 )

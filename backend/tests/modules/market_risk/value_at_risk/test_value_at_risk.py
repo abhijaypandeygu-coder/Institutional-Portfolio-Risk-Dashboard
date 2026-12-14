@@ -4,7 +4,7 @@ Verifies Historical VaR, Parametric VaR with Euler Component attribution,
 Monte Carlo Cholesky simulation, multi-method comparison, and historical trend reporting.
 """
 import pytest
-from datetime import datetime, date, timedelta, timezone
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from httpx import AsyncClient, ASGITransport
 
@@ -26,10 +26,7 @@ from backend.app.modules.market_risk.value_at_risk.calculations.var_math import 
     calculate_parametric_portfolio_var,
     simulate_monte_carlo_portfolio_var,
 )
-from backend.app.modules.market_risk.value_at_risk.models import (
-    VaRDistributionAssumption,
-    VaRQuantileMethod,
-)
+from backend.app.modules.market_risk.value_at_risk.models import VaRQuantileMethod
 
 
 def test_var_mathematical_units():
@@ -45,7 +42,7 @@ def test_var_mathematical_units():
         Decimal("0.05"), Decimal("0.02"), Decimal("0.01"), Decimal("-0.01"), Decimal("-0.02"),
         Decimal("-0.03"), Decimal("-0.04"), Decimal("-0.05"), Decimal("-0.06"), Decimal("-0.10")
     ]
-    signed_loss, non_neg, tail_cnt = calculate_loss_quantile_from_returns(
+    _, non_neg, tail_cnt = calculate_loss_quantile_from_returns(
         returns=rets,
         confidence_level=Decimal("0.9000"),
         quantile_method=VaRQuantileMethod.LINEAR_INTERPOLATION,
@@ -65,7 +62,7 @@ def test_var_mathematical_units():
         [Decimal("0.00040000"), Decimal("0.00010000")],
         [Decimal("0.00010000"), Decimal("0.00090000")],
     ]
-    p_vol, s_loss, non_neg_p, marginals, components = calculate_parametric_portfolio_var(
+    p_vol, _, non_neg_p, _, components = calculate_parametric_portfolio_var(
         weights=weights,
         covariance_matrix=cov_matrix,
         confidence_level=Decimal("0.9900"),
@@ -78,14 +75,14 @@ def test_var_mathematical_units():
     assert abs(sum_components - non_neg_p) < Decimal("0.000001")
 
     # 3. Monte Carlo Simulation Reproducibility with seed
-    s_loss_mc1, non_neg_mc1, cnt1, _ = simulate_monte_carlo_portfolio_var(
+    _, non_neg_mc1, _, _ = simulate_monte_carlo_portfolio_var(
         weights=weights,
         covariance_matrix=cov_matrix,
         confidence_level=Decimal("0.9900"),
         simulation_count=5000,
         random_seed=12345,
     )
-    s_loss_mc2, non_neg_mc2, cnt2, _ = simulate_monte_carlo_portfolio_var(
+    _, non_neg_mc2, _, _ = simulate_monte_carlo_portfolio_var(
         weights=weights,
         covariance_matrix=cov_matrix,
         confidence_level=Decimal("0.9900"),

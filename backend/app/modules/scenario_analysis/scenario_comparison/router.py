@@ -9,19 +9,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.app.core.database import get_db
-from backend.app.modules.scenario_analysis.scenario_comparison.schemas.comparison_schemas import (
-    ComparisonCreate,
-    ComparisonUpdate,
-    ComparisonResponse,
-    ScenarioMemberCreate,
-    ScenarioMemberResponse,
-    ComparisonExecutionRequest,
-    ComparisonRunResponse,
-    RankingResponse,
-    SensitivityResponse,
-    AttributionResponse,
-    MetricResultResponse,
-)
+from backend.app.modules.scenario_analysis.scenario_comparison.schemas.comparison_schemas import ComparisonCreate, ComparisonResponse, ScenarioMemberCreate, ScenarioMemberResponse, ComparisonExecutionRequest, ComparisonRunResponse, RankingResponse, SensitivityResponse, AttributionResponse, MetricResultResponse
 from backend.app.modules.scenario_analysis.scenario_comparison.services.comparison_service import (
     ScenarioComparisonService,
 )

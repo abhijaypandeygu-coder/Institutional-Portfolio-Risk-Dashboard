@@ -18,10 +18,6 @@ from backend.app.modules.infrastructure_platform.authorization.services.portfoli
 from backend.app.modules.infrastructure_platform.authorization.services.authz_service import (
     AuthorizationService,
 )
-from backend.app.modules.infrastructure_platform.authorization.models.authz_models import (
-    ScopeType,
-    AuthDecisionType,
-)
 
 TEST_DATABASE_URL = "sqlite+aiosqlite:///:memory:"
 

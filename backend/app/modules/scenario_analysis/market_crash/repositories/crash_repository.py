@@ -14,21 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, desc
 from sqlalchemy.orm import selectinload
 
-from ..models.crash_models import (
-    MarketCrashScenario,
-    MarketCrashScenarioVersion,
-    MarketCrashBenchmarkShock,
-    MarketCrashMappingRule,
-    MarketCrashMappingResult,
-    MarketCrashSensitivitySnapshot,
-    MarketCrashNonlinearParameter,
-    MarketCrashSimulationRun,
-    MarketCrashPositionResult,
-    MarketCrashSummaryResult,
-    MarketCrashAttributionResult,
-    MarketCrashWarning,
-    MarketCrashAuditLog
-)
+from ..models.crash_models import MarketCrashScenario, MarketCrashScenarioVersion, MarketCrashMappingResult, MarketCrashSensitivitySnapshot, MarketCrashSimulationRun, MarketCrashPositionResult, MarketCrashSummaryResult, MarketCrashAttributionResult, MarketCrashWarning, MarketCrashAuditLog
 
 
 class MarketCrashRepository:

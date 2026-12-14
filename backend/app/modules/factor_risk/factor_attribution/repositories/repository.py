@@ -9,15 +9,7 @@ from sqlalchemy import select, and_, desc
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from backend.app.modules.factor_risk.factor_attribution.models import (
-    FactorAttributionConfig,
-    FactorReturnAttributionRun,
-    FactorReturnAttributionComponent,
-    FactorRiskAttributionRun,
-    FactorRiskAttributionComponent,
-    FactorAttributionCovarianceSnapshot,
-    FactorAttributionReconciliation,
-)
+from backend.app.modules.factor_risk.factor_attribution.models import FactorAttributionConfig, FactorReturnAttributionRun, FactorRiskAttributionRun, FactorAttributionCovarianceSnapshot, FactorAttributionReconciliation
 
 
 class FactorAttributionRepository:

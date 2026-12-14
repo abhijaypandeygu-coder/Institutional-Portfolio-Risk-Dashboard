@@ -4,12 +4,11 @@ Email provider adapter interface and SMTP implementation for M12.07 — Notifica
 
 from abc import ABC, abstractmethod
 from datetime import datetime
-from decimal import Decimal
 import os
 import smtplib
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
-from typing import Optional, Dict, Any, Tuple
+from typing import Optional
 
 
 class EmailProviderResult:
@@ -167,7 +166,7 @@ class SMTPEmailProvider(EmailProviderAdapter):
                 if self.username and self.password:
                     server.login(self.username, self.password)
                 
-                resp = server.sendmail(self.sender_email, [to_address], msg.as_string())
+                server.sendmail(self.sender_email, [to_address], msg.as_string())
                 return EmailProviderResult(
                     success=True,
                     outcome="SUCCESS",

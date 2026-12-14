@@ -8,7 +8,7 @@ Provides REST API endpoints for:
 - Reference snapshots & cross-source comparisons (/reference-snapshots, /reference-compare)
 - Price quality summary metrics (/summary)
 """
-from typing import Any, Dict, List, Optional
+from typing import List, Optional
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status

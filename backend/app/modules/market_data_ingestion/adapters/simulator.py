@@ -7,7 +7,7 @@ import asyncio
 from datetime import datetime, timezone
 from decimal import Decimal
 import random
-from typing import Any, AsyncGenerator, Dict, List, Optional
+from typing import Any, AsyncGenerator, Dict, List
 from uuid import uuid4
 
 from backend.app.modules.market_data_ingestion.adapters.base import BaseProviderAdapter

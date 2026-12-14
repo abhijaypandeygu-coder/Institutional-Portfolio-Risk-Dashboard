@@ -11,7 +11,7 @@ Provides REST API endpoints for:
 - Timestamp anomaly incident lifecycle (/incidents)
 - Quality summary metrics (/summary)
 """
-from typing import Any, Dict, List, Optional
+from typing import List, Optional
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
@@ -23,20 +23,7 @@ from backend.app.modules.market_data_quality.timestamp_validation.models import 
     FinalTimestampStatus,
     TimestampAnomalyStatus,
 )
-from backend.app.modules.market_data_quality.timestamp_validation.schemas import (
-    BatchTimestampObservationInput,
-    ClockStatusResponse,
-    SessionCheckRequest,
-    SessionCheckResponse,
-    TimestampAnomalyIncidentResponse,
-    TimestampAnomalyResolutionRequest,
-    TimestampObservationInput,
-    TimestampQualitySummary,
-    TimestampRuleCreate,
-    TimestampRuleResponse,
-    TimestampRuleUpdate,
-    TimestampValidationResultResponse,
-)
+from backend.app.modules.market_data_quality.timestamp_validation.schemas import BatchTimestampObservationInput, SessionCheckRequest, SessionCheckResponse, TimestampAnomalyIncidentResponse, TimestampAnomalyResolutionRequest, TimestampObservationInput, TimestampQualitySummary, TimestampRuleCreate, TimestampRuleResponse, TimestampRuleUpdate, TimestampValidationResultResponse
 from backend.app.modules.market_data_quality.timestamp_validation.service import (
     TimestampValidationService,
 )

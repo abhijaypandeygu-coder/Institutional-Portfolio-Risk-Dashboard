@@ -1,19 +1,11 @@
 import pytest
 import uuid
 from datetime import date, datetime, time
-from zoneinfo import ZoneInfo
 import httpx
 
 from backend.app.main import app
 from backend.app.core.database import AsyncSessionLocal, init_db
-from backend.app.modules.instrument_reference_data.trading_calendar.models import (
-    CalendarStatus,
-    HolidayCategory,
-    TradingImpact,
-    SessionType,
-    ExceptionType,
-    TradingDayClassification
-)
+from backend.app.modules.instrument_reference_data.trading_calendar.models import TradingImpact, SessionType, ExceptionType, TradingDayClassification
 from backend.app.modules.instrument_reference_data.trading_calendar.schemas import (
     ExchangeCalendarCreate,
     MarketSessionCreate,
@@ -21,11 +13,7 @@ from backend.app.modules.instrument_reference_data.trading_calendar.schemas impo
     CalendarExceptionCreate
 )
 from backend.app.modules.instrument_reference_data.trading_calendar.services.service import TradingCalendarService
-from backend.app.modules.instrument_reference_data.trading_calendar.calculations.local_to_utc import (
-    local_to_utc,
-    utc_to_local,
-    get_utc_offset_str
-)
+from backend.app.modules.instrument_reference_data.trading_calendar.calculations.local_to_utc import local_to_utc, get_utc_offset_str
 
 
 @pytest.fixture(autouse=True)

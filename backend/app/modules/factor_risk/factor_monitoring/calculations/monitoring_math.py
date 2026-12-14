@@ -24,8 +24,7 @@ Implements:
    - Rolling mean, min, max, std, trend direction, consecutive increases/decreases
 """
 
-import math
-from typing import Dict, List, Optional, Tuple, Any
+from typing import Dict, List, Optional, Any
 import numpy as np
 
 

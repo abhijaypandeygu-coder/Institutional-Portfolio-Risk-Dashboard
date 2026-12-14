@@ -5,7 +5,7 @@ Handles test profile loading, safe execution parameters, and test environment is
 import os
 import sys
 import platform
-from typing import Dict, Any, List
+from typing import Dict, Any
 from backend.app.modules.infrastructure_platform.testing_infrastructure.models.testing_models import (
     TestProfileType,
 )

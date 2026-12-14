@@ -1,7 +1,6 @@
 """M29.06.06-09 & M29.06.12: Capacity Saturation, Extreme Stress, Spike, Soak & Failure Recovery Tests."""
 import asyncio
 from datetime import datetime, timedelta, timezone
-from decimal import Decimal
 import gc
 import os
 import threading

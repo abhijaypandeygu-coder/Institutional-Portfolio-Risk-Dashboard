@@ -19,18 +19,7 @@ Tables:
 from datetime import datetime
 from decimal import Decimal
 from typing import Optional, List, Dict, Any
-from sqlalchemy import (
-    String,
-    Numeric,
-    Boolean,
-    DateTime,
-    ForeignKey,
-    JSON,
-    Index,
-    Text,
-    Integer,
-    Float,
-)
+from sqlalchemy import String, Numeric, Boolean, DateTime, ForeignKey, JSON, Text, Integer
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from backend.app.core.database import Base
 

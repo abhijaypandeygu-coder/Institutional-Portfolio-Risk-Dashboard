@@ -16,21 +16,14 @@ import pytest
 from httpx import AsyncClient, ASGITransport
 
 from backend.app.main import app
-from backend.app.core.database import Base, engine, get_db, init_db
+from backend.app.core.database import init_db
 from backend.app.modules.factor_risk.factor_sensitivity.calculations.sensitivity_math import (
     fit_factor_sensitivity_regression,
     analyze_coefficient_stability,
     compute_chow_break_test,
     benjamini_hochberg_correction,
 )
-from backend.app.modules.factor_risk.factor_sensitivity.models import (
-    ModelFamily,
-    StandardErrorMethod,
-    StatisticalSignificanceCategory,
-    CoefficientStabilityStatus,
-    StructuralBreakResultStatus,
-    TargetType,
-)
+from backend.app.modules.factor_risk.factor_sensitivity.models import ModelFamily, StandardErrorMethod, StatisticalSignificanceCategory, CoefficientStabilityStatus, StructuralBreakResultStatus
 
 
 # ============================================================================
@@ -151,7 +144,7 @@ def test_ridge_regression():
     X = np.column_stack([f1, f2])
     y = 1.0 * f1 + 1.0 * f2 + np.random.normal(0, 0.01, T)
 
-    res_ols = fit_factor_sensitivity_regression(
+    fit_factor_sensitivity_regression(
         y_returns=y, X_factors=X, factor_names=["F1", "F2"], model_family=ModelFamily.OLS
     )
     res_ridge = fit_factor_sensitivity_regression(

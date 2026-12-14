@@ -8,14 +8,7 @@ from fastapi import APIRouter, Depends, Query, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.app.core.database import get_db
-from backend.app.modules.market_risk.historical_volatility.models import (
-    ReturnType,
-    ReturnFrequency,
-    PriceSourceType,
-    PriceMeasure,
-    CorporateActionAdjustmentPolicy,
-    VolatilityScopeType,
-)
+from backend.app.modules.market_risk.historical_volatility.models import ReturnType, ReturnFrequency, PriceSourceType, VolatilityScopeType
 from backend.app.modules.market_risk.historical_volatility.schemas import (
     AnnualizationConventionCreateRequest,
     AnnualizationConventionResponse,

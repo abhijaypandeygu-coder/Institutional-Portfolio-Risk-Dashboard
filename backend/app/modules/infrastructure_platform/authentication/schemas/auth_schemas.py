@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Optional, List, Dict, Any
+from typing import Optional
 from pydantic import BaseModel, Field, ConfigDict
 from backend.app.modules.infrastructure_platform.authentication.models.auth_models import (
     AccountStatus,

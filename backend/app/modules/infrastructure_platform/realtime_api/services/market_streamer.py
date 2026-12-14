@@ -7,7 +7,7 @@ import logging
 import random
 from datetime import datetime, timezone
 from decimal import Decimal
-from typing import Dict, Any, Optional
+from typing import Dict, Any
 
 from backend.app.modules.infrastructure_platform.realtime_api.gateway import gateway
 from backend.app.modules.infrastructure_platform.realtime_api.schemas.message_schemas import (
@@ -71,9 +71,7 @@ class MarketStreamerService:
 
             # Tick size resolution: ₹0.01 for Indian equities (NSE/BSE), $0.01 for US
             is_indian_asset = clean_sym.endswith(".NS") or clean_sym.endswith(".BO") or "NSE" in raw_id
-            tick_size = 0.01
 
-            tick_counter = 0
 
             while True:
                 # Check active subscriptions
@@ -146,11 +144,10 @@ class MarketStreamerService:
                 elif upstox_match and upstox_match.get('bids') and upstox_match.get('asks'):
                     # Use authentic exchange L2 order book directly
                     bids = []
-                    cum_b = 0.0
                     for idx, b in enumerate(upstox_match['bids'][:levels_count]):
                         p, q_val = float(b['price']), float(b['quantity'])
                         notional = round(p * q_val, 2)
-                        cum_b += notional
+                        _cum_b += notional
                         bids.append({
                             "level_index": idx + 1,
                             "price": p,
@@ -161,11 +158,10 @@ class MarketStreamerService:
                         })
 
                     asks = []
-                    cum_a = 0.0
                     for idx, a in enumerate(upstox_match['asks'][:levels_count]):
                         p, q_val = float(a['price']), float(a['quantity'])
                         notional = round(p * q_val, 2)
-                        cum_a += notional
+                        _cum_a += notional
                         asks.append({
                             "level_index": idx + 1,
                             "price": p,
@@ -191,7 +187,7 @@ class MarketStreamerService:
 
                 else:
                     # Synthetic empirical order book with realistic live tick dynamics
-                    tick_counter += 1
+                    _tick_counter += 1
                     # Small live price tick shifts (e.g. +$0.01 / -$0.01 or +₹0.05 / -₹0.05) every tick
                     tick_step = 0.05 if is_indian_asset else 0.01
                     tick_dir = random.choice([-tick_step, 0.0, tick_step, tick_step, -tick_step])

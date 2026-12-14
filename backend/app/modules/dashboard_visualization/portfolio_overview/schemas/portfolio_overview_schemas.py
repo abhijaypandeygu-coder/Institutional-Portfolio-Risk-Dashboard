@@ -6,7 +6,7 @@ Defines standard metric response contracts, summary cards, and aggregated respon
 from datetime import datetime
 from decimal import Decimal
 from typing import Optional, List, Dict, Any
-from pydantic import BaseModel, Field, ConfigDict
+from pydantic import BaseModel, Field
 
 
 class StandardMetricValue(BaseModel):

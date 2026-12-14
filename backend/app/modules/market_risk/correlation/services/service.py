@@ -7,27 +7,13 @@ and regime event monitoring.
 from datetime import datetime, date, timezone
 from decimal import Decimal
 import time
-from typing import List, Dict, Any, Optional, Tuple
+from typing import List, Dict, Optional, Tuple
 from uuid import uuid4
 
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 
-from backend.app.modules.market_risk.correlation.models import (
-    CorrelationConfiguration,
-    CorrelationCalculationRun,
-    CorrelationPairResult,
-    CorrelationMatrixMetadata,
-    CorrelationMatrixTransformation,
-    CorrelationRegimeEvent,
-    CorrelationEstimator,
-    CorrelationAlignmentPolicy,
-    CorrelationMissingDataPolicy,
-    CorrelationScopeType,
-    PSDStatus,
-    CorrelationRegimeEventType,
-    CorrelationRegimeStatus,
-)
+from backend.app.modules.market_risk.correlation.models import CorrelationCalculationRun, CorrelationPairResult, CorrelationMatrixMetadata, CorrelationMatrixTransformation, CorrelationRegimeEvent, CorrelationScopeType, PSDStatus, CorrelationRegimeEventType, CorrelationRegimeStatus
 from backend.app.modules.market_risk.correlation.schemas import (
     PairwiseCorrelationRequest,
     PairwiseCorrelationResponse,
@@ -137,7 +123,7 @@ class CorrelationService:
             returns_a = returns_a[-request.lookback_days:]
             returns_b = returns_b[-request.lookback_days:]
 
-        aligned_dates, x, y = align_two_series(
+        _, x, y = align_two_series(
             returns_a,
             returns_b,
             alignment_policy=request.alignment_policy,
@@ -350,7 +336,7 @@ class CorrelationService:
     async def calculate_rolling(
         self, request: RollingCorrelationRequest
     ) -> RollingCorrelationResponse:
-        as_of_dt = datetime.combine(request.as_of or date.today(), datetime.min.time(), tzinfo=timezone.utc)
+        datetime.combine(request.as_of or date.today(), datetime.min.time(), tzinfo=timezone.utc)
 
         asset_a, asset_b = (
             (request.asset_a_id, request.asset_b_id)

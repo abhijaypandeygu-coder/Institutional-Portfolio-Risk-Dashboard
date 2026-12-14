@@ -3,8 +3,8 @@ Module 03.01: Missing Data Detection - Expected Observation Policy Engine.
 Determines whether an observation is expected based on provider capability,
 market sessions, and hierarchical precedence (Instrument > Feed > Provider > Exchange > Default).
 """
-from datetime import date, datetime, timezone
-from typing import Any, Dict, List, Optional, Tuple
+from datetime import datetime
+from typing import List, Optional, Tuple
 
 from backend.app.modules.market_data_quality.missing_data.integrations.calendar_interface import ExchangeSessionResolver
 from backend.app.modules.market_data_quality.missing_data.models import (

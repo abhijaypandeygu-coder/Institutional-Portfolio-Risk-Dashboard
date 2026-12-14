@@ -14,18 +14,7 @@ from datetime import datetime, timezone, date
 import uuid
 from typing import Optional, Dict, Any, List
 
-from sqlalchemy import (
-    String,
-    Integer,
-    Boolean,
-    DateTime,
-    Date,
-    Numeric,
-    JSON,
-    ForeignKey,
-    Index,
-    Text,
-)
+from sqlalchemy import String, Integer, Boolean, DateTime, Date, JSON, ForeignKey, Index, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from backend.app.core.database import Base
 
