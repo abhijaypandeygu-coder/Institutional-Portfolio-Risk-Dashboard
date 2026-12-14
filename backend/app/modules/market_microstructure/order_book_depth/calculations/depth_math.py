@@ -19,7 +19,8 @@ Implements:
    - Valid coverage ratio against expected session duration.
 """
 
-from datetime import datetime, timezone
+from datetime import datetime
+from backend.app.modules.market_microstructure.shared_time import normalize_utc_timestamp
 from decimal import Decimal
 import math
 from typing import Any, Dict, List, Optional, Tuple
@@ -330,7 +331,9 @@ def compute_depth_persistence(
       - P_threshold = sum(delta_t_j * 1(D_j >= D_min)) / T_valid
       - P_level = sum(delta_t_j * 1(price exists)) / T_valid
     """
-    expected_duration = (session_end - session_start).total_seconds()
+    s_start = normalize_utc_timestamp(session_start)
+    s_end = normalize_utc_timestamp(session_end)
+    expected_duration = (s_end - s_start).total_seconds()
     if expected_duration <= 0:
         return {
             "bid_time_weighted_mean": None,
@@ -350,21 +353,16 @@ def compute_depth_persistence(
         }
 
     # Normalize tz awareness between session boundaries and observations
-    def _normalize_tz(dt: datetime) -> datetime:
-        if dt.tzinfo is None:
-            return dt.replace(tzinfo=timezone.utc)
-        return dt
-
-    s_start = _normalize_tz(session_start)
-    s_end = _normalize_tz(session_end)
+    s_start = normalize_utc_timestamp(session_start)
+    s_end = normalize_utc_timestamp(session_end)
     expected_duration = (s_end - s_start).total_seconds()
 
     # Filter & sort observations in [session_start, session_end]
     valid_obs = [
         o for o in observations
-        if s_start <= _normalize_tz(o["timestamp"]) <= s_end
+        if s_start <= normalize_utc_timestamp(o["timestamp"]) <= s_end
     ]
-    valid_obs.sort(key=lambda x: _normalize_tz(x["timestamp"]))
+    valid_obs.sort(key=lambda x: normalize_utc_timestamp(x["timestamp"]))
 
     if not valid_obs:
         return {
@@ -390,8 +388,8 @@ def compute_depth_persistence(
 
     for i in range(num_obs):
         cur = valid_obs[i]
-        cur_ts = _normalize_tz(cur["timestamp"])
-        next_ts = _normalize_tz(valid_obs[i + 1]["timestamp"]) if i + 1 < num_obs else s_end
+        cur_ts = normalize_utc_timestamp(cur["timestamp"])
+        next_ts = normalize_utc_timestamp(valid_obs[i + 1]["timestamp"]) if i + 1 < num_obs else s_end
 
         raw_dur = (next_ts - cur_ts).total_seconds()
         clamped_dur = min(raw_dur, max_state_age_seconds)

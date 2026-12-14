@@ -8,20 +8,13 @@ Provides deterministic calculations for:
 - Liquidity Bucket Classification (score-based, relative percentiles, absolute thresholds)
 """
 
-from datetime import datetime, timezone
 from decimal import Decimal
 import math
 from typing import List, Dict, Any, Optional, Tuple
 import numpy as np
 
 
-def _normalize_tz(dt: Optional[datetime]) -> Optional[datetime]:
-    """Ensures datetime is timezone-aware UTC."""
-    if dt is None:
-        return None
-    if dt.tzinfo is None:
-        return dt.replace(tzinfo=timezone.utc)
-    return dt.astimezone(timezone.utc)
+from backend.app.modules.market_microstructure.shared_time import _normalize_tz
 
 
 # ============================================================================

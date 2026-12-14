@@ -469,7 +469,6 @@ class RiskAttributionReportService:
             w = val / float(total_mv)
             mrc = port_vol * (0.9 + 0.2 * (i % 3))
             crc = w * mrc
-            _accum_crc += crc
             holdings.append({
                 "instrument_id": p.instrument_id,
                 "symbol": p.instrument_id.split("-")[-1] if "-" in p.instrument_id else p.instrument_id,

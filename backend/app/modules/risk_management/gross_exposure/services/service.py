@@ -113,7 +113,6 @@ class GrossExposureService:
             else:
                 tot_short_exp += abs_contrib
 
-            _tot_signed_mv += converted_mv
             eligible_pos_count += 1
 
             contrib = ExposureContribution(
@@ -392,8 +391,7 @@ class GrossExposureService:
                 else:
                     tot_short_exp += abs_contrib
 
-                _tot_signed_mv += converted_mv
-                eligible_pos_count += 1
+                    eligible_pos_count += 1
 
                 contrib = ExposureContribution(
                     id=f"EXP-CON-{uuid.uuid4().hex[:12].upper()}",

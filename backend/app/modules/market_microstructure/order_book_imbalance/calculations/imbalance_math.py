@@ -350,7 +350,6 @@ class OrderBookImbalanceMath:
                     cur_bid_run = 0.0
             else:
                 state = "NEUTRAL"
-                _neutral_dur += dt
                 if cur_bid_run > 0.0:
                     bid_runs.append(cur_bid_run)
                     cur_bid_run = 0.0

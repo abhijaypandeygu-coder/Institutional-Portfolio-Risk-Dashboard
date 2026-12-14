@@ -298,7 +298,6 @@ class LiquidityReportService:
             total_bid_depth += bid_d
             total_ask_depth += ask_d
             total_adv += adv
-            _total_turnover += turnover_val
             total_score_weighted += score_val * abs(mv)
             covered_positions_count += 1
 

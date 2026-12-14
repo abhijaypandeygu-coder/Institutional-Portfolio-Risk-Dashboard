@@ -219,7 +219,6 @@ class NetExposureService:
             else:
                 tot_short_exp += abs_converted
 
-            _tot_signed_mv += converted_signed_mv
             eligible_pos_count += 1
 
             contrib = NetExposureContribution(
@@ -512,8 +511,7 @@ class NetExposureService:
                 else:
                     tot_short_exp += abs_converted
 
-                _tot_signed_mv += converted_signed_mv
-                eligible_pos_count += 1
+                    eligible_pos_count += 1
 
                 contrib = NetExposureContribution(
                     id=f"NET-CON-{uuid.uuid4().hex[:12].upper()}",
