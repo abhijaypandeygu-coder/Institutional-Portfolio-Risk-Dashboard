@@ -4,6 +4,7 @@ from typing import Dict, List, Optional
 from sqlalchemy import select, and_
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from backend.app.core.config import settings
 from backend.app.modules.feed_registry.coverage.models import (
     CoverageQualityStatus,
     CoverageStatus,
@@ -68,6 +69,39 @@ class DataCoverageService:
         return entry
 
     @staticmethod
+    async def sync_provider_entitlements(db: AsyncSession) -> int:
+        """Automatically sync Upstox coverage & license status from live token configuration."""
+        has_upstox_token = bool((settings.UPSTOX_ACCESS_TOKEN or "").strip())
+        res = await db.execute(
+            select(DataCoverageEntry).where(DataCoverageEntry.provider_code == "UPSTOX")
+        )
+        entries = list(res.scalars().all())
+        updated = 0
+        for entry in entries:
+            is_auto = (entry.metadata_json or {}).get("auto_sync_entitlement") or (
+                entry.dataset_name == "OPTION_CHAIN_GREEKS"
+            )
+            if not is_auto:
+                continue
+            target_cov = CoverageStatus.SUPPORTED.value if has_upstox_token else CoverageStatus.RESTRICTED.value
+            target_lic = LicenseStatus.LICENSED.value if has_upstox_token else LicenseStatus.RESTRICTED.value
+            target_qual = (
+                CoverageQualityStatus.VERIFIED.value if has_upstox_token else CoverageQualityStatus.UNKNOWN.value
+            )
+            if (
+                entry.coverage_status != target_cov
+                or entry.license_status != target_lic
+                or entry.quality_status != target_qual
+            ):
+                entry.coverage_status = target_cov
+                entry.license_status = target_lic
+                entry.quality_status = target_qual
+                updated += 1
+        if updated:
+            await db.flush()
+        return updated
+
+    @staticmethod
     async def query_coverage_matrix(
         db: AsyncSession,
         asset_class: Optional[str] = None,
@@ -80,6 +114,7 @@ class DataCoverageService:
         as_of: Optional[datetime] = None,
     ) -> List[DataCoverageEntry]:
         """Query the coverage matrix across any combination of dimensions."""
+        await DataCoverageService.sync_provider_entitlements(db)
         conditions = []
         if asset_class:
             conditions.append(DataCoverageEntry.asset_class == asset_class.upper())
@@ -125,6 +160,7 @@ class DataCoverageService:
     @staticmethod
     async def get_summary(db: AsyncSession) -> CoverageMatrixSummary:
         """Compute high-level coverage matrix summary counts."""
+        await DataCoverageService.sync_provider_entitlements(db)
         res = await db.execute(select(DataCoverageEntry))
         entries = list(res.scalars().all())
         counts: Dict[str, int] = {s.value: 0 for s in CoverageStatus}
@@ -386,6 +422,7 @@ class DataCoverageService:
                 current_coverage_available=True,
                 supported_fields=["strike", "expiry", "iv", "delta", "gamma"],
                 is_authoritative_provider=True,
+                metadata_json={"auto_sync_entitlement": True},
             ),
         ]
         created: List[DataCoverageEntry] = []
