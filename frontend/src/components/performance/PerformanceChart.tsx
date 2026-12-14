@@ -286,7 +286,30 @@ export function PerformanceChart({headline,portfolioId,overview,range,onRange}:{
 
  const visibleEvents=[...events,...flowEvents,...moveEvents].filter(e=>{const t=timestamp(e.occurrence_time),floor=zoom?start:Math.floor(start/86400000)*86400000,ceil=zoom?end:Math.floor(end/86400000)*86400000+86399999;return Number.isFinite(t)&&times.length>1&&t>=floor&&t<=ceil;});
 
- function setZoomBy(factor:number){if(times.length<3)return;const full=[...portfolioSeries,...benchmarkSeries].map(p=>p.time);const floor=Math.min(...full),ceil=Math.max(...full),mid=(start+end)/2,half=(end-start)/2*factor;setZoom([Math.max(floor,mid-half),Math.min(ceil,mid+half)]);setSelected(null);}
+ function setZoomBy(factor:number){
+  if(times.length<3&&factor<1)return;
+  const full=[...displayP,...displayB].map(p=>p.time);
+  if(!full.length)return;
+  const floor=Math.min(...full),ceil=Math.max(...full);
+  if(factor>1){
+    const mid=(start+end)/2,half=(end-start)/2*factor;
+    const nextStart=Math.max(floor,mid-half),nextEnd=Math.min(ceil,mid+half);
+    if(nextStart<=floor&&nextEnd>=ceil){setZoom(null);setSelected(null);return;}
+    setZoom([nextStart,nextEnd]);setSelected(null);return;
+  }
+  const anchor=selected!==null?selectedTime:(start+end)/2;
+  const half=(end-start)/2*factor;
+  let nextStart=Math.max(floor,anchor-half),nextEnd=Math.min(ceil,anchor+half);
+  const inWindow=times.filter(t=>t>=nextStart&&t<=nextEnd);
+  if(inWindow.length<2||inWindow.length===times.length){
+    const count=Math.max(2,Math.min(times.length-1,Math.round(times.length*factor)));
+    const anchorIdx=selected!==null?Math.min(times.length-1,Math.max(0,selected)):Math.floor(times.length/2);
+    const lo=Math.max(0,Math.min(times.length-count,anchorIdx-Math.floor(count/2)));
+    const hi=Math.min(times.length-1,lo+count-1);
+    nextStart=times[lo];nextEnd=times[hi];
+  }
+  if(nextStart<nextEnd){setZoom([nextStart,nextEnd]);setSelected(null);}
+ }
 
  function exportData(){
 
