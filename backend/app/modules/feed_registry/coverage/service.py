@@ -280,3 +280,115 @@ class DataCoverageService:
             coverage_status=CoverageStatus.NOT_SUPPORTED,
             reason=f"Field '{field_name}' is not supported by any registered provider for {ac}/{geo}/{ds}.",
         )
+
+    @staticmethod
+    async def seed_default_entries(db: AsyncSession) -> List[DataCoverageEntry]:
+        """Idempotently seed baseline M01-M08 coverage matrix entries when empty."""
+        existing = (await db.execute(select(DataCoverageEntry))).scalars().all()
+        if existing:
+            return existing
+
+        from backend.app.modules.feed_registry.coverage.models import UpdateFrequency
+
+        defaults = [
+            CoverageEntryCreate(
+                asset_class="EQUITY",
+                geography="IN",
+                market_venue="NSE",
+                currency="INR",
+                dataset_name="EOD_OHLCV_AND_QUOTES",
+                provider_code="UPSTOX",
+                coverage_status=CoverageStatus.SUPPORTED,
+                quality_status=CoverageQualityStatus.VERIFIED,
+                license_status=LicenseStatus.LICENSED,
+                update_frequency=UpdateFrequency.REALTIME,
+                historical_coverage_available=True,
+                current_coverage_available=True,
+                supported_fields=["open", "high", "low", "close", "volume", "ltp", "depth"],
+                is_authoritative_provider=True,
+            ),
+            CoverageEntryCreate(
+                asset_class="EQUITY",
+                geography="US",
+                market_venue="NASDAQ",
+                currency="USD",
+                dataset_name="EOD_OHLCV",
+                provider_code="YFINANCE",
+                coverage_status=CoverageStatus.SUPPORTED,
+                quality_status=CoverageQualityStatus.VERIFIED,
+                license_status=LicenseStatus.PUBLIC_DOMAIN,
+                update_frequency=UpdateFrequency.DAILY,
+                delay_seconds=900,
+                historical_coverage_available=True,
+                current_coverage_available=True,
+                supported_fields=["open", "high", "low", "close", "adj_close", "volume"],
+                is_authoritative_provider=True,
+            ),
+            CoverageEntryCreate(
+                asset_class="EQUITY",
+                geography="US",
+                market_venue="NYSE",
+                currency="USD",
+                dataset_name="FUNDAMENTALS_AND_FX",
+                provider_code="ALPHA_VANTAGE",
+                coverage_status=CoverageStatus.DELAYED,
+                quality_status=CoverageQualityStatus.VERIFIED,
+                license_status=LicenseStatus.TRIAL,
+                update_frequency=UpdateFrequency.DAILY,
+                delay_seconds=900,
+                historical_coverage_available=True,
+                current_coverage_available=True,
+                supported_fields=["close", "eps", "pe_ratio", "fx_rate"],
+                is_authoritative_provider=False,
+            ),
+            CoverageEntryCreate(
+                asset_class="FX",
+                geography="GLOBAL",
+                currency="USD",
+                dataset_name="SPOT_FX_RATES",
+                provider_code="YFINANCE",
+                coverage_status=CoverageStatus.SUPPORTED,
+                quality_status=CoverageQualityStatus.VERIFIED,
+                license_status=LicenseStatus.PUBLIC_DOMAIN,
+                update_frequency=UpdateFrequency.DAILY,
+                historical_coverage_available=True,
+                current_coverage_available=True,
+                supported_fields=["USDINR", "EURUSD", "GBPUSD", "USDJPY"],
+                is_authoritative_provider=True,
+            ),
+            CoverageEntryCreate(
+                asset_class="FIXED_INCOME",
+                geography="US",
+                currency="USD",
+                dataset_name="TREASURY_YIELD_CURVE",
+                provider_code="FRED",
+                coverage_status=CoverageStatus.PARTIALLY_SUPPORTED,
+                quality_status=CoverageQualityStatus.VERIFIED,
+                license_status=LicenseStatus.PUBLIC_DOMAIN,
+                update_frequency=UpdateFrequency.DAILY,
+                historical_coverage_available=True,
+                current_coverage_available=True,
+                supported_fields=["2Y", "5Y", "10Y", "30Y"],
+                is_authoritative_provider=True,
+            ),
+            CoverageEntryCreate(
+                asset_class="DERIVATIVE",
+                geography="IN",
+                market_venue="NSE_FO",
+                currency="INR",
+                dataset_name="OPTION_CHAIN_GREEKS",
+                provider_code="UPSTOX",
+                coverage_status=CoverageStatus.RESTRICTED,
+                quality_status=CoverageQualityStatus.UNKNOWN,
+                license_status=LicenseStatus.RESTRICTED,
+                update_frequency=UpdateFrequency.INTRADAY,
+                historical_coverage_available=False,
+                current_coverage_available=True,
+                supported_fields=["strike", "expiry", "iv", "delta", "gamma"],
+                is_authoritative_provider=True,
+            ),
+        ]
+        created: List[DataCoverageEntry] = []
+        for item in defaults:
+            created.append(await DataCoverageService.register_coverage(db, item))
+        return created

@@ -28,6 +28,12 @@ async def register_coverage_entry(
     return await DataCoverageService.register_coverage(db, payload)
 
 
+@router.post("/seed-defaults", response_model=List[CoverageEntryResponse])
+async def seed_default_coverage_entries(db: AsyncSession = Depends(get_db)):
+    """Idempotently populate baseline M01-M08 coverage matrix entries if empty."""
+    return await DataCoverageService.seed_default_entries(db)
+
+
 @router.get("/matrix", response_model=List[CoverageEntryResponse])
 async def query_coverage_matrix(
     asset_class: Optional[str] = Query(default=None),
