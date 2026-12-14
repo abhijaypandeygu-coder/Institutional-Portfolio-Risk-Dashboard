@@ -40,24 +40,88 @@ export function MarketDataStatus({ quote, ladder, connected, streaming, context 
   </section>;
 }
 
+function compactAxisValue(n: number): string {
+  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(2)}M`;
+  if (n >= 1_000) return `${(n / 1_000).toFixed(0)}k`;
+  return n.toFixed(0);
+}
+
 export function DepthHistoryChart({ points, levels, currency }: { points: DepthPoint[]; levels: number; currency: string }) {
-  const max = Math.max(1, ...points.flatMap(p => [p.bid, p.ask]));
+  const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
+  const rawMax = Math.max(1, ...points.flatMap(p => [p.bid, p.ask]));
+  const yMax = rawMax * 1.15;
   const first = Date.parse(points[0]?.timestamp || '') || 0;
   const lastPoint = points.length > 0 ? points[points.length - 1] : undefined;
   const span = Math.max(1, (Date.parse(lastPoint?.timestamp || '') || first) - first);
-  const x = (p: DepthPoint) => 60 + (Date.parse(p.timestamp) - first) / span * 600;
-  const y = (n: number) => 190 - n / max * 160;
+  const x = (p: DepthPoint) => 68 + ((Date.parse(p.timestamp) - first) / span) * 592;
+  const y = (n: number) => 192 - (n / yMax) * 162;
+
+  const latest = lastPoint;
+  const imb = latest && (latest.bid + latest.ask) > 0
+    ? ((latest.bid - latest.ask) / (latest.bid + latest.ask)) * 100
+    : null;
+  const activePoint = hoveredIdx !== null && points[hoveredIdx] ? points[hoveredIdx] : null;
+  const activeX = activePoint ? x(activePoint) : 0;
+
   return <section aria-labelledby="depth-history-heading" className="rounded-xl border border-line bg-surface p-5 space-y-3">
-    <h3 id="depth-history-heading" className="font-semibold">Bid and ask depth history</h3>
-    <p className="text-xs text-muted">Top {levels} levels · notional in {currency} · recorded snapshots and provider updates observed in this session. Simulated depth is excluded.</p>
+    <div className="flex flex-wrap items-start justify-between gap-3">
+      <div>
+        <h3 id="depth-history-heading" className="font-semibold">Bid and ask depth history</h3>
+        <p className="text-xs text-muted">Top {levels} levels · notional in {currency} · recorded snapshots and provider updates observed in this session. Simulated depth is excluded.</p>
+      </div>
+      {latest && (
+        <div className="flex flex-wrap items-center gap-4 text-xs tabular-nums">
+          <div><span className="text-muted">Latest Bid: </span><strong className="text-brand">{money(latest.bid, currency)}</strong></div>
+          <div><span className="text-muted">Latest Ask: </span><strong className="text-negative">{money(latest.ask, currency)}</strong></div>
+          {imb !== null && (
+            <div><span className="text-muted">Imbalance: </span><strong className={imb >= 0 ? 'text-positive' : 'text-negative'}>{imb >= 0 ? '+' : ''}{imb.toFixed(1)}%</strong></div>
+          )}
+        </div>
+      )}
+    </div>
     {points.length < 2 ? <p className="py-8 text-sm text-muted">{points.length ? 'One observed snapshot. Waiting for another distinct source update.' : 'No recorded depth history available for this instrument and level selection.'}</p> : <>
-      <div className="flex gap-5 text-xs"><span className="text-brand">— Bid notional</span><span className="text-negative">— Ask notional</span></div>
-      <svg viewBox="0 0 710 230" className="w-full" role="img" aria-label={`Bid and ask notional depth history, ${points.length} observations in ${currency}`}>
-        {[0, .5, 1].map(t => <g key={t}><line x1="60" x2="660" y1={y(max*t)} y2={y(max*t)} stroke="currentColor" opacity=".15"/><text x="54" y={y(max*t)+4} textAnchor="end" fontSize="11" fill="currentColor">{(max*t/1000).toFixed(0)}k</text></g>)}
-        <polyline fill="none" stroke="var(--color-brand, #007aff)" strokeWidth="2" points={points.map(p => `${x(p)},${y(p.bid)}`).join(' ')}/>
-        <polyline fill="none" stroke="var(--color-negative, #d92d20)" strokeWidth="2" points={points.map(p => `${x(p)},${y(p.ask)}`).join(' ')}/>
-        <text x="60" y="219" fontSize="11" fill="currentColor">{new Date(first).toLocaleString()}</text>
-        <text x="660" y="219" textAnchor="end" fontSize="11" fill="currentColor">{new Date(lastPoint!.timestamp).toLocaleString()}</text>
+      <div className="flex items-center justify-between gap-4 text-xs">
+        <div className="flex gap-5">
+          <span className="inline-flex items-center gap-1.5 text-brand font-medium"><span className="w-2.5 h-0.5 bg-brand inline-block rounded" /> Bid notional</span>
+          <span className="inline-flex items-center gap-1.5 text-negative font-medium"><span className="w-2.5 h-0.5 bg-negative inline-block rounded" /> Ask notional</span>
+        </div>
+        {activePoint && (
+          <div className="text-muted tabular-nums">
+            {new Date(activePoint.timestamp).toLocaleTimeString()} · Bid <strong className="text-brand">{money(activePoint.bid, currency)}</strong> · Ask <strong className="text-negative">{money(activePoint.ask, currency)}</strong>
+          </div>
+        )}
+      </div>
+      <svg viewBox="0 0 710 232" className="w-full select-none" role="img" aria-label={`Bid and ask notional depth history, ${points.length} observations in ${currency}`} onMouseLeave={() => setHoveredIdx(null)}>
+        <defs>
+          <linearGradient id="bidDepthFill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="var(--color-brand, #007aff)" stopOpacity="0.16" />
+            <stop offset="100%" stopColor="var(--color-brand, #007aff)" stopOpacity="0.01" />
+          </linearGradient>
+          <linearGradient id="askDepthFill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="var(--color-negative, #d92d20)" stopOpacity="0.12" />
+            <stop offset="100%" stopColor="var(--color-negative, #d92d20)" stopOpacity="0.01" />
+          </linearGradient>
+        </defs>
+        {[0, 0.25, 0.5, 0.75, 1].map(t => (
+          <g key={t}>
+            <line x1="68" x2="660" y1={y(yMax * t)} y2={y(yMax * t)} stroke="currentColor" opacity={t === 0 ? 0.25 : 0.12} strokeDasharray={t === 0 ? undefined : '3 3'} />
+            <text x="60" y={y(yMax * t) + 4} textAnchor="end" fontSize="11" fill="currentColor" opacity="0.65">{compactAxisValue(yMax * t)}</text>
+          </g>
+        ))}
+        <polygon fill="url(#bidDepthFill)" points={`68,192 ${points.map(p => `${x(p)},${y(p.bid)}`).join(' ')} ${x(lastPoint!)},192`} />
+        <polygon fill="url(#askDepthFill)" points={`68,192 ${points.map(p => `${x(p)},${y(p.ask)}`).join(' ')} ${x(lastPoint!)},192`} />
+        <polyline fill="none" stroke="var(--color-brand, #007aff)" strokeWidth="2.25" strokeLinejoin="round" points={points.map(p => `${x(p)},${y(p.bid)}`).join(' ')} />
+        <polyline fill="none" stroke="var(--color-negative, #d92d20)" strokeWidth="2.25" strokeLinejoin="round" points={points.map(p => `${x(p)},${y(p.ask)}`).join(' ')} />
+        {activePoint && <line x1={activeX} x2={activeX} y1="26" y2="192" stroke="currentColor" opacity="0.25" strokeDasharray="3 3" />}
+        {points.map((p, idx) => (
+          <g key={`${p.timestamp}-${idx}`} className="cursor-pointer" onMouseEnter={() => setHoveredIdx(idx)}>
+            <circle cx={x(p)} cy={y(p.bid)} r={hoveredIdx === idx ? 5 : 3.5} fill="var(--color-brand, #007aff)" stroke="#ffffff" strokeWidth="1.5" />
+            <circle cx={x(p)} cy={y(p.ask)} r={hoveredIdx === idx ? 5 : 3.5} fill="var(--color-negative, #d92d20)" stroke="#ffffff" strokeWidth="1.5" />
+            <rect x={x(p) - 14} y="24" width="28" height="172" fill="transparent" />
+          </g>
+        ))}
+        <text x="68" y="219" fontSize="11" fill="currentColor" opacity="0.7">{new Date(first).toLocaleString()}</text>
+        <text x="660" y="219" textAnchor="end" fontSize="11" fill="currentColor" opacity="0.7">{new Date(lastPoint!.timestamp).toLocaleString()}</text>
       </svg>
     </>}
     <details className="text-xs"><summary className="cursor-pointer text-muted">Observed depth data ({points.length})</summary><div className="max-h-56 overflow-auto"><table className="w-full"><thead><tr><th>Source time</th><th>Bid notional</th><th>Ask notional</th></tr></thead><tbody>{points.map(p => <tr key={p.timestamp}><td>{new Date(p.timestamp).toLocaleString()}</td><td>{money(p.bid, currency)}</td><td>{money(p.ask, currency)}</td></tr>)}</tbody></table></div></details>
