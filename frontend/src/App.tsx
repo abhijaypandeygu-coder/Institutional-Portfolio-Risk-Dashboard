@@ -283,139 +283,151 @@ export const App: React.FC = () => {
 
         {activeTab === 'overview' && (
           <>
-            {/* Top Bar: Title & Actions */}
-            <div className="workspace-hero flex flex-wrap items-center justify-between gap-4">
-              <div>
-                <h1 className="text-3xl font-semibold text-ink text-balance flex flex-wrap items-center gap-2.5">
-                  Overview
+            {/* Top Hero Banner (Overview) */}
+            <section className="relative overflow-hidden rounded-xl bg-surface border border-line shadow-sm p-6 lg:p-7">
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-white via-slate-50/70 to-blue-50/80 opacity-80" />
+              <div className="pointer-events-none absolute -right-16 -top-16 w-80 h-80 rounded-full bg-blue-100/50 blur-2xl" />
+              <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                <div>
+                  <h1 className="text-3xl font-bold tracking-tight text-ink">
+                    Overview
+                  </h1>
+                  <p className="text-sm text-muted mt-1">
+                    A clear view of your portfolio, performance, and risk.
+                  </p>
+                </div>
 
-                </h1>
-                <p className="text-sm text-muted text-pretty mt-2">
-                  A clear view of your portfolio, performance, and risk.
-                </p>
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => setShowEngineDetails(!showEngineDetails)}
+                    className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border text-xs font-semibold transition-colors ${showEngineDetails
+                        ? 'bg-brand text-white border-brand'
+                        : 'bg-surface border-line text-ink hover:bg-canvas'
+                      }`}
+                  >
+                    <ShieldCheck className={`size-3.5 ${showEngineDetails ? 'text-white' : 'text-muted'}`} />
+                    <span>{showEngineDetails ? 'Hide Deep Risk Metrics' : 'Detailed Risk Breakdown'}</span>
+                  </button>
+
+                  <span className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3.5 py-2 text-xs text-muted">
+                    <Calendar className="size-3.5" />
+                    <span>{selectedDateRange}</span>
+                  </span>
+
+                  <button
+                    type="button"
+                    onClick={() => setIsExportOpen(true)}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-surface border border-line text-xs font-medium text-ink hover:bg-canvas transition-colors"
+                  >
+                    <Share2 className="size-3.5 text-muted" />
+                    <span>Export</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setIsOrderModalOpen(true)}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-brand text-xs font-semibold text-white hover:bg-brand-hover transition-colors shadow-sm"
+                  >
+                    <Plus className="size-3.5 stroke-[2.5]" />
+                    <span>New Order / Allocation</span>
+                  </button>
+                </div>
               </div>
-
-              <div className="flex flex-wrap items-center gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => setShowEngineDetails(!showEngineDetails)}
-                  className={`px-3 py-1.5 rounded-xl border text-xs font-semibold transition-colors ${showEngineDetails
-                      ? 'bg-brand text-white border-brand'
-                      : 'bg-surface border-line text-secondary hover:border-line-strong'
-                    }`}
-                >
-                  {showEngineDetails ? 'Hide Deep Risk Metrics' : 'Detailed Risk Breakdown'}
-                </button>
-
-                <span className="flex items-center gap-2 rounded-lg border border-line bg-surface px-3 py-1.5 text-xs text-muted"><Calendar className="size-3.5" />{selectedDateRange}</span>
-
-                {/* Export Button */}
-                <button
-                  type="button"
-                  onClick={() => setIsExportOpen(true)}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-surface border border-line text-xs font-medium text-secondary hover:border-line-strong hover:text-ink transition-colors"
-                >
-                  <Share2 className="size-3.5 text-muted" />
-                  <span>Export</span>
-                </button>
-
-                {/* New Order / Allocation Button */}
-                <button
-                  type="button"
-                  onClick={() => setIsOrderModalOpen(true)}
-                  className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-brand text-xs font-semibold text-white hover:bg-brand-hover transition-colors"
-                >
-                  <Plus className="size-3.5 stroke-[3]" />
-                  <span>New Order / Allocation</span>
-                </button>
-              </div>
-            </div>
+            </section>
 
             {(overviewRefresh.error || marketRefresh.error || holdingsRefresh.error) && <p role="status" className="rounded-lg bg-warning-soft p-3 text-xs text-warning">{overviewRefresh.error || marketRefresh.error || holdingsRefresh.error} Data may be stale.</p>}
-            <ExecutivePortfolioLayout overview={overviewData} holdings={liquidityData?.portfolio_id === selectedPortfolio ? liquidityData.holdings : []} quotes={liveMarketWatch}
-              currentValuation={liquidityData?.portfolio_id === selectedPortfolio ? liquidityData : null} portfolioId={selectedPortfolio} holdingsPending={liquidityData === null} range={timeRange} onRange={setTimeRange}
-              onInstrument={symbol => { setSelectedTicker(symbol); setActiveTab('liquidity'); }} />
-
-            {physicalAssets}
-            {/* Section 3: Recent Transactions | Top Holdings | Upcoming Events */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-              <div className="bg-surface border border-line rounded-2xl p-6 flex flex-col justify-between">
-                <div>
-                  <div className="flex items-center justify-between mb-4">
-                    <h3 className="text-sm font-bold text-ink">Recent Transactions</h3>
-                    <button
-                      type="button"
-                      onClick={() => setIsOrderModalOpen(true)}
-                      className="text-xs font-semibold text-positive hover:text-positive"
-                    >
-                      + Order
-                    </button>
-                  </div>
-
-                  <div className="space-y-3">
-                    {recentTransactions.length > 0 ? (
-                      recentTransactions.map((tx, idx) => (
-                        <div key={idx} className="flex items-center justify-between py-1.5 border-b border-line last:border-none">
-                          <div>
-                            <div className="text-xs font-semibold text-secondary">{tx.title}</div>
-                            <div className="text-xs text-muted">{tx.subtitle}</div>
-                          </div>
-                          <span className={`text-xs font-bold font-sans tabular-nums ${tx.isNegative ? 'text-negative' : 'text-positive'}`}>
-                            {tx.amount}
-                          </span>
+            <ExecutivePortfolioLayout
+              overview={overviewData}
+              holdings={liquidityData?.portfolio_id === selectedPortfolio ? liquidityData.holdings : []}
+              quotes={liveMarketWatch}
+              currentValuation={liquidityData?.portfolio_id === selectedPortfolio ? liquidityData : null}
+              portfolioId={selectedPortfolio}
+              holdingsPending={liquidityData === null}
+              range={timeRange}
+              onRange={setTimeRange}
+              onInstrument={symbol => { setSelectedTicker(symbol); setActiveTab('liquidity'); }}
+              leftFooter={
+                <>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="bg-surface border border-line rounded-xl shadow-sm p-6 flex flex-col justify-between">
+                      <div>
+                        <div className="flex items-center justify-between mb-4">
+                          <h3 className="text-base font-semibold text-ink">Recent Transactions</h3>
+                          <button
+                            type="button"
+                            onClick={() => setIsOrderModalOpen(true)}
+                            className="text-xs font-semibold text-positive hover:underline"
+                          >
+                            + Order
+                          </button>
                         </div>
-                      ))
-                    ) : (
-                      <div className="py-4 text-center text-xs text-muted italic">
-                        No transactions recorded for this portfolio yet. Click '+ Order' to book a trade.
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </div>
 
-              <div className="bg-surface border border-line rounded-2xl p-6 flex flex-col justify-between">
-                <div>
-                  <div className="flex items-center justify-between mb-4">
-                    <h3 className="text-sm font-bold text-ink">Risk & Governance Events</h3>
-                    <button
-                      type="button"
-                      onClick={() => setActiveTab('alerts')}
-                      className="text-xs font-semibold text-positive hover:text-positive"
-                    >
-                      Alerts Feed
-                    </button>
-                  </div>
-
-                  <div className="space-y-3">
-                    {upcomingEvents.length > 0 ? (
-                      upcomingEvents.map((evt, idx) => (
-                        <div key={idx} className="p-3 rounded-xl bg-canvas border border-line flex items-start gap-3">
-                          <div className="p-2 rounded-lg bg-surface text-secondary">
-                            <Calendar className="size-4 text-positive" />
-                          </div>
-                          <div className="flex-1">
-                            <div className="flex items-center justify-between">
-                              <span className="text-xs font-semibold text-secondary">{evt.title}</span>
-                              <span className={`text-xs font-bold px-1.5 py-0.5 rounded border ${evt.color}`}>
-                                {evt.tag}
-                              </span>
+                        <div className="space-y-3">
+                          {recentTransactions.length > 0 ? (
+                            recentTransactions.map((tx, idx) => (
+                              <div key={idx} className="p-3.5 rounded-lg bg-canvas border border-line flex items-center justify-between gap-3">
+                                <div className="min-w-0">
+                                  <div className="text-xs font-semibold text-ink truncate">{tx.title}</div>
+                                  <div className="text-xs text-muted">{tx.subtitle}</div>
+                                </div>
+                                <span className={`text-xs font-bold font-sans tabular-nums shrink-0 ${tx.isNegative ? 'text-negative' : 'text-positive'}`}>
+                                  {tx.amount}
+                                </span>
+                              </div>
+                            ))
+                          ) : (
+                            <div className="py-4 text-center text-xs text-muted italic">
+                              No transactions recorded for this portfolio yet. Click '+ Order' to book a trade.
                             </div>
-                            <span className="text-xs text-muted block mt-1">{evt.date}</span>
-                          </div>
+                          )}
                         </div>
-                      ))
-                    ) : (
-                      <div className="py-4 text-center text-xs text-muted italic">
-                        No active risk or limit breach events detected.
                       </div>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </div>
+                    </div>
 
-            <UpstoxBrokerPanel mode="account" />
+                    <div className="bg-surface border border-line rounded-xl shadow-sm p-6 flex flex-col justify-between">
+                      <div>
+                        <div className="flex items-center justify-between mb-4">
+                          <h3 className="text-base font-semibold text-ink">Risk &amp; Governance Events</h3>
+                          <button
+                            type="button"
+                            onClick={() => setActiveTab('alerts')}
+                            className="text-xs font-semibold text-positive hover:underline"
+                          >
+                            Alerts Feed
+                          </button>
+                        </div>
+
+                        <div className="space-y-2.5">
+                          {upcomingEvents.length > 0 ? (
+                            upcomingEvents.map((evt, idx) => (
+                              <div key={idx} className="p-3 rounded-lg bg-canvas border border-line flex items-center justify-between gap-2">
+                                <div className="min-w-0">
+                                  <div className="text-xs font-semibold text-ink truncate">{evt.title}</div>
+                                  <span className="text-[11px] text-muted block mt-0.5">{evt.date}</span>
+                                </div>
+                                <span className={`text-[11px] font-bold px-2 py-0.5 rounded border shrink-0 ${evt.color}`}>
+                                  {evt.tag}
+                                </span>
+                              </div>
+                            ))
+                          ) : (
+                            <div className="py-4 text-center text-xs text-muted italic">
+                              No active risk or limit breach events detected.
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+                    {physicalAssets}
+                    <UpstoxBrokerPanel mode="account" />
+                  </div>
+                </>
+              }
+            />
 
             {/* Section 4: Authoritative Risk Breakdown */}
             {showEngineDetails && (

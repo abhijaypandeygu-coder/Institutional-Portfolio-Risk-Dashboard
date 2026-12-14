@@ -325,17 +325,28 @@ export function PerformanceChart({headline,portfolioId,overview,range,onRange}:{
 
  }
 
- return <section aria-labelledby="performance-heading" className="min-w-0 rounded-2xl border border-line bg-surface p-4 sm:p-6 xl:col-span-9">
+ return <section aria-labelledby="performance-heading" className="min-w-0 rounded-xl border border-line bg-surface p-5 sm:p-6 shadow-sm">
 
-  <div className="flex flex-wrap items-start justify-between gap-4"><div><h2 id="performance-heading" className="text-lg font-semibold text-ink">Performance summary</h2><p className="mt-1 text-xs text-muted">Portfolio performance and benchmark comparison</p></div><div className="flex max-w-full flex-wrap gap-1 rounded-lg bg-canvas p-1" aria-label="Performance period">{(['1D','1W','1M','3M','6M','1Y','All'] as Range[]).map(r=><button key={r} type="button" aria-pressed={range===r} className={cn('rounded px-2.5 py-1.5 text-xs',range===r?'bg-surface font-semibold text-brand':'text-muted')} onClick={()=>onRange(r)}>{r}</button>)}</div></div>
+  <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="flex items-center gap-3 flex-wrap">
+      <h2 id="performance-heading" className="text-lg font-semibold text-ink">Performance summary</h2>
+      <div className="inline-flex max-w-full flex-wrap items-center gap-0.5 rounded-lg border border-line bg-canvas p-1" aria-label="Performance period">{(['1D','1W','1M','3M','6M','1Y','All'] as Range[]).map(r=><button key={r} type="button" aria-pressed={range===r} className={cn('rounded px-2.5 py-1 text-xs transition-colors',range===r?'bg-surface font-semibold text-brand shadow-sm':'text-muted hover:text-ink')} onClick={()=>onRange(r)}>{r}</button>)}</div>
+    </div>
+    <div className="flex flex-wrap items-center gap-2">
+      <LiveUpdateControls />
+      <button type="button" className={button} onClick={exportData} disabled={!times.length}><Download className="size-3.5"/>Export chart CSV</button>
+    </div>
+  </div>
 
-  <div className="mt-4"><LiveUpdateControls /></div>
+  <p role="status" className="mt-2 text-xs text-muted">{benchmarkRefresh.running?'Checking market history…':benchmarkRefresh.lastChecked?`Market history checked ${new Date(benchmarkRefresh.lastChecked).toLocaleTimeString()}`:'Waiting for the first market-data check.'} {benchmarkRefresh.error?`${benchmarkRefresh.error} Showing the last available data.`:''} Source retrieved: {benchmark?.retrieved_at?new Date(benchmark.retrieved_at).toLocaleString():'unavailable'}. Latest provider bar: {benchmark?.points?.length?new Date(benchmark.points[benchmark.points.length-1].timestamp).toLocaleString():'unavailable'}.</p>
 
-  <p role="status" className="mt-2 text-xs text-muted">{benchmarkRefresh.running?'Checking market history…':benchmarkRefresh.lastChecked?`Market history checked ${new Date(benchmarkRefresh.lastChecked).toLocaleTimeString()}`:'Waiting for the first market-data check.'} {benchmarkRefresh.error?`${benchmarkRefresh.error} Showing the last available data.`:''} Source retrieved: {benchmark?.retrieved_at?new Date(benchmark.retrieved_at).toLocaleString():'unavailable'}. Latest provider bar: {benchmark?.points?.length?new Date(benchmark.points[benchmark.points.length-1].timestamp).toLocaleString():'unavailable'}. Market-close periods can remain unchanged. Recorded NAV changes only when a new valuation is saved.</p>
-
-  <div className="mt-5 flex flex-wrap items-center justify-between gap-3"><div><p className="text-xs text-muted">{headline?.label || 'Recorded portfolio NAV'} · {currency}</p><p className="mt-1 text-3xl font-semibold tabular-nums text-ink">{headline?.display || overview?.total_nav?.value_display||'Unavailable'}</p>{headline && <p className="mt-2 max-w-xl text-xs text-muted">{headline.note}</p>}</div><button type="button" className={button} onClick={exportData} disabled={!times.length}><Download className="size-3.5"/>Export chart CSV</button></div>
-
-  <dl className="mt-5 grid grid-cols-2 gap-x-4 gap-y-5 border-y border-line py-5 sm:grid-cols-3">{metrics.map(([label,value,help])=><div key={label}><dt className="text-xs text-muted" title={help}>{label}</dt><dd className={cn('mt-1 text-base font-semibold tabular-nums',value===null?'text-muted':value<0?'text-negative':label.includes('volatility')?'text-ink':'text-positive')}>{pct(value)}</dd></div>)}</dl>
+  <dl className="mt-4 grid grid-cols-2 gap-3 rounded-lg border border-line bg-canvas/70 p-3.5 sm:grid-cols-4 lg:grid-cols-7">
+    <div>
+      <dt className="text-[11px] font-semibold text-muted" title={headline?.note || 'Current holdings value'}>{headline?.label || 'Current holdings value'}</dt>
+      <dd className="mt-0.5 text-sm font-semibold tabular-nums text-ink">{headline?.display || overview?.total_nav?.value_display || 'Unavailable'}</dd>
+    </div>
+    {metrics.map(([label,value,help])=><div key={label}><dt className="text-[11px] font-semibold text-muted" title={help}>{label}</dt><dd className={cn('mt-0.5 text-sm font-semibold tabular-nums',value===null?'text-muted':value<0?'text-negative':label.includes('volatility')?'text-ink':'text-positive')}>{pct(value)}</dd></div>)}
+  </dl>
 
   <div className="mt-4 flex flex-wrap items-end gap-3">
 
