@@ -1,14 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  LayoutDashboard, ShieldAlert, ShieldCheck, ChartNoAxesCombined, FlaskConical, Cable, Database, Scale,
-  BarChart3, Coins, Cpu, Wallet, Compass, Search, Command, ChevronDown, ChevronRight,
-  PanelLeft, UserRound, type LucideIcon,
+  LayoutDashboard, ShieldAlert, ChartNoAxesCombined, FlaskConical, Cable, Wallet,
+  Search, Command, ChevronDown, ChevronRight, PanelLeft, UserRound, type LucideIcon,
 } from 'lucide-react';
 
 export type DashboardView =
-  | 'overview' | 'alerts' | 'liquidity' | 'stress' | 'providers' | 'coverage' | 'data_quality'
-  | 'risk_framework' | 'factor_benchmark' | 'valuation' | 'calculations'
-  | 'explainable_ux' | 'accounting' | 'profile';
+  | 'overview' | 'alerts' | 'liquidity' | 'stress' | 'providers' | 'accounting' | 'profile';
 
 type ViewItem = { id: DashboardView; name: string; icon: LucideIcon };
 type NavGroup = { id: string; label: string; items: readonly ViewItem[] };
@@ -30,13 +27,6 @@ const NAV_GROUPS: readonly NavGroup[] = [
     label: 'DATA & ANALYTICS',
     items: [
       { id: 'providers', name: 'Data Feeds', icon: Cable },
-      { id: 'coverage', name: 'Data Coverage', icon: Database },
-      { id: 'data_quality', name: 'Data Quality', icon: ShieldCheck },
-      { id: 'risk_framework', name: 'Risk Framework', icon: Scale },
-      { id: 'factor_benchmark', name: 'Factors & Attribution', icon: BarChart3 },
-      { id: 'valuation', name: 'Cross-Asset Valuation', icon: Coins },
-      { id: 'calculations', name: 'Calculation Engine', icon: Cpu },
-      { id: 'explainable_ux', name: 'Explainable Risk & UX', icon: Compass },
     ],
   },
 ];
