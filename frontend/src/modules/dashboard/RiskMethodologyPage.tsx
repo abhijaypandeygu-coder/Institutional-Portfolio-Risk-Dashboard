@@ -47,19 +47,19 @@ export const RiskMethodologyPage: React.FC<RiskMethodologyPageProps> = ({ portfo
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl font-semibold text-white flex items-center gap-2">
-            <Scale className="w-5 h-5 text-cyan-400" />
-            Quantitative Risk Framework & Methodology Governance
+          <h2 className="text-xl font-semibold text-slate-900 flex items-center gap-2">
+            <Scale className="w-5 h-5 text-cyan-600" />
+            Quantitative Risk Framework &amp; Methodology Governance
           </h2>
-          <p className="text-sm text-slate-400 mt-1">
-            M11–M21 Integrated Risk, Derivatives Greeks & Margin, Credit/Counterparty, VaR Backtesting & Governance
+          <p className="text-sm text-slate-500 mt-1">
+            M11–M21 Integrated Risk, Derivatives Greeks &amp; Margin, Credit/Counterparty, VaR Backtesting &amp; Governance
           </p>
         </div>
       </div>
 
       {integrated?.non_additivity_disclosure && (
-        <div className="bg-amber-500/10 border border-amber-500/30 rounded-xl p-4 flex items-start gap-3 text-sm text-amber-200">
-          <AlertTriangle className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
+        <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 flex items-start gap-3 text-sm text-amber-900">
+          <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
           <div>
             <span className="font-semibold">Risk Non-Additivity Disclosure:</span>{' '}
             {integrated.non_additivity_disclosure}
@@ -68,49 +68,49 @@ export const RiskMethodologyPage: React.FC<RiskMethodologyPageProps> = ({ portfo
       )}
 
       {error && (
-        <div className="bg-rose-500/10 border border-rose-500/30 text-rose-300 rounded-xl p-4 text-sm">
+        <div className="bg-rose-50 border border-rose-200 text-rose-700 rounded-xl p-4 text-sm">
           {error}
         </div>
       )}
 
       {loading ? (
-        <div className="text-sm text-slate-400 py-8 text-center">Loading risk framework...</div>
+        <div className="text-sm text-slate-500 py-8 text-center">Loading risk framework...</div>
       ) : (
         integrated && (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Derivatives Greeks & Margin */}
-            <div className="bg-slate-900/70 border border-slate-800 rounded-xl p-5 space-y-4">
+            <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-4">
               <div className="flex items-center justify-between">
-                <h3 className="font-semibold text-white flex items-center gap-2">
-                  <Activity className="w-4 h-4 text-cyan-400" />
-                  M14 Derivatives Greeks & Margin
+                <h3 className="font-semibold text-slate-900 flex items-center gap-2">
+                  <Activity className="w-4 h-4 text-cyan-600" />
+                  M14 Derivatives Greeks &amp; Margin
                 </h3>
-                <span className="text-xs text-slate-400">
+                <span className="text-xs font-medium text-slate-500">
                   Positions: {integrated.derivatives_and_margin?.portfolio_greeks?.positions_count ?? 0}
                 </span>
               </div>
               <div className="grid grid-cols-3 sm:grid-cols-5 gap-3 text-xs">
                 {(['delta', 'gamma', 'vega', 'theta_daily', 'rho'] as const).map((g) => (
-                  <div key={g} className="bg-slate-950/60 border border-slate-800 rounded-lg p-2.5">
-                    <div className="text-slate-400 uppercase">{g.replace('_daily', '')}</div>
-                    <div className="text-white font-mono mt-1">
+                  <div key={g} className="bg-slate-50 border border-slate-200 rounded-lg p-2.5">
+                    <div className="text-slate-500 font-medium uppercase">{g.replace('_daily', '')}</div>
+                    <div className="text-slate-900 font-semibold font-mono mt-1">
                       {integrated.derivatives_and_margin?.portfolio_greeks?.[g] ?? '0'}
                     </div>
                   </div>
                 ))}
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                <div className="bg-slate-950/60 border border-emerald-500/20 rounded-lg p-3">
-                  <div className="text-emerald-400 font-medium">Actual External Margin</div>
-                  <div className="text-slate-300 mt-1">
+                <div className="bg-emerald-50/60 border border-emerald-200 rounded-lg p-3">
+                  <div className="text-emerald-700 font-semibold">Actual External Margin</div>
+                  <div className="text-slate-700 mt-1">
                     {integrated.derivatives_and_margin?.actual_external_margin
                       ? `${integrated.derivatives_and_margin.actual_external_margin.initial_margin} (${integrated.derivatives_and_margin.actual_external_margin.source})`
                       : 'Unavailable / Not Reported'}
                   </div>
                 </div>
-                <div className="bg-slate-950/60 border border-amber-500/20 rounded-lg p-3">
-                  <div className="text-amber-400 font-medium">Internal Estimated Margin</div>
-                  <div className="text-slate-300 mt-1">
+                <div className="bg-amber-50/60 border border-amber-200 rounded-lg p-3">
+                  <div className="text-amber-700 font-semibold">Internal Estimated Margin</div>
+                  <div className="text-slate-700 mt-1">
                     {integrated.derivatives_and_margin?.internal_estimated_margin
                       ? `${integrated.derivatives_and_margin.internal_estimated_margin.initial_margin} (Simulated)`
                       : 'Not Computed'}
@@ -120,33 +120,33 @@ export const RiskMethodologyPage: React.FC<RiskMethodologyPageProps> = ({ portfo
             </div>
 
             {/* Credit & Counterparty Risk */}
-            <div className="bg-slate-900/70 border border-slate-800 rounded-xl p-5 space-y-4">
-              <h3 className="font-semibold text-white flex items-center gap-2">
-                <Layers className="w-4 h-4 text-purple-400" />
-                M16 Credit & Counterparty Risk
+            <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-4">
+              <h3 className="font-semibold text-slate-900 flex items-center gap-2">
+                <Layers className="w-4 h-4 text-purple-600" />
+                M16 Credit &amp; Counterparty Risk
               </h3>
               <div className="grid grid-cols-2 gap-3 text-xs">
-                <div className="bg-slate-950/60 border border-slate-800 rounded-lg p-3">
-                  <div className="text-slate-400">Net Collateralized Exposure</div>
-                  <div className="text-lg font-mono text-white mt-1">
+                <div className="bg-slate-50 border border-slate-200 rounded-lg p-3">
+                  <div className="text-slate-500 font-medium">Net Collateralized Exposure</div>
+                  <div className="text-lg font-semibold font-mono text-slate-900 mt-1">
                     {integrated.credit_and_counterparty?.total_net_collateralized_exposure ?? '0'}
                   </div>
                 </div>
-                <div className="bg-slate-950/60 border border-slate-800 rounded-lg p-3">
-                  <div className="text-slate-400">Potential Future Exposure (PFE)</div>
-                  <div className="text-lg font-mono text-white mt-1">
+                <div className="bg-slate-50 border border-slate-200 rounded-lg p-3">
+                  <div className="text-slate-500 font-medium">Potential Future Exposure (PFE)</div>
+                  <div className="text-lg font-semibold font-mono text-slate-900 mt-1">
                     {integrated.credit_and_counterparty?.total_potential_future_exposure ?? '0'}
                   </div>
                 </div>
-                <div className="bg-slate-950/60 border border-slate-800 rounded-lg p-3">
-                  <div className="text-slate-400">Simplified ECL (PD×LGD×EAD)</div>
-                  <div className="text-lg font-mono text-white mt-1">
+                <div className="bg-slate-50 border border-slate-200 rounded-lg p-3">
+                  <div className="text-slate-500 font-medium">Simplified ECL (PD×LGD×EAD)</div>
+                  <div className="text-lg font-semibold font-mono text-slate-900 mt-1">
                     {integrated.credit_and_counterparty?.total_simplified_ecl ?? '0'}
                   </div>
                 </div>
-                <div className="bg-slate-950/60 border border-slate-800 rounded-lg p-3">
-                  <div className="text-slate-400">Counterparties Monitored</div>
-                  <div className="text-lg font-mono text-white mt-1">
+                <div className="bg-slate-50 border border-slate-200 rounded-lg p-3">
+                  <div className="text-slate-500 font-medium">Counterparties Monitored</div>
+                  <div className="text-lg font-semibold font-mono text-slate-900 mt-1">
                     {integrated.credit_and_counterparty?.counterparty_count ?? 0}
                   </div>
                 </div>
@@ -154,24 +154,24 @@ export const RiskMethodologyPage: React.FC<RiskMethodologyPageProps> = ({ portfo
             </div>
 
             {/* M20 Parameter Configurations */}
-            <div className="bg-slate-900/70 border border-slate-800 rounded-xl p-5 space-y-3">
-              <h3 className="font-semibold text-white flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 text-emerald-400" />
+            <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-3">
+              <h3 className="font-semibold text-slate-900 flex items-center gap-2">
+                <ShieldCheck className="w-4 h-4 text-emerald-600" />
                 M20 Active Risk Parameter Configurations
               </h3>
               {configs.length === 0 ? (
-                <p className="text-xs text-slate-400">No active parameter configurations for this portfolio.</p>
+                <p className="text-xs text-slate-500">No active parameter configurations for this portfolio.</p>
               ) : (
                 <div className="space-y-2 text-xs">
                   {configs.map((c) => (
-                    <div key={c.config_id} className="bg-slate-950/60 border border-slate-800 rounded-lg p-3 flex justify-between">
+                    <div key={c.config_id} className="bg-slate-50 border border-slate-200 rounded-lg p-3 flex justify-between items-center">
                       <div>
-                        <span className="font-medium text-white">{c.methodology}</span>
-                        <span className="text-slate-400 ml-2">
+                        <span className="font-semibold text-slate-900">{c.methodology}</span>
+                        <span className="text-slate-600 ml-2">
                           Conf: {(Number(c.confidence_level) * 100).toFixed(1)}% · Horizon: {c.holding_horizon_days}d · Lookback: {c.lookback_observations}
                         </span>
                       </div>
-                      <span className="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300">
+                      <span className="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 font-medium">
                         v{c.version} ({c.approval_status})
                       </span>
                     </div>
@@ -181,22 +181,22 @@ export const RiskMethodologyPage: React.FC<RiskMethodologyPageProps> = ({ portfo
             </div>
 
             {/* M21 Methodology Governance */}
-            <div className="bg-slate-900/70 border border-slate-800 rounded-xl p-5 space-y-3">
-              <h3 className="font-semibold text-white flex items-center gap-2">
-                <FileText className="w-4 h-4 text-cyan-400" />
+            <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-3">
+              <h3 className="font-semibold text-slate-900 flex items-center gap-2">
+                <FileText className="w-4 h-4 text-cyan-600" />
                 M21 Registered Risk Methodologies
               </h3>
               {methodologies.length === 0 ? (
-                <p className="text-xs text-slate-400">No versioned methodology documents published yet.</p>
+                <p className="text-xs text-slate-500">No versioned methodology documents published yet.</p>
               ) : (
                 <div className="space-y-2 text-xs">
                   {methodologies.map((m) => (
-                    <div key={m.methodology_id} className="bg-slate-950/60 border border-slate-800 rounded-lg p-3 flex justify-between">
+                    <div key={m.methodology_id} className="bg-slate-50 border border-slate-200 rounded-lg p-3 flex justify-between items-center">
                       <div>
-                        <span className="font-medium text-white">{m.methodology_code}</span>
-                        <span className="text-slate-400 ml-2">{m.methodology_name}</span>
+                        <span className="font-semibold text-slate-900">{m.methodology_code}</span>
+                        <span className="text-slate-600 ml-2">{m.methodology_name}</span>
                       </div>
-                      <span className="px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300">
+                      <span className="px-2 py-0.5 rounded bg-cyan-50 text-cyan-700 border border-cyan-200 font-medium">
                         v{m.current_version} ({m.approval_status})
                       </span>
                     </div>
