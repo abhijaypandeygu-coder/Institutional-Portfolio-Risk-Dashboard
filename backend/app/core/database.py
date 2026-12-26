@@ -66,14 +66,6 @@ def _import_all_models() -> None:
     """Ensure all SQLAlchemy models are registered on Base.metadata."""
     import backend.app.modules.feed_registry.models  # noqa: F401
     import backend.app.modules.market_data_ingestion.persistence.models  # noqa: F401
-    import backend.app.modules.market_data_quality.missing_data.models  # noqa: F401
-    import backend.app.modules.market_data_quality.price_validation.models  # noqa: F401
-    import backend.app.modules.market_data_quality.timestamp_validation.models  # noqa: F401
-    import backend.app.modules.market_data_quality.order_book.models  # noqa: F401
-    import backend.app.modules.market_data_quality.duplicate_detection.models  # noqa: F401
-    import backend.app.modules.market_data_quality.consistency.models  # noqa: F401
-    import backend.app.modules.market_data_quality.quality_scoring.models  # noqa: F401
-    import backend.app.modules.market_data_quality.exception_management.models  # noqa: F401
     import backend.app.modules.instrument_reference_data.instrument_master.models  # noqa: F401
     import backend.app.modules.instrument_reference_data.security_classification.models  # noqa: F401
     import backend.app.modules.instrument_reference_data.corporate_actions.models  # noqa: F401
@@ -163,56 +155,18 @@ def _import_all_models() -> None:
     import backend.app.modules.reporting_attribution_audit.export_engine.models.export_models  # noqa: F401
     import backend.app.modules.reporting_attribution_audit.audit_trail.models.audit_models  # noqa: F401
     import backend.app.modules.reporting_attribution_audit.report_archive.models.archive_models  # noqa: F401
-    import backend.app.modules.infrastructure_platform.database_infrastructure.models.database_models  # noqa: F401
-    import backend.app.modules.infrastructure_platform.authentication.models.auth_models  # noqa: F401
-    import backend.app.modules.infrastructure_platform.authorization.models.authz_models  # noqa: F401
-    import backend.app.modules.infrastructure_platform.encryption.models.encryption_models  # noqa: F401
-    import backend.app.modules.infrastructure_platform.system_monitoring.models.monitoring_models  # noqa: F401
-    import backend.app.modules.infrastructure_platform.testing_infrastructure.models.testing_models  # noqa: F401
-    import backend.app.modules.infrastructure_platform.deployment.models.deployment_models  # noqa: F401
-    import backend.app.modules.infrastructure_platform.operational_safety.models.safety_models  # noqa: F401
     import backend.app.modules.feed_registry.coverage.models  # noqa: F401
     import backend.app.modules.instrument_reference_data.asset_class_specs.models  # noqa: F401
     import backend.app.modules.instrument_reference_data.benchmarks.models  # noqa: F401
     import backend.app.modules.instrument_reference_data.point_in_time.models  # noqa: F401
     import backend.app.modules.instrument_reference_data.esg.models  # noqa: F401
-    import backend.app.modules.market_reference_data.models  # noqa: F401
     import backend.app.modules.portfolio_management.private_assets.models  # noqa: F401
     import backend.app.modules.portfolio_management.accounting_coverage.models  # noqa: F401
-    import backend.app.modules.risk_governance.parameters.models  # noqa: F401
-    import backend.app.modules.risk_governance.validation.models  # noqa: F401
-    import backend.app.modules.derivatives_risk.models  # noqa: F401
-    import backend.app.modules.credit_counterparty_risk.models  # noqa: F401
-    import backend.app.modules.portfolio_analytics.attribution.models  # noqa: F401
-    import backend.app.modules.cross_asset_valuation.models  # noqa: F401
-    import backend.app.modules.calculation_engine.models  # noqa: F401
-    import backend.app.modules.market_data_quality.rule_registry.models  # noqa: F401
-    import backend.app.modules.market_data_quality.source_authority.models  # noqa: F401
-    import backend.app.modules.market_data_quality.reconciliation.models  # noqa: F401
-    import backend.app.modules.market_data_quality.overrides.models  # noqa: F401
-    import backend.app.modules.data_governance.models  # noqa: F401
-    import backend.app.modules.data_governance.evidence_and_audit  # noqa: F401
-    import backend.app.modules.risk_governance.model_inventory.models  # noqa: F401
-    import backend.app.modules.regulatory_reporting.models  # noqa: F401
-    import backend.app.modules.enterprise_security.sso_mfa  # noqa: F401
-    import backend.app.modules.enterprise_security.abac_sod  # noqa: F401
-    import backend.app.modules.enterprise_security.posture_residency  # noqa: F401
-    import backend.app.modules.operational_resilience.registry_ha  # noqa: F401
-    import backend.app.modules.operational_resilience.backup_dr  # noqa: F401
-    import backend.app.modules.operational_resilience.alerts_incidents_ops  # noqa: F401
     import backend.app.modules.quality_validation.registry_and_golden  # noqa: F401
     import backend.app.modules.quality_validation.verification_and_shadow  # noqa: F401
     import backend.app.modules.dashboard_visualization.explainable_ux.contracts  # noqa: F401
-    import backend.app.modules.risk_governance.methodologies.models  # noqa: F401
     import backend.app.modules.portfolio_management.accounting_ledger.models  # noqa: F401
-    import backend.app.modules.cross_asset_valuation.ipv_controls  # noqa: F401
-    import backend.app.modules.data_governance.institutional_controls  # noqa: F401
-    import backend.app.modules.data_governance.config_control  # noqa: F401
     import backend.app.modules.risk_limits.ownership_governance  # noqa: F401
-    import backend.app.modules.risk_governance.governance_controls  # noqa: F401
-    import backend.app.modules.operational_resilience.scale_and_latency  # noqa: F401
-    import backend.app.modules.operational_resilience.production_ops  # noqa: F401
-    import backend.app.modules.market_data_quality.reconciliation.control_totals  # noqa: F401
     _ensure_models_imported_tail = True
 
 

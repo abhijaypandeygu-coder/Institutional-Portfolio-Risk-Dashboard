@@ -9,14 +9,6 @@ from backend.app.core.config import settings
 from backend.app.core.database import init_db
 from backend.app.modules.feed_registry.router import router as feed_registry_router
 from backend.app.modules.market_data_ingestion.router import router as market_data_router
-from backend.app.modules.market_data_quality.missing_data.router import router as missing_data_router
-from backend.app.modules.market_data_quality.price_validation.router import router as price_validation_router
-from backend.app.modules.market_data_quality.timestamp_validation.router import router as timestamp_validation_router
-from backend.app.modules.market_data_quality.order_book.router import router as order_book_router
-from backend.app.modules.market_data_quality.duplicate_detection.router import router as duplicate_detection_router
-from backend.app.modules.market_data_quality.consistency.router import router as consistency_router
-from backend.app.modules.market_data_quality.quality_scoring.router import router as quality_scoring_router
-from backend.app.modules.market_data_quality.exception_management.router import router as exception_management_router
 from backend.app.modules.instrument_reference_data.instrument_master.router import router as instrument_master_router
 from backend.app.modules.instrument_reference_data.security_classification.router import router as security_classification_router
 from backend.app.modules.instrument_reference_data.corporate_actions.router import router as corporate_actions_router
@@ -263,51 +255,6 @@ from backend.app.modules.reporting_attribution_audit.audit_trail.router import (
 from backend.app.modules.reporting_attribution_audit.report_archive.router import (
     router as report_archive_router,
 )
-from backend.app.modules.infrastructure_platform.backend_api.middleware import (
-    RequestTracingMiddleware,
-)
-from backend.app.modules.infrastructure_platform.backend_api.exception_handlers import (
-    setup_exception_handlers,
-)
-from backend.app.modules.infrastructure_platform.backend_api.router import (
-    router as backend_api_core_router,
-)
-from backend.app.modules.infrastructure_platform.realtime_api.router import (
-    router as realtime_api_router,
-)
-from backend.app.modules.infrastructure_platform.database_infrastructure.router import (
-    router as database_infrastructure_router,
-)
-from backend.app.modules.infrastructure_platform.authentication.router import (
-    router as auth_router,
-)
-from backend.app.modules.infrastructure_platform.authorization.router import (
-    router as authz_router,
-)
-from backend.app.modules.infrastructure_platform.encryption.router import (
-    router as encryption_router,
-)
-from backend.app.modules.infrastructure_platform.system_monitoring.router import (
-    router as monitoring_router,
-)
-from backend.app.modules.infrastructure_platform.logging.router import (
-    router as logging_router,
-)
-from backend.app.modules.infrastructure_platform.testing_infrastructure.router import (
-    router as testing_infrastructure_router,
-)
-from backend.app.modules.infrastructure_platform.deployment.router import (
-    router as deployment_router,
-)
-from backend.app.modules.infrastructure_platform.operational_safety.router import (
-    router as operational_safety_router,
-)
-from backend.app.modules.infrastructure_platform.logging.handlers.log_manager import (
-    setup_application_logging,
-)
-from backend.app.modules.infrastructure_platform.logging.middleware.request_logging_middleware import (
-    StructuredRequestLoggingMiddleware,
-)
 from backend.app.modules.feed_registry.coverage.router import router as data_coverage_router
 from backend.app.modules.instrument_reference_data.asset_class_specs.router import (
     router as asset_class_specs_router,
@@ -319,77 +266,11 @@ from backend.app.modules.instrument_reference_data.point_in_time.router import (
     router as point_in_time_router,
 )
 from backend.app.modules.instrument_reference_data.esg.router import router as esg_router
-from backend.app.modules.market_reference_data.router import (
-    router as market_reference_router,
-)
 from backend.app.modules.portfolio_management.private_assets.router import (
     router as private_assets_router,
 )
 from backend.app.modules.portfolio_management.accounting_coverage.router import (
     router as accounting_coverage_router,
-)
-from backend.app.modules.risk_governance.parameters.router import (
-    router as risk_parameters_router,
-)
-from backend.app.modules.risk_governance.validation.router import (
-    router as risk_validation_router,
-)
-from backend.app.modules.derivatives_risk.router import (
-    router as derivatives_risk_router,
-)
-from backend.app.modules.credit_counterparty_risk.router import (
-    router as credit_counterparty_router,
-)
-from backend.app.modules.risk_governance.integrated_risk.router import (
-    router as integrated_risk_router,
-)
-from backend.app.modules.portfolio_analytics.benchmark_engine.router import (
-    router as benchmark_engine_router,
-)
-from backend.app.modules.portfolio_analytics.lookthrough.router import (
-    router as lookthrough_router,
-)
-from backend.app.modules.portfolio_analytics.active_risk.router import (
-    router as active_risk_router,
-)
-from backend.app.modules.portfolio_analytics.attribution.router import (
-    router as attribution_router,
-)
-from backend.app.modules.cross_asset_valuation.router import (
-    router as cross_asset_valuation_router,
-)
-from backend.app.modules.calculation_engine.router import (
-    router as calculation_engine_router,
-)
-from backend.app.modules.market_data_quality.rule_registry.router import (
-    router as dq_rule_registry_router,
-)
-from backend.app.modules.market_data_quality.sequence_completeness.router import (
-    router as dq_sequence_router,
-)
-from backend.app.modules.market_data_quality.source_authority.router import (
-    router as dq_source_authority_router,
-)
-from backend.app.modules.market_data_quality.reconciliation.router import (
-    router as dq_reconciliation_router,
-)
-from backend.app.modules.market_data_quality.overrides.router import (
-    router as dq_overrides_router,
-)
-from backend.app.modules.data_governance.router import (
-    router as data_governance_router,
-)
-from backend.app.modules.risk_governance.model_inventory.router import (
-    router as model_inventory_router,
-)
-from backend.app.modules.regulatory_reporting.router import (
-    router as regulatory_reporting_router,
-)
-from backend.app.modules.enterprise_security.router import (
-    router as enterprise_security_router,
-)
-from backend.app.modules.operational_resilience.router import (
-    router as operational_resilience_router,
 )
 from backend.app.modules.quality_validation.router import (
     router as quality_validation_router,
@@ -397,36 +278,14 @@ from backend.app.modules.quality_validation.router import (
 from backend.app.modules.dashboard_visualization.explainable_ux.router import (
     router as explainable_ux_router,
 )
-from backend.app.modules.risk_governance.methodologies.router import (
-    router as methodologies_router,
-)
 from backend.app.modules.portfolio_management.accounting_ledger.router import (
     router as accounting_ledger_router,
-)
-from backend.app.modules.cross_asset_valuation.ipv_router import (
-    router as ipv_controls_router,
-)
-from backend.app.modules.data_governance.controls_router import (
-    router as institutional_controls_router,
-)
-from backend.app.modules.risk_governance.governance_controls_router import (
-    router as risk_model_governance_router,
-)
-from backend.app.modules.operational_resilience.scale_router import (
-    router as scale_latency_router,
-)
-from backend.app.modules.operational_resilience.prod_ops_router import (
-    router as prod_ops_router,
-)
-from backend.app.modules.market_data_quality.reconciliation.control_totals_router import (
-    router as recon_control_totals_router,
 )
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Startup: initialize logging & database schema
-    setup_application_logging()
+    # Startup: initialize database schema
     await init_db()
     yield
     # Close explicit broker monitoring tasks and sockets during shutdown.
@@ -459,34 +318,9 @@ from backend.app.modules.upstox_integration.router import router as upstox_integ
 app.include_router(external_data_router)
 app.include_router(upstox_integration_router)
 
-app.add_middleware(RequestTracingMiddleware)
-app.add_middleware(StructuredRequestLoggingMiddleware)
-
-# M15.01 Standard Institutional Exception Handling
-setup_exception_handlers(app)
-
 # Register API Routers
-app.include_router(operational_safety_router)
-app.include_router(deployment_router)
-app.include_router(testing_infrastructure_router)
-app.include_router(logging_router)
-app.include_router(monitoring_router)
-app.include_router(auth_router)
-app.include_router(authz_router)
-app.include_router(encryption_router)
-app.include_router(backend_api_core_router)
-app.include_router(realtime_api_router)
-app.include_router(database_infrastructure_router)
 app.include_router(feed_registry_router, prefix="/api/v1")
 app.include_router(market_data_router, prefix="/api/v1")
-app.include_router(missing_data_router, prefix="/api/v1")
-app.include_router(price_validation_router, prefix="/api/v1")
-app.include_router(timestamp_validation_router, prefix="/api/v1")
-app.include_router(order_book_router, prefix="/api/v1")
-app.include_router(duplicate_detection_router, prefix="/api/v1")
-app.include_router(consistency_router, prefix="/api/v1")
-app.include_router(quality_scoring_router, prefix="/api/v1")
-app.include_router(exception_management_router, prefix="/api/v1")
 app.include_router(instrument_master_router, prefix="/api/v1")
 app.include_router(security_classification_router, prefix="/api/v1")
 app.include_router(corporate_actions_router, prefix="/api/v1")
@@ -601,40 +435,11 @@ app.include_router(asset_class_specs_router)
 app.include_router(benchmarks_router)
 app.include_router(point_in_time_router)
 app.include_router(esg_router)
-app.include_router(market_reference_router)
 app.include_router(private_assets_router)
 app.include_router(accounting_coverage_router)
-app.include_router(risk_parameters_router)
-app.include_router(risk_validation_router)
-app.include_router(derivatives_risk_router)
-app.include_router(credit_counterparty_router)
-app.include_router(integrated_risk_router)
-app.include_router(benchmark_engine_router)
-app.include_router(lookthrough_router)
-app.include_router(active_risk_router)
-app.include_router(attribution_router)
-app.include_router(cross_asset_valuation_router)
-app.include_router(calculation_engine_router)
-app.include_router(dq_rule_registry_router)
-app.include_router(dq_sequence_router)
-app.include_router(dq_source_authority_router)
-app.include_router(dq_reconciliation_router)
-app.include_router(dq_overrides_router)
-app.include_router(data_governance_router)
-app.include_router(model_inventory_router)
-app.include_router(regulatory_reporting_router)
-app.include_router(enterprise_security_router)
-app.include_router(operational_resilience_router)
 app.include_router(quality_validation_router)
 app.include_router(explainable_ux_router)
-app.include_router(methodologies_router)
 app.include_router(accounting_ledger_router)
-app.include_router(ipv_controls_router)
-app.include_router(institutional_controls_router)
-app.include_router(risk_model_governance_router)
-app.include_router(scale_latency_router)
-app.include_router(prod_ops_router)
-app.include_router(recon_control_totals_router)
 
 
 @app.get("/health", tags=["System"])
