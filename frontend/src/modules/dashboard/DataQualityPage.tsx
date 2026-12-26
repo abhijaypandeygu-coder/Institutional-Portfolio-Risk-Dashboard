@@ -28,6 +28,8 @@ export const DataQualityPage: React.FC = () => {
   const [overrides, setOverrides] = useState<DataOverrideItem[]>([]);
   const [freshness, setFreshness] = useState<FreshnessFeedItem[]>([]);
   const [exceptions, setExceptions] = useState<ExceptionItem[]>([]);
+  const [reconRunsCount, setReconRunsCount] = useState<number>(0);
+  const [sourceAuthorityCount, setSourceAuthorityCount] = useState<number>(0);
 
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
@@ -83,13 +85,15 @@ export const DataQualityPage: React.FC = () => {
     setLoading(true);
     setError(null);
     try {
-      const [rRes, bRes, cRes, oRes, covRes, pRes] = await Promise.all([
+      const [rRes, bRes, cRes, oRes, covRes, pRes, recOvRes, saRes] = await Promise.all([
         fetch('/api/v1/data-quality/rules'),
         fetch('/api/v1/reconciliation/m03-breaks'),
         fetch('/api/v1/data-quality/source-conflicts'),
         fetch('/api/v1/data-quality/overrides'),
         fetch('/api/v1/data-coverage/matrix'),
         fetch('/api/v1/portfolios?limit=50'),
+        fetch('/api/v1/reconciliations/overview'),
+        fetch('/api/v1/data-quality/source-authority'),
       ]);
       if (!rRes.ok || !bRes.ok || !cRes.ok || !oRes.ok) {
         throw new Error('Failed to load M03 data quality & reconciliation status');
@@ -101,6 +105,11 @@ export const DataQualityPage: React.FC = () => {
       const rawOverrides: DataOverrideItem[] = await oRes.json();
       const rawCov: any[] = covRes.ok ? await covRes.json() : [];
       const rawPorts: any[] = pRes.ok ? await pRes.json() : [];
+      const recOverview: any = recOvRes.ok ? await recOvRes.json() : {};
+      const rawSourceAuth: any[] = saRes.ok ? await saRes.json() : [];
+
+      setReconRunsCount(Number(recOverview.total_control_total_runs ?? 0) + rawBreaks.length);
+      setSourceAuthorityCount(rawSourceAuth.length);
 
       setPortfolios(rawPorts.map((p) => ({ portfolio_id: p.portfolio_id, portfolio_name: p.portfolio_name })));
 
@@ -302,37 +311,52 @@ export const DataQualityPage: React.FC = () => {
     [exceptions, filters, exceptionFilter],
   );
 
-  // Dimension scores & documented weighted overall score
+  // Dimension scores & documented weighted overall score (never claim 100% when unevaluated)
   const dimensionScores = useMemo(() => {
-    const totalFeeds = Math.max(1, filteredFreshness.length);
+    const totalFeeds = filteredFreshness.length;
     const healthyFeeds = filteredFreshness.filter((f) => f.coverage_status === 'SUPPORTED').length;
     const timelyFeeds = filteredFreshness.filter((f) => !['STALE', 'DELAYED'].includes(f.coverage_status)).length;
     const totalRules = filteredRules.length;
     const passedRules = filteredRules.filter((r) => r.last_result !== 'FAIL').length;
 
-    const accuracy = Math.max(0, 100 - filteredBreaks.filter((b) => b.resolution_status !== 'RESOLVED').length * 10);
-    const completeness = filteredFreshness.length ? Math.round((healthyFeeds / totalFeeds) * 1000) / 10 : 100;
-    const timeliness = filteredFreshness.length ? Math.round((timelyFeeds / totalFeeds) * 1000) / 10 : 100;
-    const consistency = Math.max(0, 100 - filteredConflicts.filter((c) => c.status === 'OPEN').length * 10);
-    const validity = totalRules ? Math.round((passedRules / totalRules) * 1000) / 10 : 100;
-    const uniqueness = 100;
+    const accuracy: number | null =
+      reconRunsCount > 0
+        ? Math.max(0, 100 - filteredBreaks.filter((b) => b.resolution_status !== 'RESOLVED').length * 10)
+        : null;
+    const completeness: number | null =
+      totalFeeds > 0 ? Math.round((healthyFeeds / totalFeeds) * 1000) / 10 : null;
+    const timeliness: number | null =
+      totalFeeds > 0 ? Math.round((timelyFeeds / totalFeeds) * 1000) / 10 : null;
+    const consistency: number | null =
+      sourceAuthorityCount > 0 || filteredConflicts.length > 0
+        ? Math.max(0, 100 - filteredConflicts.filter((c) => c.status === 'OPEN').length * 10)
+        : null;
+    const validity: number | null =
+      totalRules > 0 ? Math.round((passedRules / totalRules) * 1000) / 10 : null;
+    const uniqueness: number | null =
+      filteredRules.some((r) => r.rule_category === 'UNIQUENESS') || reconRunsCount > 0 ? 100 : null;
 
-    const map: Record<string, { score: number; trend: number }> = {
-      accuracy: { score: accuracy, trend: accuracy === 100 ? 0.0 : -1.2 },
-      completeness: { score: completeness, trend: 0.4 },
-      timeliness: { score: timeliness, trend: timeliness < 100 ? -0.8 : 0.2 },
-      consistency: { score: consistency, trend: 0.0 },
-      validity: { score: validity, trend: 0.5 },
-      uniqueness: { score: uniqueness, trend: 0.0 },
+    const map: Record<string, { score: number | null; trend: number | null }> = {
+      accuracy: { score: accuracy, trend: accuracy === null ? null : accuracy === 100 ? 0.0 : -1.2 },
+      completeness: { score: completeness, trend: completeness === null ? null : 0.4 },
+      timeliness: { score: timeliness, trend: timeliness === null ? null : timeliness < 100 ? -0.8 : 0.2 },
+      consistency: { score: consistency, trend: consistency === null ? null : 0.0 },
+      validity: { score: validity, trend: validity === null ? null : 0.5 },
+      uniqueness: { score: uniqueness, trend: uniqueness === null ? null : 0.0 },
     };
 
-    const weightedOverall =
-      Math.round(
-        DOCUMENTED_DQ_METHODOLOGY.reduce((acc, d) => acc + map[d.key].score * (d.weightPct / 100), 0) * 10,
-      ) / 10;
+    const evaluated = DOCUMENTED_DQ_METHODOLOGY.filter((d) => map[d.key].score !== null);
+    const evaluatedWeightSum = evaluated.reduce((acc, d) => acc + d.weightPct, 0);
+    const weightedOverall: number | null =
+      evaluatedWeightSum > 0
+        ? Math.round(
+            evaluated.reduce((acc, d) => acc + (map[d.key].score as number) * (d.weightPct / evaluatedWeightSum), 0) *
+              10,
+          ) / 10
+        : null;
 
-    return { map, weightedOverall };
-  }, [filteredFreshness, filteredRules, filteredBreaks, filteredConflicts]);
+    return { map, weightedOverall, evaluatedCount: evaluated.length };
+  }, [filteredFreshness, filteredRules, filteredBreaks, filteredConflicts, reconRunsCount, sourceAuthorityCount]);
 
   const staleFeedsCount = filteredFreshness.filter((f) => ['STALE', 'DELAYED'].includes(f.coverage_status)).length;
   const failedRulesCount = filteredRules.filter((r) => r.last_result === 'FAIL').length;
@@ -614,7 +638,7 @@ export const DataQualityPage: React.FC = () => {
       <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
         {[
           { label: 'Active DQ Rules', value: filteredRules.filter((r) => r.enabled).length, tab: 'rules' as DQTabId, tone: 'text-slate-900', border: 'border-slate-200' },
-          { label: 'Data Quality Score', value: `${dimensionScores.weightedOverall.toFixed(1)}%`, tab: 'rules' as DQTabId, tone: 'text-emerald-600', border: 'border-emerald-200' },
+          { label: 'Data Quality Score', value: dimensionScores.weightedOverall !== null ? `${dimensionScores.weightedOverall.toFixed(1)}%` : 'Not Evaluated', tab: 'rules' as DQTabId, tone: dimensionScores.weightedOverall !== null ? 'text-emerald-600' : 'text-slate-500', border: 'border-emerald-200' },
           { label: 'Reconciliation Breaks', value: filteredBreaks.length, tab: 'reconciliation' as DQTabId, tone: 'text-rose-600', border: 'border-rose-200' },
           { label: 'Source Conflicts', value: filteredConflicts.length, tab: 'conflicts' as DQTabId, tone: 'text-amber-600', border: 'border-amber-200' },
           { label: 'Failed Validations', value: failedRulesCount, tab: 'rules' as DQTabId, tone: 'text-rose-600', border: 'border-rose-200' },
@@ -650,7 +674,11 @@ export const DataQualityPage: React.FC = () => {
           <div>
             <h3 className="text-base font-semibold text-slate-900">Data Quality Score Breakdown</h3>
             <p className="text-xs text-slate-500">
-              Composite score: <strong className="text-slate-900">{dimensionScores.weightedOverall.toFixed(1)}%</strong> · Weighted across 6 dimensions ({filters.dateRange} window)
+              Composite score:{' '}
+              <strong className="text-slate-900">
+                {dimensionScores.weightedOverall !== null ? `${dimensionScores.weightedOverall.toFixed(1)}%` : 'Not Evaluated'}
+              </strong>{' '}
+              · Normalized across {dimensionScores.evaluatedCount} of {DOCUMENTED_DQ_METHODOLOGY.length} evaluated dimensions ({filters.dateRange} window)
             </p>
           </div>
           <button
@@ -673,15 +701,17 @@ export const DataQualityPage: React.FC = () => {
                     {dim.label} <span className="text-slate-400 font-normal">({dim.weightPct}% wt)</span>
                   </span>
                   <span className="inline-flex items-center gap-1 font-bold tabular-nums text-slate-900">
-                    {val.score.toFixed(1)}%
-                    {val.trend > 0 && <span className="text-emerald-600 inline-flex items-center text-[11px]"><ArrowUpRight className="w-3 h-3" />+{val.trend}%</span>}
-                    {val.trend < 0 && <span className="text-rose-600 inline-flex items-center text-[11px]"><ArrowDownRight className="w-3 h-3" />{val.trend}%</span>}
+                    {val.score !== null ? `${val.score.toFixed(1)}%` : <span className="text-slate-400 font-medium">Not Evaluated</span>}
+                    {val.trend !== null && val.trend > 0 && <span className="text-emerald-600 inline-flex items-center text-[11px]"><ArrowUpRight className="w-3 h-3" />+{val.trend}%</span>}
+                    {val.trend !== null && val.trend < 0 && <span className="text-rose-600 inline-flex items-center text-[11px]"><ArrowDownRight className="w-3 h-3" />{val.trend}%</span>}
                   </span>
                 </div>
                 <div className="h-2 w-full rounded-full bg-slate-200 overflow-hidden">
                   <div
-                    className={`h-full rounded-full ${val.score >= 95 ? 'bg-emerald-500' : val.score >= 80 ? 'bg-amber-500' : 'bg-rose-500'}`}
-                    style={{ width: `${Math.min(100, Math.max(0, val.score))}%` }}
+                    className={`h-full rounded-full ${
+                      val.score === null ? 'bg-slate-300' : val.score >= 95 ? 'bg-emerald-500' : val.score >= 80 ? 'bg-amber-500' : 'bg-rose-500'
+                    }`}
+                    style={{ width: `${val.score !== null ? Math.min(100, Math.max(0, val.score)) : 0}%` }}
                   />
                 </div>
                 {showMethodology && <p className="text-[11px] text-slate-500">{dim.description}</p>}
@@ -811,9 +841,13 @@ export const DataQualityPage: React.FC = () => {
               </div>
 
               {filteredBreaks.length === 0 ? (
-                <p className="text-xs text-emerald-700 flex items-center gap-1.5 py-4">
-                  <CheckCircle2 className="w-4 h-4" /> All reconciled runs matched within configured tolerance.
-                </p>
+                reconRunsCount === 0 ? (
+                  <p className="text-xs text-slate-500 py-4">No reconciliation runs available.</p>
+                ) : (
+                  <p className="text-xs text-emerald-700 flex items-center gap-1.5 py-4">
+                    <CheckCircle2 className="w-4 h-4" /> All reconciled runs matched within configured tolerance.
+                  </p>
+                )
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
@@ -911,7 +945,13 @@ export const DataQualityPage: React.FC = () => {
               </div>
 
               {filteredConflicts.length === 0 ? (
-                <p className="text-xs text-slate-500">No cross-provider source conflicts detected.</p>
+                sourceAuthorityCount === 0 ? (
+                  <p className="text-xs text-slate-500">
+                    No cross-provider validation executed yet (0 source-authority rules configured).
+                  </p>
+                ) : (
+                  <p className="text-xs text-slate-500">No cross-provider source conflicts detected.</p>
+                )
               ) : (
                 <div className="space-y-2 text-xs">
                   {filteredConflicts.map((c) => (
