@@ -1,211 +1,234 @@
-import React, { useEffect, useState } from 'react';
-import { ShieldCheck, Activity, Layers, FileText, AlertTriangle, Scale } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Scale, AlertTriangle, RefreshCw } from 'lucide-react';
+import { fmtMoney, RISK_TABS, RiskAlertEvent, RiskContextData, RiskHolding, RiskTabId } from './risk-framework/types';
+import {
+  BacktestingPanel,
+  CreditCounterpartyPanel,
+  DerivativesMarginPanel,
+  PortfolioAnalyticsPanel,
+  RiskOverviewPanel,
+  VarEsPanel,
+} from './risk-framework/RiskPanelsA';
+import {
+  FactorSystematicPanel,
+  LimitsBreachesPanel,
+  MethodologiesPanel,
+  ParameterConfigsPanel,
+  ReportingAuditPanel,
+  ScenariosStressPanel,
+} from './risk-framework/RiskPanelsB';
 
 interface RiskMethodologyPageProps {
   portfolioId: string;
 }
 
 export const RiskMethodologyPage: React.FC<RiskMethodologyPageProps> = ({ portfolioId }) => {
+  const [activeTab, setActiveTab] = useState<RiskTabId>('overview');
   const [integrated, setIntegrated] = useState<any>(null);
   const [methodologies, setMethodologies] = useState<any[]>([]);
   const [configs, setConfigs] = useState<any[]>([]);
+  const [overview, setOverview] = useState<any>(null);
+  const [liquidity, setLiquidity] = useState<any>(null);
+  const [alerts, setAlerts] = useState<RiskAlertEvent[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  const loadAll = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const [intRes, methRes, cfgRes, ovRes, liqRes, evtRes] = await Promise.all([
+        fetch(`/api/v1/risk/integrated/${encodeURIComponent(portfolioId)}`),
+        fetch('/api/v1/risk/methodologies'),
+        fetch(`/api/v1/risk/configurations?portfolio_scope=${encodeURIComponent(portfolioId)}`),
+        fetch(`/api/v1/dashboard/portfolios/${encodeURIComponent(portfolioId)}/overview`),
+        fetch(`/api/v1/dashboard/liquidity/portfolio/${encodeURIComponent(portfolioId)}`),
+        fetch('/api/v1/dashboard/history/events?page_size=20'),
+      ]);
+      if (!intRes.ok || !methRes.ok || !cfgRes.ok) {
+        throw new Error('Failed to load quantitative risk framework data');
+      }
+      setIntegrated(await intRes.json());
+      setMethodologies(await methRes.json());
+      setConfigs(await cfgRes.json());
+      setOverview(ovRes.ok ? await ovRes.json() : null);
+      setLiquidity(liqRes.ok ? await liqRes.json() : null);
+
+      if (evtRes.ok) {
+        const rawEvt = await evtRes.json();
+        const items: any[] = Array.isArray(rawEvt) ? rawEvt : rawEvt?.events || rawEvt?.items || [];
+        setAlerts(
+          items.map((e) => ({
+            event_id: e.event_id || e.id,
+            title: e.event_title || e.title || 'Risk Event',
+            severity: e.severity || 'HIGH',
+            category: e.event_category || e.category,
+            timestamp: e.occurrence_time || e.created_at,
+          })),
+        );
+      } else {
+        setAlerts([]);
+      }
+    } catch (err: any) {
+      setError(err?.message || 'Unable to load risk framework');
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
-    let active = true;
-    const load = async () => {
-      setLoading(true);
-      setError(null);
-      try {
-        const [intRes, methRes, cfgRes] = await Promise.all([
-          fetch(`/api/v1/risk/integrated/${encodeURIComponent(portfolioId)}`),
-          fetch('/api/v1/risk/methodologies'),
-          fetch(`/api/v1/risk/configurations?portfolio_scope=${encodeURIComponent(portfolioId)}`),
-        ]);
-        if (!intRes.ok || !methRes.ok || !cfgRes.ok) {
-          throw new Error('Failed to load quantitative risk framework data');
-        }
-        if (active) {
-          setIntegrated(await intRes.json());
-          setMethodologies(await methRes.json());
-          setConfigs(await cfgRes.json());
-        }
-      } catch (err: any) {
-        if (active) setError(err?.message || 'Unable to load risk framework');
-      } finally {
-        if (active) setLoading(false);
-      }
-    };
-    load();
-    return () => {
-      active = false;
-    };
+    loadAll();
   }, [portfolioId]);
 
+  const ctx: RiskContextData = useMemo(() => {
+    const holdings: RiskHolding[] = Array.isArray(liquidity?.holdings) ? liquidity.holdings : [];
+    const currency: string = overview?.portfolio?.base_currency || integrated?.currency || 'USD';
+    const rawNav = Number(liquidity?.total_nav ?? overview?.total_nav?.value);
+    const totalNav = Number.isFinite(rawNav) ? rawNav : null;
+
+    // Conventional HHI strictly over nonnegative normalized weights
+    const posNotional = holdings.map((h) => Math.max(0, Number(h.position_notional) || 0));
+    const sumPos = posNotional.reduce((a, b) => a + b, 0);
+    const hhi = sumPos > 0 ? posNotional.reduce((s, v) => s + Math.pow((v / sumPos) * 100, 2), 0) : null;
+
+    const wLiq = liquidity?.weighted_composite_score != null ? Number(liquidity.weighted_composite_score) : null;
+    const wSpread = liquidity?.weighted_spread_bps != null ? Number(liquidity.weighted_spread_bps) : null;
+    const liqCost = liquidity?.total_full_liquidation_cost_usd != null ? Number(liquidity.total_full_liquidation_cost_usd) : null;
+
+    return {
+      portfolioId,
+      currency,
+      totalNav,
+      holdings,
+      hhi,
+      weightedLiquidityScore: Number.isFinite(wLiq) ? wLiq : null,
+      weightedSpreadBps: Number.isFinite(wSpread) ? wSpread : null,
+      fullLiquidationCost: Number.isFinite(liqCost) ? liqCost : null,
+      activeAlerts: alerts,
+      integrated,
+      configs,
+      methodologies,
+      onRefresh: loadAll,
+      onNotice: (m) => setNotice(m),
+      onError: (m) => setError(m),
+    };
+  }, [portfolioId, overview, liquidity, alerts, integrated, configs, methodologies]);
+
+  const pendingApprovals =
+    configs.filter((c) => String(c.approval_status).toUpperCase().includes('PENDING')).length +
+    methodologies.filter((m) => String(m.approval_status).toUpperCase().includes('PENDING')).length;
+
+  const kpis: { label: string; value: string; tab: RiskTabId; tone: string }[] = [
+    { label: 'Total Portfolio Risk', value: 'Not Computed', tab: 'overview', tone: 'text-slate-600' },
+    { label: 'Value at Risk (VaR)', value: 'Not Computed', tab: 'var_es', tone: 'text-slate-600' },
+    { label: 'Expected Shortfall (ES)', value: 'Not Computed', tab: 'var_es', tone: 'text-slate-600' },
+    { label: 'Portfolio Volatility', value: 'Not Computed', tab: 'portfolio_analytics', tone: 'text-slate-600' },
+    { label: 'Maximum Drawdown', value: 'Not Computed', tab: 'portfolio_analytics', tone: 'text-slate-600' },
+    { label: 'Total Risk Exposure', value: fmtMoney(ctx.totalNav, ctx.currency), tab: 'portfolio_analytics', tone: 'text-slate-900' },
+    { label: 'Concentration (HHI)', value: ctx.hhi !== null ? ctx.hhi.toFixed(0) : 'No positions', tab: 'portfolio_analytics', tone: ctx.hhi !== null && ctx.hhi > 2500 ? 'text-amber-700' : 'text-slate-900' },
+    { label: 'Liquidity Risk Score', value: ctx.weightedLiquidityScore !== null ? `${ctx.weightedLiquidityScore.toFixed(1)}/100` : 'Not Computed', tab: 'overview', tone: 'text-emerald-700' },
+    { label: 'Credit Exposure', value: (integrated?.credit_and_counterparty?.counterparty_count ?? 0) > 0 ? String(integrated.credit_and_counterparty.total_net_collateralized_exposure) : '0 (No Cpty)', tab: 'credit_counterparty', tone: 'text-slate-700' },
+    { label: 'Active Risk Alerts', value: String(alerts.length), tab: 'limits_breaches', tone: alerts.length > 0 ? 'text-rose-600' : 'text-slate-700' },
+    { label: 'Active Risk Models', value: String(configs.length), tab: 'parameters_m20', tone: 'text-cyan-700' },
+    { label: 'Pending Approvals', value: String(pendingApprovals), tab: 'methodologies_m21', tone: pendingApprovals > 0 ? 'text-amber-700' : 'text-slate-700' },
+  ];
+
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+    <div className="space-y-5">
+      {/* Header */}
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h2 className="text-xl font-semibold text-slate-900 flex items-center gap-2">
             <Scale className="w-5 h-5 text-cyan-600" />
             Quantitative Risk Framework &amp; Methodology Governance
           </h2>
           <p className="text-sm text-slate-500 mt-1">
-            M11–M21 Integrated Risk, Derivatives Greeks &amp; Margin, Credit/Counterparty, VaR Backtesting &amp; Governance
+            M11–M24 Integrated Risk, VaR/ES, Backtesting, Greeks &amp; Margin, Credit, Factors, Stress Testing, Limits &amp; Governance
           </p>
+        </div>
+        <button
+          type="button"
+          onClick={loadAll}
+          disabled={loading}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 shadow-sm"
+        >
+          <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+          Refresh
+        </button>
+      </div>
+
+      {/* Risk Non-Additivity Disclosure */}
+      <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 flex items-start gap-3 text-xs text-amber-900">
+        <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+        <div>
+          <span className="font-semibold">Risk Non-Additivity Disclosure:</span>{' '}
+          {integrated?.non_additivity_disclosure ||
+            'VaR, Expected Shortfall, Margin Requirement, Liquidation Cost, and Credit/Counterparty Exposure measure distinct economic concepts and are never blindly summed into a single scalar.'}
         </div>
       </div>
 
-      {integrated?.non_additivity_disclosure && (
-        <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 flex items-start gap-3 text-sm text-amber-900">
-          <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
-          <div>
-            <span className="font-semibold">Risk Non-Additivity Disclosure:</span>{' '}
-            {integrated.non_additivity_disclosure}
-          </div>
+      {/* 1. 12-KPI Risk Overview Strip */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2.5">
+        {kpis.map((k) => (
+          <button
+            key={k.label}
+            type="button"
+            onClick={() => setActiveTab(k.tab)}
+            className="text-left bg-white border border-slate-200 rounded-xl p-3 shadow-sm hover:border-cyan-400 hover:shadow transition-all"
+          >
+            <div className="text-[11px] font-medium text-slate-500 truncate">{k.label}</div>
+            <div className={`text-sm font-bold tabular-nums mt-1 truncate ${k.tone}`}>{k.value}</div>
+          </button>
+        ))}
+      </div>
+
+      {error && <div className="bg-rose-50 border border-rose-200 text-rose-700 rounded-xl p-3.5 text-xs">{error}</div>}
+      {notice && (
+        <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl px-4 py-2 text-xs font-medium flex justify-between items-center">
+          <span>{notice}</span>
+          <button type="button" onClick={() => setNotice(null)} className="underline">Dismiss</button>
         </div>
       )}
 
-      {error && (
-        <div className="bg-rose-50 border border-rose-200 text-rose-700 rounded-xl p-4 text-sm">
-          {error}
-        </div>
-      )}
+      {/* 12-Tab Workspace Navigation */}
+      <div className="flex flex-wrap gap-1.5 border-b border-slate-200 pb-2">
+        {RISK_TABS.map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            onClick={() => setActiveTab(t.id)}
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors border ${
+              activeTab === t.id
+                ? 'bg-cyan-600 text-white border-cyan-600 shadow-sm'
+                : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+            }`}
+          >
+            {t.label}{' '}
+            <span className={`text-[10px] font-normal ml-0.5 ${activeTab === t.id ? 'text-cyan-100' : 'text-slate-400'}`}>
+              {t.moduleTag}
+            </span>
+          </button>
+        ))}
+      </div>
 
       {loading ? (
-        <div className="text-sm text-slate-500 py-8 text-center">Loading risk framework...</div>
+        <div className="text-sm text-slate-500 py-10 text-center">Loading quantitative risk framework...</div>
       ) : (
-        integrated && (
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            {/* Derivatives Greeks & Margin */}
-            <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-4">
-              <div className="flex items-center justify-between">
-                <h3 className="font-semibold text-slate-900 flex items-center gap-2">
-                  <Activity className="w-4 h-4 text-cyan-600" />
-                  M14 Derivatives Greeks &amp; Margin
-                </h3>
-                <span className="text-xs font-medium text-slate-500">
-                  Positions: {integrated.derivatives_and_margin?.portfolio_greeks?.positions_count ?? 0}
-                </span>
-              </div>
-              <div className="grid grid-cols-3 sm:grid-cols-5 gap-3 text-xs">
-                {(['delta', 'gamma', 'vega', 'theta_daily', 'rho'] as const).map((g) => (
-                  <div key={g} className="bg-slate-50 border border-slate-200 rounded-lg p-2.5">
-                    <div className="text-slate-500 font-medium uppercase">{g.replace('_daily', '')}</div>
-                    <div className="text-slate-900 font-semibold font-mono mt-1">
-                      {integrated.derivatives_and_margin?.portfolio_greeks?.[g] ?? '0'}
-                    </div>
-                  </div>
-                ))}
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                <div className="bg-emerald-50/60 border border-emerald-200 rounded-lg p-3">
-                  <div className="text-emerald-700 font-semibold">Actual External Margin</div>
-                  <div className="text-slate-700 mt-1">
-                    {integrated.derivatives_and_margin?.actual_external_margin
-                      ? `${integrated.derivatives_and_margin.actual_external_margin.initial_margin} (${integrated.derivatives_and_margin.actual_external_margin.source})`
-                      : 'Unavailable / Not Reported'}
-                  </div>
-                </div>
-                <div className="bg-amber-50/60 border border-amber-200 rounded-lg p-3">
-                  <div className="text-amber-700 font-semibold">Internal Estimated Margin</div>
-                  <div className="text-slate-700 mt-1">
-                    {integrated.derivatives_and_margin?.internal_estimated_margin
-                      ? `${integrated.derivatives_and_margin.internal_estimated_margin.initial_margin} (Simulated)`
-                      : 'Not Computed'}
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Credit & Counterparty Risk */}
-            <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-4">
-              <h3 className="font-semibold text-slate-900 flex items-center gap-2">
-                <Layers className="w-4 h-4 text-purple-600" />
-                M16 Credit &amp; Counterparty Risk
-              </h3>
-              <div className="grid grid-cols-2 gap-3 text-xs">
-                <div className="bg-slate-50 border border-slate-200 rounded-lg p-3">
-                  <div className="text-slate-500 font-medium">Net Collateralized Exposure</div>
-                  <div className="text-lg font-semibold font-mono text-slate-900 mt-1">
-                    {integrated.credit_and_counterparty?.total_net_collateralized_exposure ?? '0'}
-                  </div>
-                </div>
-                <div className="bg-slate-50 border border-slate-200 rounded-lg p-3">
-                  <div className="text-slate-500 font-medium">Potential Future Exposure (PFE)</div>
-                  <div className="text-lg font-semibold font-mono text-slate-900 mt-1">
-                    {integrated.credit_and_counterparty?.total_potential_future_exposure ?? '0'}
-                  </div>
-                </div>
-                <div className="bg-slate-50 border border-slate-200 rounded-lg p-3">
-                  <div className="text-slate-500 font-medium">Simplified ECL (PD×LGD×EAD)</div>
-                  <div className="text-lg font-semibold font-mono text-slate-900 mt-1">
-                    {integrated.credit_and_counterparty?.total_simplified_ecl ?? '0'}
-                  </div>
-                </div>
-                <div className="bg-slate-50 border border-slate-200 rounded-lg p-3">
-                  <div className="text-slate-500 font-medium">Counterparties Monitored</div>
-                  <div className="text-lg font-semibold font-mono text-slate-900 mt-1">
-                    {integrated.credit_and_counterparty?.counterparty_count ?? 0}
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* M20 Parameter Configurations */}
-            <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-3">
-              <h3 className="font-semibold text-slate-900 flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 text-emerald-600" />
-                M20 Active Risk Parameter Configurations
-              </h3>
-              {configs.length === 0 ? (
-                <p className="text-xs text-slate-500">No active parameter configurations for this portfolio.</p>
-              ) : (
-                <div className="space-y-2 text-xs">
-                  {configs.map((c) => (
-                    <div key={c.config_id} className="bg-slate-50 border border-slate-200 rounded-lg p-3 flex justify-between items-center">
-                      <div>
-                        <span className="font-semibold text-slate-900">{c.methodology}</span>
-                        <span className="text-slate-600 ml-2">
-                          Conf: {(Number(c.confidence_level) * 100).toFixed(1)}% · Horizon: {c.holding_horizon_days}d · Lookback: {c.lookback_observations}
-                        </span>
-                      </div>
-                      <span className="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 font-medium">
-                        v{c.version} ({c.approval_status})
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            {/* M21 Methodology Governance */}
-            <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-3">
-              <h3 className="font-semibold text-slate-900 flex items-center gap-2">
-                <FileText className="w-4 h-4 text-cyan-600" />
-                M21 Registered Risk Methodologies
-              </h3>
-              {methodologies.length === 0 ? (
-                <p className="text-xs text-slate-500">No versioned methodology documents published yet.</p>
-              ) : (
-                <div className="space-y-2 text-xs">
-                  {methodologies.map((m) => (
-                    <div key={m.methodology_id} className="bg-slate-50 border border-slate-200 rounded-lg p-3 flex justify-between items-center">
-                      <div>
-                        <span className="font-semibold text-slate-900">{m.methodology_code}</span>
-                        <span className="text-slate-600 ml-2">{m.methodology_name}</span>
-                      </div>
-                      <span className="px-2 py-0.5 rounded bg-cyan-50 text-cyan-700 border border-cyan-200 font-medium">
-                        v{m.current_version} ({m.approval_status})
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-        )
+        <div>
+          {activeTab === 'overview' && <RiskOverviewPanel ctx={ctx} />}
+          {activeTab === 'var_es' && <VarEsPanel ctx={ctx} />}
+          {activeTab === 'backtesting' && <BacktestingPanel ctx={ctx} />}
+          {activeTab === 'portfolio_analytics' && <PortfolioAnalyticsPanel ctx={ctx} />}
+          {activeTab === 'derivatives_margin' && <DerivativesMarginPanel ctx={ctx} />}
+          {activeTab === 'credit_counterparty' && <CreditCounterpartyPanel ctx={ctx} />}
+          {activeTab === 'factor_systematic' && <FactorSystematicPanel ctx={ctx} />}
+          {activeTab === 'scenarios_stress' && <ScenariosStressPanel ctx={ctx} />}
+          {activeTab === 'parameters_m20' && <ParameterConfigsPanel ctx={ctx} />}
+          {activeTab === 'methodologies_m21' && <MethodologiesPanel ctx={ctx} />}
+          {activeTab === 'limits_breaches' && <LimitsBreachesPanel ctx={ctx} />}
+          {activeTab === 'reporting_audit' && <ReportingAuditPanel ctx={ctx} />}
+        </div>
       )}
     </div>
   );
