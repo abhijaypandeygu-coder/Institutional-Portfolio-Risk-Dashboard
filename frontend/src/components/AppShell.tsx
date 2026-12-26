@@ -1,16 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   LayoutDashboard, ShieldAlert, ShieldCheck, ChartNoAxesCombined, FlaskConical, Cable, Database, Scale,
-  BarChart3, Coins, Cpu, Landmark, Lock, Activity, CheckCircle2, Compass, BookOpenCheck, Wallet,
-  BadgeCheck, Shield, GitBranch, Gauge, Rocket, GitMerge, Search, Command, ChevronDown, ChevronRight,
+  BarChart3, Coins, Cpu, Wallet, Compass, Search, Command, ChevronDown, ChevronRight,
   PanelLeft, UserRound, type LucideIcon,
 } from 'lucide-react';
 
 export type DashboardView =
   | 'overview' | 'alerts' | 'liquidity' | 'stress' | 'providers' | 'coverage' | 'data_quality'
-  | 'risk_framework' | 'factor_benchmark' | 'valuation' | 'calculations' | 'governance' | 'security'
-  | 'resilience' | 'validation' | 'explainable_ux' | 'methodologies' | 'accounting' | 'ipv_controls'
-  | 'controls' | 'risk_models' | 'scale_latency' | 'prod_ops' | 'recon_totals' | 'profile';
+  | 'risk_framework' | 'factor_benchmark' | 'valuation' | 'calculations'
+  | 'explainable_ux' | 'accounting' | 'profile';
 
 type ViewItem = { id: DashboardView; name: string; icon: LucideIcon };
 type NavGroup = { id: string; label: string; items: readonly ViewItem[] };
@@ -39,29 +37,6 @@ const NAV_GROUPS: readonly NavGroup[] = [
       { id: 'valuation', name: 'Cross-Asset Valuation', icon: Coins },
       { id: 'calculations', name: 'Calculation Engine', icon: Cpu },
       { id: 'explainable_ux', name: 'Explainable Risk & UX', icon: Compass },
-    ],
-  },
-  {
-    id: 'governance_controls',
-    label: 'GOVERNANCE & CONTROLS',
-    items: [
-      { id: 'governance', name: 'Governance & Audit', icon: Landmark },
-      { id: 'security', name: 'Enterprise Security', icon: Lock },
-      { id: 'validation', name: 'Testing & Validation', icon: CheckCircle2 },
-      { id: 'methodologies', name: 'Formal Methodologies', icon: BookOpenCheck },
-      { id: 'ipv_controls', name: 'IPV & Price Controls', icon: BadgeCheck },
-      { id: 'controls', name: 'Institutional Controls', icon: Shield },
-      { id: 'risk_models', name: 'Risk-Model Governance', icon: GitBranch },
-    ],
-  },
-  {
-    id: 'operations',
-    label: 'OPERATIONS',
-    items: [
-      { id: 'resilience', name: 'Operational Resilience', icon: Activity },
-      { id: 'scale_latency', name: 'Scale & Latency', icon: Gauge },
-      { id: 'prod_ops', name: 'Production Ops', icon: Rocket },
-      { id: 'recon_totals', name: 'Control Totals & Recon', icon: GitMerge },
     ],
   },
 ];

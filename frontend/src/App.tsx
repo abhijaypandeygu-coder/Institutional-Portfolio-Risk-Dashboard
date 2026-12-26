@@ -15,19 +15,8 @@ import { FactorBenchmarkPage } from './modules/dashboard/FactorBenchmarkPage';
 import { CrossAssetValuationPage } from './modules/dashboard/CrossAssetValuationPage';
 import { CalculationMonitorPage } from './modules/dashboard/CalculationMonitorPage';
 import { DataQualityPage } from './modules/dashboard/DataQualityPage';
-import { GovernanceCompliancePage } from './modules/dashboard/GovernanceCompliancePage';
-import { EnterpriseSecurityPage } from './modules/dashboard/EnterpriseSecurityPage';
-import { OperationalResiliencePage } from './modules/dashboard/OperationalResiliencePage';
-import { TestingValidationPage } from './modules/dashboard/TestingValidationPage';
 import { ExplainableRiskPage } from './modules/dashboard/ExplainableRiskPage';
-import { MethodologyGovernancePage } from './modules/dashboard/MethodologyGovernancePage';
 import { AccountingLedgerPage } from './modules/dashboard/AccountingLedgerPage';
-import { IndependentValuationPage } from './modules/dashboard/IndependentValuationPage';
-import { InstitutionalControlsPage } from './modules/dashboard/InstitutionalControlsPage';
-import { RiskModelGovernancePage } from './modules/dashboard/RiskModelGovernancePage';
-import { ScaleLatencyPage } from './modules/dashboard/ScaleLatencyPage';
-import { ProductionOpsPage } from './modules/dashboard/ProductionOpsPage';
-import { ReconciliationTotalsPage } from './modules/dashboard/ReconciliationTotalsPage';
 import { PortfolioOverviewPage } from './modules/dashboard/portfolio-overview/PortfolioOverviewPage';
 import { AlertsDashboardPage } from './modules/dashboard/alerts-dashboard/AlertsDashboardPage';
 import { LiquidityDashboardPage } from './modules/dashboard/liquidity-dashboard/LiquidityDashboardPage';
@@ -264,19 +253,8 @@ export const App: React.FC = () => {
               {activeTab === 'factor_benchmark' && <FactorBenchmarkPage portfolioId={selectedPortfolio} />}
               {activeTab === 'valuation' && <CrossAssetValuationPage />}
               {activeTab === 'calculations' && <CalculationMonitorPage />}
-              {activeTab === 'governance' && <GovernanceCompliancePage />}
-{activeTab === 'security' && <EnterpriseSecurityPage />}
-{activeTab === 'resilience' && <OperationalResiliencePage />}
-{activeTab === 'validation' && <TestingValidationPage />}
-{activeTab === 'explainable_ux' && <ExplainableRiskPage portfolioId={selectedPortfolio} />}
-{activeTab === 'methodologies' && <MethodologyGovernancePage />}
-{activeTab === 'accounting' && <AccountingLedgerPage portfolioId={selectedPortfolio} />}
-{activeTab === 'ipv_controls' && <IndependentValuationPage />}
-{activeTab === 'controls' && <InstitutionalControlsPage />}
-{activeTab === 'risk_models' && <RiskModelGovernancePage />}
-{activeTab === 'scale_latency' && <ScaleLatencyPage />}
-{activeTab === 'prod_ops' && <ProductionOpsPage />}
-{activeTab === 'recon_totals' && <ReconciliationTotalsPage />}
+              {activeTab === 'explainable_ux' && <ExplainableRiskPage portfolioId={selectedPortfolio} />}
+              {activeTab === 'accounting' && <AccountingLedgerPage portfolioId={selectedPortfolio} />}
             </ErrorBoundary>
           </div>
         )}
