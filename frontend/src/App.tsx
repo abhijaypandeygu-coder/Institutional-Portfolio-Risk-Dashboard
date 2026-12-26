@@ -9,7 +9,6 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Wallet, Layers, Activity, Search, Calendar, Share2, Plus, ShieldCheck, FolderOpen, Command, SlidersHorizontal, Flame, FileSpreadsheet, X } from 'lucide-react';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { ExternalProvidersPage } from './modules/dashboard/ExternalProvidersPage';
-import { AccountingLedgerPage } from './modules/dashboard/AccountingLedgerPage';
 import { PortfolioOverviewPage } from './modules/dashboard/portfolio-overview/PortfolioOverviewPage';
 import { AlertsDashboardPage } from './modules/dashboard/alerts-dashboard/AlertsDashboardPage';
 import { LiquidityDashboardPage } from './modules/dashboard/liquidity-dashboard/LiquidityDashboardPage';
@@ -240,7 +239,6 @@ export const App: React.FC = () => {
               )}
               {activeTab === 'stress' && <StressTestingDashboardPage portfolioId={selectedPortfolio} />}
               {activeTab === 'providers' && <ExternalProvidersPage />}
-              {activeTab === 'accounting' && <AccountingLedgerPage portfolioId={selectedPortfolio} />}
             </ErrorBoundary>
           </div>
         )}

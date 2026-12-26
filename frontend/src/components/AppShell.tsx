@@ -1,11 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  LayoutDashboard, ShieldAlert, ChartNoAxesCombined, FlaskConical, Cable, Wallet,
+  LayoutDashboard, ShieldAlert, ChartNoAxesCombined, FlaskConical, Cable,
   Search, Command, ChevronDown, ChevronRight, PanelLeft, UserRound, type LucideIcon,
 } from 'lucide-react';
 
 export type DashboardView =
-  | 'overview' | 'alerts' | 'liquidity' | 'stress' | 'providers' | 'accounting' | 'profile';
+  | 'overview' | 'alerts' | 'liquidity' | 'stress' | 'providers' | 'profile';
 
 type ViewItem = { id: DashboardView; name: string; icon: LucideIcon };
 type NavGroup = { id: string; label: string; items: readonly ViewItem[] };
@@ -19,7 +19,6 @@ const NAV_GROUPS: readonly NavGroup[] = [
       { id: 'alerts', name: 'Risk Alerts', icon: ShieldAlert },
       { id: 'liquidity', name: 'Liquidity', icon: ChartNoAxesCombined },
       { id: 'stress', name: 'Stress Testing', icon: FlaskConical },
-      { id: 'accounting', name: 'Accounting & Positions', icon: Wallet },
     ],
   },
   {
