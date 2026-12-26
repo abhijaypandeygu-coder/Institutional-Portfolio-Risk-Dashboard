@@ -58,5 +58,6 @@ async def validate_corporate_action(
 
 
 @router.get("/breaks", response_model=List[ReconciliationRunResponse])
+@router.get("/m03-breaks", response_model=List[ReconciliationRunResponse])
 async def list_reconciliation_breaks(db: AsyncSession = Depends(get_db)):
     return await ReconciliationService.list_breaks(db)
