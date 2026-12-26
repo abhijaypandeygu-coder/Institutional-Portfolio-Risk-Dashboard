@@ -62962,6 +62962,32 @@
         }
       }
     },
+    "/api/v1/data-coverage/seed-defaults": {
+      "post": {
+        "tags": [
+          "M01-M03 Unified Data Coverage"
+        ],
+        "summary": "Seed Default Coverage Entries",
+        "description": "Idempotently populate baseline M01-M08 coverage matrix entries if empty.",
+        "operationId": "seed_default_coverage_entries_api_v1_data_coverage_seed_defaults_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CoverageEntryResponse"
+                  },
+                  "type": "array",
+                  "title": "Response Seed Default Coverage Entries Api V1 Data Coverage Seed Defaults Post"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/data-coverage/matrix": {
       "get": {
         "tags": [
@@ -68054,6 +68080,31 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/reconciliation/m03-breaks": {
+      "get": {
+        "tags": [
+          "M03.05-08 Reconciliation Engine"
+        ],
+        "summary": "List Reconciliation Breaks",
+        "operationId": "list_reconciliation_breaks_api_v1_reconciliation_m03_breaks_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/backend__app__modules__market_data_quality__reconciliation__schemas__ReconciliationRunResponse"
+                  },
+                  "type": "array",
+                  "title": "Response List Reconciliation Breaks Api V1 Reconciliation M03 Breaks Get"
                 }
               }
             }
