@@ -1,6 +1,16 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Scale, AlertTriangle, RefreshCw } from 'lucide-react';
-import { fmtMoney, RISK_TABS, RiskAlertEvent, RiskContextData, RiskHolding, RiskTabId } from './risk-framework/types';
+import {
+  fmtMoney,
+  IntegratedRiskPayload,
+  RISK_TABS,
+  RiskAlertEvent,
+  RiskConfigItem,
+  RiskContextData,
+  RiskHolding,
+  RiskMethodologyItem,
+  RiskTabId,
+} from './risk-framework/types';
 import {
   BacktestingPanel,
   CreditCounterpartyPanel,
@@ -24,11 +34,17 @@ interface RiskMethodologyPageProps {
 
 export const RiskMethodologyPage: React.FC<RiskMethodologyPageProps> = ({ portfolioId }) => {
   const [activeTab, setActiveTab] = useState<RiskTabId>('overview');
-  const [integrated, setIntegrated] = useState<any>(null);
-  const [methodologies, setMethodologies] = useState<any[]>([]);
-  const [configs, setConfigs] = useState<any[]>([]);
-  const [overview, setOverview] = useState<any>(null);
-  const [liquidity, setLiquidity] = useState<any>(null);
+  const [integrated, setIntegrated] = useState<IntegratedRiskPayload | null>(null);
+  const [methodologies, setMethodologies] = useState<RiskMethodologyItem[]>([]);
+  const [configs, setConfigs] = useState<RiskConfigItem[]>([]);
+  const [overview, setOverview] = useState<{ portfolio?: { base_currency?: string }; total_nav?: { value?: string | number } } | null>(null);
+  const [liquidity, setLiquidity] = useState<{
+    holdings?: RiskHolding[];
+    total_nav?: string | number;
+    weighted_composite_score?: string | number | null;
+    weighted_spread_bps?: string | number | null;
+    total_full_liquidation_cost_usd?: string | number | null;
+  } | null>(null);
   const [alerts, setAlerts] = useState<RiskAlertEvent[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
@@ -57,21 +73,21 @@ export const RiskMethodologyPage: React.FC<RiskMethodologyPageProps> = ({ portfo
 
       if (evtRes.ok) {
         const rawEvt = await evtRes.json();
-        const items: any[] = Array.isArray(rawEvt) ? rawEvt : rawEvt?.events || rawEvt?.items || [];
+        const items: Array<Record<string, unknown>> = Array.isArray(rawEvt) ? rawEvt : rawEvt?.events || rawEvt?.items || [];
         setAlerts(
           items.map((e) => ({
-            event_id: e.event_id || e.id,
-            title: e.event_title || e.title || 'Risk Event',
-            severity: e.severity || 'HIGH',
-            category: e.event_category || e.category,
-            timestamp: e.occurrence_time || e.created_at,
+            event_id: typeof e.event_id === 'string' ? e.event_id : typeof e.id === 'string' ? e.id : undefined,
+            title: typeof e.event_title === 'string' ? e.event_title : typeof e.title === 'string' ? e.title : 'Risk Event',
+            severity: typeof e.severity === 'string' ? e.severity : 'HIGH',
+            category: typeof e.event_category === 'string' ? e.event_category : typeof e.category === 'string' ? e.category : undefined,
+            timestamp: typeof e.occurrence_time === 'string' ? e.occurrence_time : typeof e.created_at === 'string' ? e.created_at : undefined,
           })),
         );
       } else {
         setAlerts([]);
       }
-    } catch (err: any) {
-      setError(err?.message || 'Unable to load risk framework');
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Unable to load risk framework');
     } finally {
       setLoading(false);
     }
@@ -128,7 +144,7 @@ export const RiskMethodologyPage: React.FC<RiskMethodologyPageProps> = ({ portfo
     { label: 'Total Risk Exposure', value: fmtMoney(ctx.totalNav, ctx.currency), tab: 'portfolio_analytics', tone: 'text-slate-900' },
     { label: 'Concentration (HHI)', value: ctx.hhi !== null ? ctx.hhi.toFixed(0) : 'No positions', tab: 'portfolio_analytics', tone: ctx.hhi !== null && ctx.hhi > 2500 ? 'text-amber-700' : 'text-slate-900' },
     { label: 'Liquidity Risk Score', value: ctx.weightedLiquidityScore !== null ? `${ctx.weightedLiquidityScore.toFixed(1)}/100` : 'Not Computed', tab: 'overview', tone: 'text-emerald-700' },
-    { label: 'Credit Exposure', value: (integrated?.credit_and_counterparty?.counterparty_count ?? 0) > 0 ? String(integrated.credit_and_counterparty.total_net_collateralized_exposure) : '0 (No Cpty)', tab: 'credit_counterparty', tone: 'text-slate-700' },
+    { label: 'Credit Exposure', value: (integrated?.credit_and_counterparty?.counterparty_count ?? 0) > 0 ? String(integrated?.credit_and_counterparty?.total_net_collateralized_exposure ?? '0') : '0 (No Cpty)', tab: 'credit_counterparty', tone: 'text-slate-700' },
     { label: 'Active Risk Alerts', value: String(alerts.length), tab: 'limits_breaches', tone: alerts.length > 0 ? 'text-rose-600' : 'text-slate-700' },
     { label: 'Active Risk Models', value: String(configs.length), tab: 'parameters_m20', tone: 'text-cyan-700' },
     { label: 'Pending Approvals', value: String(pendingApprovals), tab: 'methodologies_m21', tone: pendingApprovals > 0 ? 'text-amber-700' : 'text-slate-700' },

@@ -50,6 +50,66 @@ export interface RiskAlertEvent {
   timestamp?: string;
 }
 
+export interface BacktestItem {
+  exception_count?: number;
+  exception_rate?: number | string;
+}
+
+export interface IntegratedRiskPayload {
+  currency?: string;
+  non_additivity_disclosure?: string;
+  discrepancies?: unknown[];
+  market_risk?: {
+    latest_backtests?: BacktestItem[];
+    var_es_endpoint?: string;
+  };
+  factor_and_residual_risk?: {
+    systematic_endpoint?: string;
+    idiosyncratic_endpoint?: string;
+    decomposition_rule?: string;
+  };
+  derivatives_and_margin?: {
+    portfolio_greeks?: {
+      positions_count?: number;
+      delta?: string | number;
+      gamma?: string | number;
+      vega?: string | number;
+      theta_daily?: string | number;
+      rho?: string | number;
+    };
+    actual_external_margin?: { initial_margin?: string | number; source?: string } | null;
+    internal_estimated_margin?: { initial_margin?: string | number } | null;
+  };
+  credit_and_counterparty?: {
+    counterparty_count?: number;
+    total_gross_exposure?: string | number;
+    total_net_collateralized_exposure?: string | number;
+    total_potential_future_exposure?: string | number;
+    total_simplified_ecl?: string | number;
+  };
+}
+
+export interface RiskConfigItem {
+  config_id: string;
+  methodology: string;
+  confidence_level: string | number;
+  holding_horizon_days: number;
+  lookback_observations: number;
+  weighting_scheme: string;
+  distribution_assumption: string;
+  version: number;
+  approval_status: string;
+}
+
+export interface RiskMethodologyItem {
+  methodology_id: string;
+  methodology_code: string;
+  methodology_name: string;
+  owner?: string;
+  current_version: number;
+  approval_status: string;
+}
+
 export interface RiskContextData {
   portfolioId: string;
   currency: string;
@@ -60,9 +120,9 @@ export interface RiskContextData {
   weightedSpreadBps: number | null;
   fullLiquidationCost: number | null;
   activeAlerts: RiskAlertEvent[];
-  integrated: any;
-  configs: any[];
-  methodologies: any[];
+  integrated: IntegratedRiskPayload | null;
+  configs: RiskConfigItem[];
+  methodologies: RiskMethodologyItem[];
   onRefresh: () => Promise<void>;
   onNotice: (msg: string) => void;
   onError: (msg: string) => void;

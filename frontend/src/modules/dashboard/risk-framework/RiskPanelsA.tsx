@@ -7,7 +7,7 @@ const tile = 'bg-slate-50 border border-slate-200 rounded-lg p-3';
 
 export const RiskOverviewPanel: React.FC<{ ctx: RiskContextData }> = ({ ctx }) => {
   const { integrated, holdings, hhi, weightedLiquidityScore, weightedSpreadBps, fullLiquidationCost, currency } = ctx;
-  const discrepancies: any[] = integrated?.discrepancies || [];
+  const discrepancies = integrated?.discrepancies || [];
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
       <div className={card}>
@@ -70,14 +70,14 @@ export const VarEsPanel: React.FC<{ ctx: RiskContextData }> = ({ ctx }) => {
           </div>
           <div className="flex flex-wrap items-center gap-2 text-xs">
             <label className="text-slate-600">Confidence
-              <select value={confidence} onChange={(e) => setConfidence(e.target.value as any)} className="ml-1.5 rounded border border-slate-300 bg-white px-2 py-1 text-slate-800">
+              <select value={confidence} onChange={(e) => setConfidence(e.target.value as '95' | '97.5' | '99')} className="ml-1.5 rounded border border-slate-300 bg-white px-2 py-1 text-slate-800">
                 <option value="95">95%</option>
                 <option value="97.5">97.5%</option>
                 <option value="99">99%</option>
               </select>
             </label>
             <label className="text-slate-600">Horizon
-              <select value={horizon} onChange={(e) => setHorizon(e.target.value as any)} className="ml-1.5 rounded border border-slate-300 bg-white px-2 py-1 text-slate-800">
+              <select value={horizon} onChange={(e) => setHorizon(e.target.value as '1' | '10')} className="ml-1.5 rounded border border-slate-300 bg-white px-2 py-1 text-slate-800">
                 <option value="1">1-Day</option>
                 <option value="10">10-Day</option>
               </select>
@@ -146,7 +146,7 @@ export const VarEsPanel: React.FC<{ ctx: RiskContextData }> = ({ ctx }) => {
 };
 
 export const BacktestingPanel: React.FC<{ ctx: RiskContextData }> = ({ ctx }) => {
-  const backtests: any[] = ctx.integrated?.market_risk?.latest_backtests || [];
+  const backtests = ctx.integrated?.market_risk?.latest_backtests || [];
   return (
     <div className="space-y-5">
       <div className={card}>

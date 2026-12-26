@@ -146,8 +146,8 @@ export const ParameterConfigsPanel: React.FC<{ ctx: RiskContextData }> = ({ ctx 
       setShowForm(false);
       ctx.onNotice('M20 risk parameter configuration created.');
       await ctx.onRefresh();
-    } catch (err: any) {
-      ctx.onError(err?.message || 'Failed to create parameter configuration');
+    } catch (err: unknown) {
+      ctx.onError(err instanceof Error ? err.message : 'Failed to create parameter configuration');
     }
   };
 
