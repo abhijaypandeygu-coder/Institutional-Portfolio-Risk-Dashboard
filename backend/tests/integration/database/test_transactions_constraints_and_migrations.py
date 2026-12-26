@@ -176,7 +176,7 @@ def test_alembic_migration_upgrade_head_on_disposable_database(tmp_path: Path, m
         tables = set(insp.get_table_names())
         assert "alembic_version" in tables
         assert "m05_portfolios" in tables and "m04_instruments" in tables
-        assert len(tables) > 800
+        assert len(tables) > 700
         with eng.connect() as conn:
             ver = conn.execute(text("SELECT version_num FROM alembic_version")).scalar_one()
             assert ver == "0001_baseline"

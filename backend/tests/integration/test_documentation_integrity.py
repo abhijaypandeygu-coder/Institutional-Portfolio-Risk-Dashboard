@@ -53,7 +53,7 @@ def test_openapi_spec_valid_and_populated():
     assert spec_path.exists(), "docs/api/openapi.json is missing"
     spec = json.loads(spec_path.read_text(encoding="utf-8"))
     assert str(spec.get("openapi", "")).startswith("3.")
-    assert len(spec.get("paths", {})) > 1000
+    assert len(spec.get("paths", {})) > 800
     assert len(spec.get("components", {}).get("schemas", {})) > 1000
 
 

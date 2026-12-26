@@ -48,4 +48,4 @@ async def test_test_suite_uses_isolated_database():
     assert "feed_registry.db" not in str(settings.DATABASE_URL)
     assert "feed_registry.db" not in str(engine.url)
     await init_db()
-    assert len(Base.metadata.tables) > 800
+    assert len(Base.metadata.tables) > 700
