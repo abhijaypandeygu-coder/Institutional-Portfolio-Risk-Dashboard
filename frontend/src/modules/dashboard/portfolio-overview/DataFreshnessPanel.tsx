@@ -49,6 +49,7 @@ export const DataFreshnessPanel: React.FC<DataFreshnessPanelProps> = ({
 
           {onRefresh && (
             <button
+              type="button"
               onClick={onRefresh}
               disabled={isLoading}
               className="inline-flex items-center px-3 py-1 bg-white border border-line-strong rounded text-xs font-medium text-secondary hover:bg-canvas disabled:opacity-50 transition"

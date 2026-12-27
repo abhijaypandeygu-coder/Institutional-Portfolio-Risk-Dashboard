@@ -1,5 +1,5 @@
 import { ModalSurface } from './ModalSurface';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { X, Plus, ShieldCheck, ShieldAlert, AlertTriangle, CheckCircle2, Loader2, TrendingUp, ArrowRight, Search, RefreshCw } from 'lucide-react';
 
 interface OrderModalProps {
@@ -13,7 +13,7 @@ interface OrderModalProps {
 interface ValidationCheckResult {
   check_name: string;
   check_category: string;
-  check_status: 'PASS' | 'WARNING' | 'FAIL' | 'REVIEW_REQUIRED';
+  check_status: 'PASS' | 'WARNING' | 'FAIL' | 'HARD_FAIL' | 'REVIEW_REQUIRED';
   current_value: string;
   projected_value: string;
   effective_limit: string;
@@ -21,6 +21,66 @@ interface ValidationCheckResult {
   unit: string;
   source_module?: string;
   reason_code?: string;
+}
+
+function parseApiError(err: any, fallback: string): string {
+  if (err?.error?.message) return String(err.error.message);
+  if (typeof err?.detail === 'string' && err.detail.trim()) return err.detail;
+  if (Array.isArray(err?.detail) && err.detail.length > 0) {
+    return err.detail
+      .map((item: any) => {
+        const loc = Array.isArray(item?.loc) ? item.loc.filter((p: unknown) => p !== 'body').join('.') : '';
+        const msg = item?.msg || String(item);
+        return loc ? `${loc}: ${msg}` : msg;
+      })
+      .join('; ');
+  }
+  return fallback;
+}
+
+function normalizeExchange(raw?: string, sym?: string): string {
+  const s = (sym || '').toUpperCase().trim();
+  if (s.endsWith('.NS')) return 'NSE';
+  if (s.endsWith('.BO')) return 'BSE';
+  if (s.endsWith('.TO')) return 'TOR';
+  const e = (raw || '').toUpperCase().trim();
+  if (e === 'NSI' || e === 'NSE') return 'NSE';
+  if (e === 'BSE' || e === 'BSI' || e === 'BOM') return 'BSE';
+  if (e === 'TOR' || e === 'TSX') return 'TOR';
+  if (e === 'NYQ' || e === 'NYSE') return 'NYSE';
+  if (e === 'PCX' || e === 'ASE' || e === 'ARCX' || e === 'ARCA') return 'ARCA';
+  if (e === 'BTS' || e === 'BATS') return 'BATS';
+  if (e === 'NMS' || e === 'NGM' || e === 'NCM' || e === 'NAS' || e === 'NASDAQ') return 'NASDAQ';
+  return 'NASDAQ';
+}
+
+function allowedVenuesForTicker(sym: string): string[] {
+  const s = sym.toUpperCase().trim();
+  if (s.endsWith('.NS')) return ['NSE'];
+  if (s.endsWith('.BO')) return ['BSE'];
+  if (s.endsWith('.TO')) return ['TOR'];
+  return ['NASDAQ', 'NYSE', 'ARCA', 'BATS'];
+}
+
+function deriveCurrency(sym: string, ex: string, quoteCurrency?: string | null): string {
+  const s = sym.toUpperCase().trim();
+  const e = ex.toUpperCase().trim();
+  if (s.endsWith('.NS') || s.endsWith('.BO') || e === 'NSE' || e === 'BSE') return 'INR';
+  if (s.endsWith('.TO') || e === 'TOR') return 'CAD';
+  if (quoteCurrency && quoteCurrency.trim().length === 3) return quoteCurrency.toUpperCase().trim();
+  return 'USD';
+}
+
+function deriveListingId(sym: string, ex: string): string {
+  const s = sym.toUpperCase().trim();
+  if (s.includes('.')) return s;
+  const e = ex.toUpperCase().trim();
+  if (e === 'NSE') return `${s}.NS`;
+  if (e === 'BSE') return `${s}.BO`;
+  if (e === 'TOR') return `${s}.TO`;
+  if (e === 'NYSE') return `${s}.N`;
+  if (e === 'ARCA') return `${s}.P`;
+  return `${s}.OQ`;
 }
 
 export const OrderAllocationModal: React.FC<OrderModalProps> = ({
@@ -35,8 +95,12 @@ export const OrderAllocationModal: React.FC<OrderModalProps> = ({
   const [side, setSide] = useState<'BUY' | 'SELL'>('BUY');
   const [orderType, setOrderType] = useState<'MARKET' | 'LIMIT'>('LIMIT');
   const [quantity, setQuantity] = useState<number>(50);
-  const [limitPrice, setLimitPrice] = useState<number>(185.50);
+  const [limitPrice, setLimitPrice] = useState<number>(345.67);
   const [exchange, setExchange] = useState<string>('NASDAQ');
+  const [isFetchingQuote, setIsFetchingQuote] = useState<boolean>(false);
+  const [quoteStatus, setQuoteStatus] = useState<'idle' | 'loading' | 'live' | 'unavailable'>('idle');
+  const [liveQuotePrice, setLiveQuotePrice] = useState<number | null>(null);
+  const [liveQuoteCurrency, setLiveQuoteCurrency] = useState<string | null>(null);
   
   // Keep targetPortfolio in sync with parent prop
   useEffect(() => {
@@ -51,6 +115,7 @@ export const OrderAllocationModal: React.FC<OrderModalProps> = ({
   const [tickerSearchResults, setTickerSearchResults] = useState<Array<{ symbol: string; name: string; exchange?: string; sector?: string }>>([]);
   const [isSearchingTickers, setIsSearchingTickers] = useState(false);
   const [showTickerDropdown, setShowTickerDropdown] = useState(false);
+  const searchContainerRef = useRef<HTMLDivElement>(null);
 
   // Quick select presets across global markets
   const marketPresets = {
@@ -97,15 +162,74 @@ export const OrderAllocationModal: React.FC<OrderModalProps> = ({
     }
   };
 
-  const selectTicker = (sym: string, ex?: string, defaultPx?: number) => {
-    setTicker(sym.toUpperCase());
-    if (ex) setExchange(ex.toUpperCase());
-    else if (sym.toUpperCase().endsWith('.NS') || sym.toUpperCase().endsWith('.BO')) setExchange('NSE');
-    else setExchange('NASDAQ');
-    if (defaultPx) setLimitPrice(defaultPx);
+  const selectTicker = (sym: string, ex?: string) => {
+    const normalizedSym = sym.toUpperCase().trim();
+    const resolvedEx = normalizeExchange(ex, normalizedSym);
+    setTicker(normalizedSym);
+    setExchange(resolvedEx);
     setShowTickerDropdown(false);
     setTickerQuery('');
   };
+
+  // Keep Execution Venue valid for the typed/selected ticker (e.g. .NS -> NSE, US -> NASDAQ/NYSE/ARCA/BATS)
+  useEffect(() => {
+    const allowed = allowedVenuesForTicker(ticker);
+    if (!allowed.includes(exchange)) {
+      setExchange(allowed[0]);
+    }
+  }, [ticker, exchange]);
+
+  // Fetch live regular market price whenever modal opens or ticker changes
+  useEffect(() => {
+    if (!isOpen) return;
+    const sym = ticker.toUpperCase().trim();
+    if (!sym || sym.length < 1) {
+      setLiveQuotePrice(null);
+      setLiveQuoteCurrency(null);
+      setQuoteStatus('idle');
+      return;
+    }
+
+    const controller = new AbortController();
+    setQuoteStatus('loading');
+    setIsFetchingQuote(true);
+    setLiveQuotePrice(null);
+    setLiveQuoteCurrency(null);
+
+    const timer = window.setTimeout(async () => {
+      try {
+        const res = await fetch(`/api/v1/dashboard/liquidity/market-quote?symbol=${encodeURIComponent(sym)}`, {
+          signal: controller.signal,
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        if (controller.signal.aborted) return;
+        const px = Number(data?.price);
+        if (data?.status === 'available' && Number.isFinite(px) && px > 0) {
+          const rounded = Number(px.toFixed(2));
+          setLimitPrice(rounded);
+          setLiveQuotePrice(rounded);
+          setLiveQuoteCurrency(typeof data?.currency === 'string' ? data.currency.toUpperCase() : null);
+          setQuoteStatus('live');
+        } else {
+          setLimitPrice(0);
+          setQuoteStatus('unavailable');
+        }
+      } catch (err: any) {
+        if (err?.name === 'AbortError') return;
+        setLimitPrice(0);
+        setQuoteStatus('unavailable');
+      } finally {
+        if (!controller.signal.aborted) setIsFetchingQuote(false);
+      }
+    }, 300);
+
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+      setIsFetchingQuote(false);
+    };
+  }, [isOpen, ticker]);
   
   const [step, setStep] = useState<'input' | 'evaluated' | 'confirmed'>('input');
   const [isEvaluating, setIsEvaluating] = useState<boolean>(false);
@@ -115,24 +239,60 @@ export const OrderAllocationModal: React.FC<OrderModalProps> = ({
   const [decisionResponse, setDecisionResponse] = useState<any>(null);
   const [executionResult, setExecutionResult] = useState<any>(null);
 
+  // Reset transient modal state whenever the modal opens
+  useEffect(() => {
+    if (isOpen) {
+      setStep('input');
+      setErrorMsg(null);
+      setDecisionResponse(null);
+      setExecutionResult(null);
+      setTickerQuery('');
+      setTickerSearchResults([]);
+      setShowTickerDropdown(false);
+    }
+  }, [isOpen]);
+
+  // Dismiss ticker search dropdown on outside click or Escape
+  useEffect(() => {
+    if (!showTickerDropdown) return;
+    const handlePointerDown = (e: MouseEvent) => {
+      if (searchContainerRef.current && !searchContainerRef.current.contains(e.target as Node)) {
+        setShowTickerDropdown(false);
+      }
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setShowTickerDropdown(false);
+    };
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [showTickerDropdown]);
+
   if (!isOpen) return null;
+
+  const orderCurrency = deriveCurrency(ticker, exchange, liveQuoteCurrency);
+  const venueOptions = allowedVenuesForTicker(ticker);
 
   const handleEvaluate = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsEvaluating(true);
     setErrorMsg(null);
 
+    const normalizedTicker = ticker.toUpperCase().trim();
     const payload = {
       portfolio_id: targetPortfolio,
-      instrument_id: ticker.toUpperCase().trim(),
-      listing_id: `${ticker.toUpperCase().trim()}.OQ`,
+      instrument_id: normalizedTicker,
+      listing_id: deriveListingId(normalizedTicker, exchange),
       exchange: exchange,
       side: side,
       quantity: Number(quantity),
       order_type: orderType,
       limit_price: orderType === 'LIMIT' ? Number(limitPrice) : undefined,
       time_in_force: 'DAY',
-      currency: 'USD',
+      currency: orderCurrency,
       submitting_user_id: 'risk_desk_trader',
       originating_system: 'PORTFOLIO_DESK_UI',
     };
@@ -146,7 +306,7 @@ export const OrderAllocationModal: React.FC<OrderModalProps> = ({
 
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
-        throw new Error(err?.error?.message || `Order evaluation failed (${res.status})`);
+        throw new Error(parseApiError(err, `Order evaluation failed (${res.status})`));
       }
 
       const data = await res.json();
@@ -188,7 +348,7 @@ export const OrderAllocationModal: React.FC<OrderModalProps> = ({
 
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
-        throw new Error(err?.error?.message || `Execution booking failed (${res.status})`);
+        throw new Error(parseApiError(err, `Execution booking failed (${res.status})`));
       }
 
       const snap = await res.json();
@@ -209,10 +369,14 @@ export const OrderAllocationModal: React.FC<OrderModalProps> = ({
     setErrorMsg(null);
   };
 
-  const notional = (Number(quantity) * (orderType === 'LIMIT' ? Number(limitPrice) : 185.5)).toLocaleString('en-US', {
-    style: 'currency',
-    currency: 'USD',
-  });
+  const effectivePrice = orderType === 'LIMIT' ? Number(limitPrice) : (liveQuotePrice ?? undefined);
+  const notional =
+    effectivePrice !== undefined && Number.isFinite(effectivePrice) && effectivePrice > 0 && Number.isFinite(Number(quantity))
+      ? (Number(quantity) * effectivePrice).toLocaleString('en-US', {
+          style: 'currency',
+          currency: orderCurrency,
+        })
+      : 'Price unavailable';
 
   return (
     <ModalSurface open={isOpen} onClose={onClose} label="Order and allocation review" className="max-w-lg">
@@ -319,7 +483,7 @@ export const OrderAllocationModal: React.FC<OrderModalProps> = ({
                     <button
                       key={p.symbol}
                       type="button"
-                      onClick={() => selectTicker(p.symbol, p.exchange, p.price)}
+                      onClick={() => selectTicker(p.symbol, p.exchange)}
                       className={`text-[10px] font-sans px-2 py-0.5 rounded border transition-colors flex items-center gap-1 ${
                         ticker === p.symbol 
                           ? 'bg-orange-500/20 border-orange-500/40 text-orange-400 font-bold' 
@@ -333,7 +497,7 @@ export const OrderAllocationModal: React.FC<OrderModalProps> = ({
                     <button
                       key={p.symbol}
                       type="button"
-                      onClick={() => selectTicker(p.symbol, p.exchange, p.price)}
+                      onClick={() => selectTicker(p.symbol, p.exchange)}
                       className={`text-[10px] font-sans px-2 py-0.5 rounded border transition-colors flex items-center gap-1 ${
                         ticker === p.symbol 
                           ? 'bg-blue-500/20 border-blue-500/40 text-blue-400 font-bold' 
@@ -347,7 +511,7 @@ export const OrderAllocationModal: React.FC<OrderModalProps> = ({
                     <button
                       key={p.symbol}
                       type="button"
-                      onClick={() => selectTicker(p.symbol, p.exchange, p.price)}
+                      onClick={() => selectTicker(p.symbol, p.exchange)}
                       className={`text-[10px] font-sans px-2 py-0.5 rounded border transition-colors flex items-center gap-1 ${
                         ticker === p.symbol 
                           ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-400 font-bold' 
@@ -360,7 +524,7 @@ export const OrderAllocationModal: React.FC<OrderModalProps> = ({
                 </div>
 
                 {/* Global Stock Live Search Input */}
-                <div className="relative">
+                <div className="relative" ref={searchContainerRef}>
                   <div className="relative">
                     <input
                       type="text"
@@ -461,14 +625,14 @@ export const OrderAllocationModal: React.FC<OrderModalProps> = ({
                 <div>
                   <label htmlFor="orderallocationmodal-field-4" className="block text-xs font-semibold text-secondary mb-1.5">Execution Venue</label>
                   <select id="orderallocationmodal-field-4"
-                    value={exchange}
+                    value={venueOptions.includes(exchange) ? exchange : venueOptions[0]}
                     onChange={(e) => setExchange(e.target.value)}
-                    className="w-full bg-canvas border border-line rounded-xl px-3 py-2 text-xs text-secondary focus:outline-none focus:border-line-strong"
+                    disabled={venueOptions.length === 1}
+                    className="w-full bg-canvas border border-line rounded-xl px-3 py-2 text-xs text-secondary focus:outline-none focus:border-line-strong disabled:opacity-75"
                   >
-                    <option value="NASDAQ">NASDAQ</option>
-                    <option value="NYSE">NYSE</option>
-                    <option value="BATS">BATS</option>
-                    <option value="NSE">NSE</option>
+                    {venueOptions.map((v) => (
+                      <option key={v} value={v}>{v}</option>
+                    ))}
                   </select>
                 </div>
               </div>
@@ -489,16 +653,25 @@ export const OrderAllocationModal: React.FC<OrderModalProps> = ({
                 </div>
 
                 <div>
-                  <label htmlFor="orderallocationmodal-field-6" className="block text-xs font-semibold text-secondary mb-1.5">
-                    {orderType === 'LIMIT' ? 'Limit Price ($)' : 'Estimated Market ($)'}
+                  <label htmlFor="orderallocationmodal-field-6" className="flex items-center justify-between text-xs font-semibold text-secondary mb-1.5">
+                    <span>{orderType === 'LIMIT' ? `Limit Price (${orderCurrency})` : `Estimated Market (${orderCurrency})`}</span>
+                    {quoteStatus === 'loading' && <span className="text-[10px] font-normal text-muted">Fetching…</span>}
+                    {quoteStatus === 'live' && liveQuotePrice !== null && (
+                      <span className="text-[10px] font-medium text-positive">Live</span>
+                    )}
+                    {quoteStatus === 'unavailable' && (
+                      <span className="text-[10px] font-normal text-warning">No quote</span>
+                    )}
                   </label>
                   <input id="orderallocationmodal-field-6"
                     type="number"
                     min="0.01"
                     step="0.01"
-                    disabled={orderType === 'MARKET'}
-                    value={limitPrice}
+                    disabled={orderType === 'MARKET' || isFetchingQuote}
+                    value={limitPrice > 0 ? limitPrice : ''}
+                    placeholder={quoteStatus === 'unavailable' ? 'Enter price' : 'Loading…'}
                     onChange={(e) => setLimitPrice(Number(e.target.value))}
+                    required={orderType === 'LIMIT'}
                     className="w-full bg-canvas border border-line rounded-xl px-3 py-2 text-xs font-sans text-ink focus:outline-none focus:border-line-strong disabled:opacity-50"
                   />
                 </div>
@@ -586,6 +759,8 @@ export const OrderAllocationModal: React.FC<OrderModalProps> = ({
                       <div className="flex items-center gap-2">
                         {chk.check_status === 'PASS' ? (
                           <CheckCircle2 className="size-3.5 text-positive" />
+                        ) : chk.check_status === 'FAIL' || chk.check_status === 'HARD_FAIL' ? (
+                          <ShieldAlert className="size-3.5 text-negative" />
                         ) : (
                           <AlertTriangle className="size-3.5 text-warning" />
                         )}
@@ -606,6 +781,14 @@ export const OrderAllocationModal: React.FC<OrderModalProps> = ({
                   ))}
                 </div>
               </div>
+              {decisionResponse.decision !== 'PASS' && (
+                <div className="text-[11px] text-warning bg-warning-soft/70 border border-warning/25 p-2.5 rounded-xl flex items-center gap-2">
+                  <AlertTriangle className="size-4 shrink-0 text-warning" />
+                  <span>
+                    Order exceeds standard risk limit benchmarks. Review the breaches above, edit the order, or use desk administrative override to book.
+                  </span>
+                </div>
+              )}
             </div>
           )}
 
@@ -685,39 +868,45 @@ export const OrderAllocationModal: React.FC<OrderModalProps> = ({
                 >
                   Edit Order
                 </button>
-                {/* Warning message if pretrade check fails */}
-                {decisionResponse?.decision !== 'PASS' && (
-                  <div className="text-[11px] text-amber-500 bg-amber-500/10 border border-amber-500/20 p-2.5 rounded-lg flex items-center justify-between">
-                    <span>Order exceeds standard risk limit benchmarks, but desk administrative override execution is permitted.</span>
-                    <button
-                      type="button"
-                      onClick={handleConfirmOrder}
-                      disabled={isExecuting}
-                      className="px-2.5 py-1 bg-amber-600 hover:bg-amber-700 text-white rounded text-[10px] font-bold transition ml-2 shrink-0"
-                    >
-                      Override & Book
-                    </button>
-                  </div>
+                {decisionResponse?.decision === 'PASS' ? (
+                  <button
+                    type="button"
+                    onClick={handleConfirmOrder}
+                    disabled={isExecuting}
+                    className="flex items-center gap-2 px-4 py-1.5 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-bold transition-colors disabled:opacity-50"
+                  >
+                    {isExecuting ? (
+                      <>
+                        <Loader2 className="size-3.5 animate-spin" />
+                        <span>Booking Trade...</span>
+                      </>
+                    ) : (
+                      <>
+                        <ShieldCheck className="size-3.5" />
+                        <span>Confirm & Execute Trade</span>
+                      </>
+                    )}
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={handleConfirmOrder}
+                    disabled={isExecuting}
+                    className="flex items-center gap-2 px-4 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition-colors disabled:opacity-50"
+                  >
+                    {isExecuting ? (
+                      <>
+                        <Loader2 className="size-3.5 animate-spin" />
+                        <span>Booking Override...</span>
+                      </>
+                    ) : (
+                      <>
+                        <AlertTriangle className="size-3.5" />
+                        <span>Override & Book</span>
+                      </>
+                    )}
+                  </button>
                 )}
-
-                <button
-                  type="button"
-                  onClick={handleConfirmOrder}
-                  disabled={isExecuting}
-                  className="flex items-center gap-2 px-4 py-1.5 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-bold transition-colors disabled:opacity-50"
-                >
-                  {isExecuting ? (
-                    <>
-                      <Loader2 className="size-3.5 " />
-                      <span>Booking Trade...</span>
-                    </>
-                  ) : (
-                    <>
-                      <ShieldCheck className="size-3.5" />
-                      <span>Confirm & Execute Trade</span>
-                    </>
-                  )}
-                </button>
               </>
             )}
 

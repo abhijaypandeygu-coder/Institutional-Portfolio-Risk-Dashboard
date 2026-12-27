@@ -2,9 +2,11 @@
   "name": "institutional-portfolio-risk-dashboard-frontend",
   "version": "1.0.0",
   "private": true,
+  "type": "module",
   "description": "Institutional Portfolio Risk Dashboard - Visualization Layer (M13)",
   "scripts": {
-    "build": "tsc",
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
     "test": "tsc --noEmit",
     "test:e2e": "playwright test",
     "test:e2e:smoke": "playwright test --grep @smoke"

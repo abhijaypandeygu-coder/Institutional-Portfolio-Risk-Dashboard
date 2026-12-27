@@ -2,7 +2,8 @@
 FastAPI router for M11.09 Pre-trade Risk Checks.
 """
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.app.core.database import get_db
@@ -55,6 +56,20 @@ async def validate_order(payload: ProposedOrderInput, db: AsyncSession = Depends
 
 @router.post("/orders/evaluate", response_model=PretradeDecisionResponse)
 async def evaluate_order(payload: ProposedOrderInput, db: AsyncSession = Depends(get_db)):
+    from backend.app.modules.portfolio_management.portfolio_creation.models import Portfolio
+    from backend.app.modules.portfolio_management.position_management.models import PositionBook
+
+    pf_res = await db.execute(select(Portfolio.portfolio_id).where(Portfolio.portfolio_id == payload.portfolio_id))
+    if pf_res.scalar_one_or_none() is None:
+        book_res = await db.execute(
+            select(PositionBook.position_id).where(PositionBook.portfolio_id == payload.portfolio_id).limit(1)
+        )
+        if book_res.scalar_one_or_none() is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=f"Portfolio '{payload.portfolio_id}' not found.",
+            )
+
     svc = PretradeRiskService(db)
     return await svc.evaluate_proposed_order(payload)
 

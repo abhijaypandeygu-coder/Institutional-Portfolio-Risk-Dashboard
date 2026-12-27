@@ -86,9 +86,11 @@ export const StressTestingDashboardPage: React.FC<StressTestingDashboardPageProp
   const [isSimulatingPV, setIsSimulatingPV] = useState<boolean>(false);
   const [showPvConfig, setShowPvConfig] = useState<boolean>(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [emptyRunNotice, setEmptyRunNotice] = useState<string | null>(null);
 
   // 1. Fetch scenario library
   useEffect(() => {
+    if (!selectedPortfolioId) return;
     fetchScenarios();
   }, [selectedPortfolioId, selectedCategory]);
 
@@ -97,17 +99,26 @@ export const StressTestingDashboardPage: React.FC<StressTestingDashboardPageProp
     try {
       const catParam = selectedCategory !== 'ALL' ? `&category=${selectedCategory}` : '';
       const res = await fetch(
-        `/api/v1/dashboard/stress/scenarios?portfolio_id=${selectedPortfolioId}${catParam}`
+        `/api/v1/dashboard/stress/scenarios?portfolio_id=${encodeURIComponent(selectedPortfolioId)}${catParam}`
       );
       if (res.ok) {
         const data: ScenarioMetadataItem[] = await res.json();
         setScenarios(data);
-        if (data.length > 0 && !selectedScenarioId) {
-          handleSelectScenario(data[0]);
+        if (data.length > 0) {
+          const matching = data.find((s) => s.scenario_id === selectedScenarioId) || data[0];
+          handleSelectScenario(matching);
+        } else {
+          setSelectedScenarioId(null);
+          setSelectedCalculationId(null);
+          setScenarioResult(null);
+          setAttribution(null);
+          setMcDistribution(null);
+          setEmptyRunNotice(null);
         }
       }
     } catch (err) {
       console.error('Failed to load scenarios', err);
+      setErrorMsg('Failed to load scenario library from backend.');
     } finally {
       setLoadingScenarios(false);
     }
@@ -115,24 +126,54 @@ export const StressTestingDashboardPage: React.FC<StressTestingDashboardPageProp
 
   const handleSelectScenario = async (scen: ScenarioMetadataItem) => {
     setSelectedScenarioId(scen.scenario_id);
-    const calcId = scen.latest_calculation_id || scen.scenario_id;
+    const calcId = scen.latest_calculation_id ?? null;
     setSelectedCalculationId(calcId);
 
     setLoadingDetail(true);
     setErrorMsg(null);
 
+    if (!calcId) {
+      setScenarioResult(null);
+      setAttribution(null);
+      setMcDistribution(null);
+      setEmptyRunNotice(
+        `Scenario "${scen.scenario_name}" has not been calculated yet for portfolio ${selectedPortfolioId}. Run a simulation or select a calculated scenario to inspect results.`
+      );
+      try {
+        const annoResp = await fetch(
+          `/api/v1/dashboard/stress/annotations?scenario_id=${encodeURIComponent(scen.scenario_id)}`
+        );
+        if (annoResp.ok) {
+          const annoData: StressAnnotationResponse[] = await annoResp.json();
+          setAnnotations(annoData);
+        } else {
+          setAnnotations([]);
+        }
+      } catch (err) {
+        console.error('Error fetching scenario annotations', err);
+        setAnnotations([]);
+      } finally {
+        setLoadingDetail(false);
+      }
+      return;
+    }
+
+    setEmptyRunNotice(null);
+
     try {
       // 1. Fetch Scenario Result
-      const resPromise = fetch(`/api/v1/dashboard/stress/results/${calcId}`);
+      const resPromise = fetch(`/api/v1/dashboard/stress/results/${encodeURIComponent(calcId)}`);
       // 2. Fetch Loss Attribution
-      const attrPromise = fetch(`/api/v1/dashboard/stress/attribution/${calcId}`);
+      const attrPromise = fetch(`/api/v1/dashboard/stress/attribution/${encodeURIComponent(calcId)}`);
       // 3. Fetch Monte Carlo if category is MONTE_CARLO
       const mcPromise =
         scen.category === 'MONTE_CARLO'
-          ? fetch(`/api/v1/dashboard/stress/results/${calcId}/distribution`)
+          ? fetch(`/api/v1/dashboard/stress/results/${encodeURIComponent(calcId)}/distribution`)
           : Promise.resolve(null);
       // 4. Fetch Annotations
-      const annoPromise = fetch(`/api/v1/dashboard/stress/annotations?scenario_id=${scen.scenario_id}`);
+      const annoPromise = fetch(
+        `/api/v1/dashboard/stress/annotations?scenario_id=${encodeURIComponent(scen.scenario_id)}`
+      );
 
       const [resResp, attrResp, mcResp, annoResp] = await Promise.all([
         resPromise,
@@ -144,17 +185,28 @@ export const StressTestingDashboardPage: React.FC<StressTestingDashboardPageProp
       if (resResp && resResp.ok) {
         const resData: ScenarioDetailResultResponse = await resResp.json();
         setScenarioResult(resData);
+      } else {
+        setScenarioResult(null);
+        if (resResp?.status === 404) {
+          setEmptyRunNotice(
+            `No stress test result was found for "${scen.scenario_name}" (${calcId}) on portfolio ${selectedPortfolioId}.`
+          );
+        } else {
+          setErrorMsg(`Failed to load scenario results (HTTP ${resResp?.status ?? 'unknown'}).`);
+        }
       }
 
       if (attrResp && attrResp.ok) {
         const attrData: StressAttributionResponse = await attrResp.json();
         setAttribution(attrData);
+      } else {
+        setAttribution(null);
       }
 
       if (mcResp && mcResp.ok) {
         const mcData: MonteCarloDistributionResponse = await mcResp.json();
         setMcDistribution(mcData);
-      } else if (scen.category !== 'MONTE_CARLO') {
+      } else {
         setMcDistribution(null);
       }
 
@@ -164,6 +216,9 @@ export const StressTestingDashboardPage: React.FC<StressTestingDashboardPageProp
       }
     } catch (err: any) {
       console.error('Error fetching scenario details', err);
+      setScenarioResult(null);
+      setAttribution(null);
+      setMcDistribution(null);
       setErrorMsg('Failed to fetch authoritative scenario details from backend.');
     } finally {
       setLoadingDetail(false);
@@ -172,15 +227,18 @@ export const StressTestingDashboardPage: React.FC<StressTestingDashboardPageProp
 
   // Run multi-scenario comparison
   const handleRunComparison = async () => {
-    // Collect up to 5 calculation IDs or fallback to scenario IDs
     const calcIds = scenarios
-      .map((s) => s.latest_calculation_id || s.scenario_id)
+      .map((s) => s.latest_calculation_id)
       .filter((id): id is string => Boolean(id))
       .slice(0, 5);
 
-    if (calcIds.length === 0) return;
+    if (calcIds.length === 0) {
+      setErrorMsg('No calculated scenarios are available to compare for this portfolio.');
+      return;
+    }
 
     setLoadingDetail(true);
+    setErrorMsg(null);
     try {
       const res = await fetch(`/api/v1/dashboard/stress/compare?portfolio_id=${encodeURIComponent(selectedPortfolioId)}`, {
         method: 'POST',
@@ -193,9 +251,14 @@ export const StressTestingDashboardPage: React.FC<StressTestingDashboardPageProp
         const compData: ScenarioComparisonResponse = await res.json();
         setComparison(compData);
         setActiveTab('COMPARISON');
+      } else {
+        const errJson = await res.json().catch(() => null);
+        const detail = typeof errJson?.detail === 'string' ? errJson.detail : res.statusText;
+        setErrorMsg(`Scenario comparison failed (HTTP ${res.status}): ${detail}`);
       }
     } catch (err) {
       console.error('Error comparing scenarios', err);
+      setErrorMsg('Failed to compare scenarios. Please try again.');
     } finally {
       setLoadingDetail(false);
     }
@@ -205,11 +268,15 @@ export const StressTestingDashboardPage: React.FC<StressTestingDashboardPageProp
   const handleRunVisualizerSimulation = async (config: any) => {
     setIsSimulatingPV(true);
     setErrorMsg(null);
+    setEmptyRunNotice(null);
     try {
       const res = await fetch('/api/v1/dashboard/stress/simulation/run-visualizer', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(config),
+        body: JSON.stringify({
+          ...config,
+          ...(selectedPortfolioId ? { portfolio_id: selectedPortfolioId } : {}),
+        }),
       });
       if (res.ok) {
         const data: MonteCarloDistributionResponse = await res.json();
@@ -315,6 +382,7 @@ export const StressTestingDashboardPage: React.FC<StressTestingDashboardPageProp
             {['ALL', 'HISTORICAL', 'MONTE_CARLO', 'CRASH', 'SECTOR'].map((cat) => (
               <button
                 key={cat}
+                type="button"
                 onClick={() => setSelectedCategory(cat)}
                 className={`px-2.5 py-1 rounded text-xs transition ${
                   selectedCategory === cat
@@ -373,6 +441,7 @@ export const StressTestingDashboardPage: React.FC<StressTestingDashboardPageProp
       {/* Navigation Tabs */}
       <div className="flex max-w-full gap-5 overflow-x-auto border-b border-line text-sm">
         <button
+          type="button"
           onClick={() => setActiveTab('RESULTS')}
           className={`pb-3 font-semibold transition border-b-2 ${
             activeTab === 'RESULTS'
@@ -384,6 +453,7 @@ export const StressTestingDashboardPage: React.FC<StressTestingDashboardPageProp
         </button>
 
         <button
+          type="button"
           onClick={() => setActiveTab('DISTRIBUTION')}
           className={`pb-3 font-semibold transition border-b-2 flex items-center gap-1.5 ${
             activeTab === 'DISTRIBUTION'
@@ -396,6 +466,7 @@ export const StressTestingDashboardPage: React.FC<StressTestingDashboardPageProp
         </button>
 
         <button
+          type="button"
           onClick={() => setActiveTab('ATTRIBUTION')}
           className={`pb-3 font-semibold transition border-b-2 ${
             activeTab === 'ATTRIBUTION'
@@ -408,6 +479,7 @@ export const StressTestingDashboardPage: React.FC<StressTestingDashboardPageProp
 
         {comparison && (
           <button
+            type="button"
             onClick={() => setActiveTab('COMPARISON')}
             className={`pb-3 font-semibold transition border-b-2 ${
               activeTab === 'COMPARISON'
@@ -421,8 +493,14 @@ export const StressTestingDashboardPage: React.FC<StressTestingDashboardPageProp
       </div>
 
       {errorMsg && (
-        <div className="bg-negative-soft/30 border border-negative/20 p-4 rounded-lg text-negative text-xs">
+        <div role="alert" className="bg-negative-soft/30 border border-negative/20 p-4 rounded-lg text-negative text-xs">
           {errorMsg}
+        </div>
+      )}
+
+      {emptyRunNotice && !errorMsg && (
+        <div role="status" className="bg-subtle/60 border border-line p-4 rounded-lg text-secondary text-xs">
+          {emptyRunNotice}
         </div>
       )}
 
@@ -431,6 +509,7 @@ export const StressTestingDashboardPage: React.FC<StressTestingDashboardPageProp
         <ScenarioResultsPanel
           data={scenarioResult}
           loading={loadingDetail}
+          emptyMessage={emptyRunNotice || undefined}
           onRefresh={() => {
             const currentScen = scenarios.find((s) => s.scenario_id === selectedScenarioId);
             if (currentScen) handleSelectScenario(currentScen);
@@ -442,8 +521,10 @@ export const StressTestingDashboardPage: React.FC<StressTestingDashboardPageProp
         <div className="space-y-6">
           {/* Portfolio Visualizer Configuration Form Collapsible */}
           <div className="bg-surface border border-line rounded-lg overflow-hidden">
-            <div
-              className="px-6 py-4 flex items-center justify-between cursor-pointer bg-surface hover:bg-subtle border-b border-line transition"
+            <button
+              type="button"
+              aria-expanded={showPvConfig}
+              className="w-full text-left px-6 py-4 flex items-center justify-between cursor-pointer bg-surface hover:bg-subtle border-b border-line transition"
               onClick={() => setShowPvConfig(!showPvConfig)}
             >
               <div className="flex flex-wrap items-center gap-2.5">
@@ -458,7 +539,7 @@ export const StressTestingDashboardPage: React.FC<StressTestingDashboardPageProp
               <span className="text-xs text-muted font-sans">
                 {showPvConfig ? 'Hide Settings ▲' : 'Show Settings ▼'}
               </span>
-            </div>
+            </button>
 
             {showPvConfig && (
               <div className="p-4 sm:p-6 bg-canvas/40">
@@ -551,6 +632,7 @@ export const StressTestingDashboardPage: React.FC<StressTestingDashboardPageProp
             className="min-w-0 min-w-0 flex-1 bg-canvas border border-line rounded px-3 py-1.5 text-xs text-secondary focus:outline-none focus:border-blue-500"
           />
           <button
+            type="button"
             onClick={handleAddAnnotation}
             className="px-4 py-1.5 text-xs font-semibold bg-subtle hover:bg-hover text-secondary rounded border border-line-strong transition"
           >

@@ -50,9 +50,34 @@ async def get_configuration(
     portfolio_id: str,
     db: AsyncSession = Depends(get_db),
 ):
+    from sqlalchemy import select, and_, desc
+    from backend.app.modules.reporting_attribution_audit.risk_attribution.models.risk_attribution_models import (
+        RiskAttributionReportConfiguration,
+    )
+    from backend.app.modules.portfolio_management.portfolio_creation.models import Portfolio
+
+    stmt = (
+        select(RiskAttributionReportConfiguration)
+        .where(
+            and_(
+                RiskAttributionReportConfiguration.portfolio_id == portfolio_id,
+                RiskAttributionReportConfiguration.is_active == True,
+            )
+        )
+        .order_by(desc(RiskAttributionReportConfiguration.configuration_version))
+        .limit(1)
+    )
+    res = await db.execute(stmt)
+    config = res.scalar_one_or_none()
+    if config:
+        return config
+
+    pf_res = await db.execute(select(Portfolio.portfolio_id).where(Portfolio.portfolio_id == portfolio_id))
+    if pf_res.scalar_one_or_none() is None:
+        raise HTTPException(status_code=404, detail=f"Portfolio '{portfolio_id}' not found.")
+
     service = RiskAttributionReportService(db)
-    config = await service.get_or_create_configuration(portfolio_id)
-    return config
+    return await service.get_or_create_configuration(portfolio_id)
 
 
 @router.patch("/configurations/{configuration_id}", response_model=RiskAttributionConfigResponse)

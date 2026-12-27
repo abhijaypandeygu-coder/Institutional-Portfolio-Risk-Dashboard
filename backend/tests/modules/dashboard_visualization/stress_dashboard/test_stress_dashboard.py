@@ -527,12 +527,13 @@ async def test_stress_dashboard_persistence_and_api():
         assert resp.status_code == 200
         assert isinstance(resp.json(), list)
 
-        # Monte Carlo distribution
+        # Monte Carlo distribution returns 404 for non-MC / historical calculation_id
         resp = await ac.get(f"/api/v1/dashboard/stress/results/{calc_id}/distribution")
-        assert resp.status_code == 200
-        dist_data = resp.json()
-        assert "quantiles" in dist_data
-        assert "histogram_bins" in dist_data
+        assert resp.status_code == 404
+
+        # Unknown scenario definition returns 404
+        resp = await ac.get("/api/v1/dashboard/stress/scenarios/nonexistent_id_xyz")
+        assert resp.status_code == 404
 
         # Compare endpoint
         resp = await ac.post(

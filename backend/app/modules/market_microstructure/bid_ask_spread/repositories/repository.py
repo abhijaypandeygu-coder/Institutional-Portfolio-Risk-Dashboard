@@ -130,9 +130,15 @@ class SpreadRepository:
         self,
         observation_id: Optional[str] = None,
         source_quote_ref: Optional[str] = None,
+        instrument_id: Optional[str] = None,
         limit: int = 100,
     ) -> List[SpreadQualityResult]:
         stmt = select(SpreadQualityResult)
+        if instrument_id:
+            stmt = stmt.join(
+                SpreadObservation,
+                SpreadQualityResult.observation_id == SpreadObservation.observation_id,
+            ).where(SpreadObservation.instrument_id == instrument_id)
         if observation_id:
             stmt = stmt.where(SpreadQualityResult.observation_id == observation_id)
         if source_quote_ref:

@@ -42,7 +42,7 @@ function MiniChart({title,lines,unit='%'}:{title:string;lines:{name:string;color
 
  const min=Math.min(0,...values),max=Math.max(0,...values),span=max-min||1,start=Math.min(...times),end=Math.max(...times);
 
- return <section className="min-w-0 rounded-xl border border-line bg-surface p-4"><h4 className="text-sm font-semibold text-ink">{title}</h4>{values.length>1?<><svg role="img" aria-label={`${title}. ${lines.map(l=>`${l.name}: ${l.points.length} observations`).join('. ')}. Values are available in the analytics table.`} viewBox="0 0 500 150" className="mt-3 h-36 w-full" preserveAspectRatio="none"><line x1="4" x2="496" y1={130-(0-min)/span*115} y2={130-(0-min)/span*115} stroke="#e5e5ea"/>{lines.map(l=><polyline key={l.name} fill="none" stroke={l.color} strokeWidth="1.7" vectorEffect="non-scaling-stroke" points={l.points.map(p=>`${4+(p.time-start)/(end-start||1)*492},${130-(p.value-min)/span*115}`).join(' ')}/>)}</svg><div className="flex flex-wrap gap-3 text-xs text-muted">{lines.map(l=><span key={l.name}>{l.name}: {l.points.length?`${l.points[l.points.length-1].value.toFixed(2)}${unit}`:'Unavailable'}</span>)}</div></>:<p className="flex h-36 items-center text-xs text-muted">Insufficient regular observations for this calculation.</p>}</section>;
+ return <section className="min-w-0 rounded-xl border border-line bg-surface p-4"><h4 className="text-sm font-semibold text-ink">{title}</h4>{values.length>1?<><svg role="img" aria-label={`${title}. ${lines.map(l=>`${l.name}: ${l.points.length} observations`).join('. ')}. Values are available in the analytics table.`} viewBox="0 0 500 150" className="mt-3 h-36 w-full" preserveAspectRatio="none"><line x1="4" x2="496" y1={130-(0-min)/span*115} y2={130-(0-min)/span*115} stroke="#e5e5ea"/>{lines.map(l=><g key={l.name}><polyline fill="none" stroke={l.color} strokeWidth="1.7" vectorEffect="non-scaling-stroke" points={l.points.map(p=>`${4+(p.time-start)/(end-start||1)*492},${130-(p.value-min)/span*115}`).join(' ')}/>{l.points.length===1&&<circle cx={4+(l.points[0].time-start)/(end-start||1)*492} cy={130-(l.points[0].value-min)/span*115} r="3.5" fill={l.color}/>}</g>)}</svg><div className="flex flex-wrap gap-3 text-xs text-muted">{lines.map(l=><span key={l.name}>{l.name}: {l.points.length?`${l.points[l.points.length-1].value.toFixed(2)}${unit}`:'Unavailable'}</span>)}</div></>:<p className="flex h-36 items-center text-xs text-muted">Insufficient regular observations for this calculation.</p>}</section>;
 
 }
 
@@ -66,9 +66,9 @@ export function PerformanceChart({headline,portfolioId,overview,range,onRange}:{
 
  const [activeLine,setActiveLine]=useState<string|null>(null);
 
- const [selected,setSelected]=useState<number|null>(null),[event,setEvent]=useState<Event|null>(null),[zoom,setZoom]=useState<[number,number]|null>(null),[drag,setDrag]=useState<number|null>(null);
+ const [selected,setSelected]=useState<number|null>(null),[hovering,setHovering]=useState(false),[event,setEvent]=useState<Event|null>(null),[zoom,setZoom]=useState<[number,number]|null>(null),[drag,setDrag]=useState<number|null>(null);
 
- const [analyticsSource,setAnalyticsSource]=useState<'portfolio'|'benchmark'>('benchmark'),[rf,setRf]=useState(0);
+ const [analyticsSource,setAnalyticsSource]=useState<'portfolio'|'benchmark'>('benchmark'),[rf,setRf]=useState(0),[rfInput,setRfInput]=useState('0');
 
  const currency=overview?.portfolio.base_currency||'USD';
 
@@ -236,15 +236,21 @@ export function PerformanceChart({headline,portfolioId,overview,range,onRange}:{
 
  const displayB=mode==='nav'?indexed(benchmarkSeries):mode==='drawdown'?drawdown(bBase):mode==='excess'?[]:bIndex.map(p=>({...p,value:p.value-100}));
 
- const lines=[...((mode==='excess'||showPortfolio)?[{name:mode==='excess'?'Excess return':mode==='nav'?'Recorded portfolio NAV':method==='NAV'?'Unadjusted NAV':'Portfolio',color:'#18743b',points:displayP.filter(within)}]:[]),...(showBenchmark&&mode!=='excess'?[{name:benchmarkId,color:'#0066cc',points:displayB.filter(within)}]:[])];
+ const visibleP=displayP.filter(within),visibleB=displayB.filter(within);
+
+ const lines=[...((mode==='excess'||showPortfolio)?[{name:mode==='excess'?'Excess return':mode==='nav'?'Recorded portfolio NAV':method==='NAV'?'Unadjusted NAV':'Portfolio',color:'#18743b',points:visibleP}]:[]),...(showBenchmark&&mode!=='excess'?[{name:benchmarkId,color:'#0066cc',points:visibleB}]:[])];
 
  const all=lines.flatMap(l=>l.points),times=[...new Set(all.map(p=>p.time))].sort((a,b)=>a-b),start=times[0],end=times[times.length-1];
 
- const primaryValues=mode==='nav'?displayP.filter(within).map(p=>p.value):all.map(p=>p.value);
+ const hasLeftNavAxis=mode==='nav'&&showPortfolio&&visibleP.length>0;
+
+ const hasRightNavAxis=mode==='nav'&&showBenchmark&&visibleB.length>0;
+
+ const primaryValues=mode==='nav'?(hasLeftNavAxis?visibleP.map(p=>p.value):[]):all.map(p=>p.value);
 
  const {min,max,span}=axisDomain(primaryValues);
 
- const benchmarkAxis=axisDomain(displayB.filter(within).map(p=>p.value));
+ const benchmarkAxis=axisDomain(visibleB.map(p=>p.value));
 
  const benchmarkY=(v:number)=>252-(v-benchmarkAxis.min)/benchmarkAxis.span*205;
 
@@ -287,6 +293,7 @@ export function PerformanceChart({headline,portfolioId,overview,range,onRange}:{
  const visibleEvents=[...events,...flowEvents,...moveEvents].filter(e=>{const t=timestamp(e.occurrence_time),floor=zoom?start:Math.floor(start/86400000)*86400000,ceil=zoom?end:Math.floor(end/86400000)*86400000+86399999;return Number.isFinite(t)&&times.length>1&&t>=floor&&t<=ceil;});
 
  function setZoomBy(factor:number){
+  if(!times.length){if(factor>1){setZoom(null);setSelected(null);}return;}
   if(times.length<3&&factor<1)return;
   const full=[...displayP,...displayB].map(p=>p.time);
   if(!full.length)return;
@@ -294,7 +301,7 @@ export function PerformanceChart({headline,portfolioId,overview,range,onRange}:{
   if(factor>1){
     const mid=(start+end)/2,half=(end-start)/2*factor;
     const nextStart=Math.max(floor,mid-half),nextEnd=Math.min(ceil,mid+half);
-    if(nextStart<=floor&&nextEnd>=ceil){setZoom(null);setSelected(null);return;}
+    if(!Number.isFinite(nextStart)||!Number.isFinite(nextEnd)||(nextStart<=floor&&nextEnd>=ceil)){setZoom(null);setSelected(null);return;}
     setZoom([nextStart,nextEnd]);setSelected(null);return;
   }
   const anchor=selected!==null?selectedTime:(start+end)/2;
@@ -319,7 +326,9 @@ export function PerformanceChart({headline,portfolioId,overview,range,onRange}:{
 
   const quote=(v:unknown)=>{let s=String(v??'');if(typeof v==='string'&&/^[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';};
 
-  const rows=dates.map(t=>{const p=exact(pBase,t),b=exact(bBase,t);const pr=p&&pBase[0]?p.value/pBase[0].value-1:null,br=b&&bBase[0]?b.value/bBase[0].value-1:null;return [new Date(t).toISOString(),method,benchmarkId,currency,exact(rawPortfolio,t)?.value??p?.nav,pr,br,matched&&pr!==null&&br!==null?pr-br:null,exact(drawdown(pBase),t)?.value];});
+  const dd=drawdown(pBase);
+
+  const rows=dates.map(t=>{const p=exact(pBase,t),b=exact(bBase,t);const pr=p&&pBase[0]?p.value/pBase[0].value-1:null,br=b&&bBase[0]?b.value/bBase[0].value-1:null;const ddVal=exact(dd,t)?.value;return [new Date(t).toISOString(),method,benchmarkId,currency,exact(rawPortfolio,t)?.value??p?.nav,pr,br,matched&&pr!==null&&br!==null?pr-br:null,ddVal!==undefined?ddVal/100:null];});
 
   const url=URL.createObjectURL(new Blob([[header,...rows].map(r=>r.map(quote).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=`portfolio-performance-${portfolioId.replace(/[^a-z0-9_-]/gi,'_')}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 
@@ -345,7 +354,7 @@ export function PerformanceChart({headline,portfolioId,overview,range,onRange}:{
       <dt className="text-[11px] font-semibold text-muted" title={headline?.note || 'Current holdings value'}>{headline?.label || 'Current holdings value'}</dt>
       <dd className="mt-0.5 text-sm font-semibold tabular-nums text-ink">{headline?.display || overview?.total_nav?.value_display || 'Unavailable'}</dd>
     </div>
-    {metrics.map(([label,value,help])=><div key={label}><dt className="text-[11px] font-semibold text-muted" title={help}>{label}</dt><dd className={cn('mt-0.5 text-sm font-semibold tabular-nums',value===null?'text-muted':value<0?'text-negative':label.includes('volatility')?'text-ink':'text-positive')}>{pct(value)}</dd></div>)}
+    {metrics.map(([label,value,help])=><div key={label}><dt className="text-[11px] font-semibold text-muted" title={help}>{label}</dt><dd className={cn('mt-0.5 text-sm font-semibold tabular-nums',value===null?'text-muted':value===0||label.includes('volatility')?'text-ink':value<0?'text-negative':'text-positive')}>{pct(value,!label.includes('volatility'))}</dd></div>)}
   </dl>
 
   <div className="mt-4 flex flex-wrap items-end gap-3">
@@ -374,13 +383,13 @@ export function PerformanceChart({headline,portfolioId,overview,range,onRange}:{
 
   <div className="mt-3 flex flex-wrap gap-2"><button type="button" aria-label="Zoom in chart" className={button} onClick={()=>setZoomBy(.6)} disabled={times.length<3}><ZoomIn className="size-3.5"/>Zoom in</button><button type="button" aria-label="Zoom out chart" className={button} onClick={()=>setZoomBy(1.7)} disabled={!zoom}><ZoomOut className="size-3.5"/>Zoom out</button><button type="button" className={button} onClick={()=>{setZoom(null);setSelected(null);}} disabled={!zoom}><RotateCcw className="size-3.5"/>Reset zoom</button></div>
 
-  {mode==='nav'&&<div className="mt-3 flex justify-between gap-3 text-xs"><span className="text-positive">Portfolio NAV · {currency}</span><span className="text-brand">{benchmarkId} index · start 100</span></div>}
+  {mode==='nav'&&(hasLeftNavAxis||hasRightNavAxis)&&<div className="mt-3 flex justify-between gap-3 text-xs"><span className="text-positive">{hasLeftNavAxis?`Portfolio NAV · ${currency}`:''}</span><span className="text-brand">{hasRightNavAxis?`${benchmarkId} index · start 100`:''}</span></div>}
 
-  {all.length?<><div className="relative mt-3 h-64 sm:h-80"><svg role="img" aria-label={`${mode} chart. ${lines.map(l=>`${l.name}: ${l.points.length} observations`).join('. ')}. Use the observation slider or recorded data table for exact values. Drag horizontally to zoom.`} viewBox="0 0 860 300" preserveAspectRatio="none" className="h-full w-full touch-pan-y" onPointerDown={e=>{if(e.pointerType==='touch')return;setDrag(e.clientX);e.currentTarget.setPointerCapture(e.pointerId);}} onPointerMove={e=>{const box=e.currentTarget.getBoundingClientRect();let closest:{time:number;name:string;distance:number}|null=null;for(const line of lines){for(const point of line.points){const dx=x(point.time)/860*box.width-(e.clientX-box.left),dy=lineY(line,point.value)/300*box.height-(e.clientY-box.top);const distance=dx*dx+dy*dy;if(!closest||distance<closest.distance)closest={time:point.time,name:line.name,distance};}}if(closest){setSelected(times.indexOf(closest.time));setActiveLine(closest.name);}}} onPointerUp={e=>{if(drag!==null&&Math.abs(e.clientX-drag)>15&&times.length>2){const box=e.currentTarget.getBoundingClientRect();const time=(client:number)=>start+Math.max(0,Math.min(1,((client-box.left)/box.width*860-52)/720))*(end-start);setZoom([Math.min(time(drag),time(e.clientX)),Math.max(time(drag),time(e.clientX))]);setSelected(null);}setDrag(null);if(e.currentTarget.hasPointerCapture(e.pointerId))e.currentTarget.releasePointerCapture(e.pointerId);}} onPointerCancel={()=>setDrag(null)}>
+  {all.length?<><div className="relative mt-3 h-64 sm:h-80"><svg role="img" aria-label={`${mode} chart. ${lines.map(l=>`${l.name}: ${l.points.length} observations`).join('. ')}. Use the observation slider or recorded data table for exact values. Drag horizontally to zoom.`} viewBox="0 0 860 300" preserveAspectRatio="xMidYMid meet" className="h-full w-full touch-pan-y" onPointerDown={e=>{if(e.pointerType==='touch')return;setDrag(e.clientX);e.currentTarget.setPointerCapture(e.pointerId);}} onPointerMove={e=>{const box=e.currentTarget.getBoundingClientRect();let closest:{time:number;name:string;distance:number}|null=null;for(const line of lines){for(const point of line.points){const dx=x(point.time)/860*box.width-(e.clientX-box.left),dy=lineY(line,point.value)/300*box.height-(e.clientY-box.top);const distance=dx*dx+dy*dy;if(!closest||distance<closest.distance)closest={time:point.time,name:line.name,distance};}}if(closest){setHovering(true);setSelected(times.indexOf(closest.time));setActiveLine(closest.name);}}} onPointerLeave={()=>{setHovering(false);setDrag(null);}} onPointerUp={e=>{if(drag!==null&&Math.abs(e.clientX-drag)>15&&times.length>2){const box=e.currentTarget.getBoundingClientRect();const toSvgX=(client:number)=>((client-box.left)/box.width)*860;const x0=Math.max(52,Math.min(772,Math.min(toSvgX(drag),toSvgX(e.clientX))));const x1=Math.max(52,Math.min(772,Math.max(toSvgX(drag),toSvgX(e.clientX))));if(x1-x0>8){const z0=start+((x0-52)/720)*(end-start),z1=start+((x1-52)/720)*(end-start);if(times.filter(t=>t>=z0&&t<=z1).length>=2){setZoom([z0,z1]);setSelected(null);}}}setDrag(null);if(e.currentTarget.hasPointerCapture(e.pointerId))e.currentTarget.releasePointerCapture(e.pointerId);}} onPointerCancel={()=>{setDrag(null);setHovering(false);}}>
 
-    {[0,1,2,3].map(i=><g key={i}><line x1="52" x2="772" y1={47+i*205/3} y2={47+i*205/3} stroke="#e5e5ea"/><text x="44" y={51+i*205/3} textAnchor="end" fill="#6e6e73" fontSize="11">{mode==='nav'?new Intl.NumberFormat('en',{notation:'compact'}).format(max-i*span/3):`${(max-i*span/3).toFixed(1)}%`}</text></g>)}
+    {[0,1,2,3].map(i=><g key={i}><line x1="52" x2="772" y1={47+i*205/3} y2={47+i*205/3} stroke="#e5e5ea"/>{(mode!=='nav'||hasLeftNavAxis)&&<text x="44" y={51+i*205/3} textAnchor="end" fill="#6e6e73" fontSize="11">{mode==='nav'?new Intl.NumberFormat('en',{notation:'compact'}).format(max-i*span/3):`${(max-i*span/3).toFixed(1)}%`}</text>}</g>)}
 
-    {mode==='nav'&&showBenchmark&&displayB.length>0&&[0,1,2,3].map(i=><text key={`benchmark-axis-${i}`} x="784" y={51+i*205/3} fill="#0066cc" fontSize="11">{(benchmarkAxis.max-i*benchmarkAxis.span/3).toFixed(1)}</text>)}
+    {hasRightNavAxis&&[0,1,2,3].map(i=><text key={`benchmark-axis-${i}`} x="784" y={51+i*205/3} fill="#0066cc" fontSize="11">{(benchmarkAxis.max-i*benchmarkAxis.span/3).toFixed(1)}</text>)}
 
     {lines.map(l=><g key={l.name}><polyline fill="none" stroke={l.color} strokeWidth="2" vectorEffect="non-scaling-stroke" strokeLinejoin="round" points={l.points.map(p=>`${x(p.time)},${lineY(l,p.value)}`).join(' ')}/>{l.points.length===1&&<circle cx={x(l.points[0].time)} cy={lineY(l,l.points[0].value)} r="4" fill={l.color}/>}</g>)}
 
@@ -390,7 +399,7 @@ export function PerformanceChart({headline,portfolioId,overview,range,onRange}:{
 
    </svg>
 
-   {focusedPoint&&<div role="tooltip" aria-label="Selected graph point" className="pointer-events-none absolute z-10 w-44 rounded-xl border border-line bg-surface px-3 py-2 shadow-md" style={{width:'min(11rem, calc(100% - 16px))',left:`clamp(8px, calc(${x(focusedPoint.point.time)/860*100}% ${x(focusedPoint.point.time)>430?'- min(11rem, calc(100% - 16px)) - 12px':'+ 12px'}), calc(100% - min(11rem, calc(100% - 16px)) - 8px))`,top:`clamp(110px, ${lineY(focusedPoint.line,focusedPoint.point.value)/300*100}%, calc(100% - 110px))`,transform:'translateY(-50%)'}}>
+   {hovering&&focusedPoint&&<div role="tooltip" aria-label="Selected graph point" className="pointer-events-none absolute z-10 w-44 rounded-xl border border-line bg-surface px-3 py-2 shadow-md" style={{width:'min(11rem, calc(100% - 16px))',left:`clamp(8px, calc(${x(focusedPoint.point.time)/860*100}% ${x(focusedPoint.point.time)>430?'- min(11rem, calc(100% - 16px)) - 12px':'+ 12px'}), calc(100% - min(11rem, calc(100% - 16px)) - 8px))`,top:`clamp(110px, ${lineY(focusedPoint.line,focusedPoint.point.value)/300*100}%, calc(100% - 110px))`,transform:'translateY(-50%)'}}>
 
     <p className="text-xs text-muted">{formatDate(focusedPoint.point.time)}{range==='1D'?` · ${new Date(focusedPoint.point.time).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'UTC'})} UTC`:''}</p>
 
@@ -424,15 +433,15 @@ export function PerformanceChart({headline,portfolioId,overview,range,onRange}:{
 
   <p className="mt-3 text-xs leading-relaxed text-muted">Benchmark: {benchmarkId} · {benchmark?.return_treatment==='price_index'?'Price index; dividends excluded.':'Provider-adjusted close proxy; corporate actions use provider adjustments.'} Normalization uses the first available observation, not the final NAV. {range==='1D'?'Intraday observations are not annualized.':'Periods under one year are not annualized.'} Dates are aligned in UTC; no missing values are filled. Zoom changes the plotted window; summary metrics retain the full selected period.</p>
 
-  <details className="mt-5 border-t border-line pt-4"><summary className="text-sm font-medium text-secondary">Events &amp; cash flows ({visibleEvents.length})</summary><p className="mt-2 text-xs text-muted">Recorded deposits, withdrawals, trades, alerts, breaches and market events appear when supplied by the portfolio event ledger. Observed period moves of at least 5% are marked separately. No external market news is invented.</p><div className="mt-3 flex flex-wrap gap-2">{visibleEvents.map(e=><button type="button" key={e.event_id} className={button} onClick={()=>setEvent(e)}>{formatDate(timestamp(e.occurrence_time))} · {e.event_title}</button>)}</div>{!visibleEvents.length&&<p className="mt-3 text-xs text-muted">No recorded events in the visible chart window.</p>}</details>
+  <details className="mt-5 border-t border-line pt-4"><summary className="text-sm font-medium text-secondary">Events &amp; cash flows ({visibleEvents.length})</summary><p className="mt-2 text-xs text-muted">Recorded deposits, withdrawals, trades, alerts, breaches and market events appear when supplied by the portfolio event ledger. Observed period moves of at least 5% are marked separately. No external market news is invented.</p><div className="mt-3 flex flex-wrap gap-2">{visibleEvents.map(e=><button type="button" key={e.event_id} className={button} onClick={()=>setEvent(e)}>{formatDate(timestamp(e.occurrence_time))} · {e.event_title}</button>)}</div>{!visibleEvents.length&&<p className="mt-3 text-xs text-muted">{busy?'Loading portfolio events…':errors.some(e=>e.toLowerCase().includes('event'))?'Portfolio event records could not be loaded.':times.length<=1?'At least two chart observations are needed to align events to the visible chart window.':'No recorded events in the visible chart window.'}</p>}</details>
 
   <details className="mt-5 border-t border-line pt-4"><summary className="text-sm font-medium text-secondary">Advanced performance analytics</summary>
 
-   <div className="mt-4 flex flex-wrap items-end gap-3"><label className="text-xs text-muted">Analytical series<select aria-label="Analytical series" className={cn(field,'mt-1 block')} value={analyticsSource} onChange={e=>setAnalyticsSource(e.target.value as typeof analyticsSource)}><option value="portfolio">Portfolio · {method}</option><option value="benchmark">Benchmark · {benchmarkId}</option></select></label><label className="text-xs text-muted">Annual risk-free rate (%)<input type="number" min="-10" max="50" step="0.1" className={cn(field,'mt-1 block w-28')} value={rf*100} onChange={e=>{const n=Number(e.target.value);if(Number.isFinite(n)&&n>=-10&&n<=50)setRf(n/100);}}/></label></div>
+   <div className="mt-4 flex flex-wrap items-end gap-3"><label className="text-xs text-muted">Analytical series<select aria-label="Analytical series" className={cn(field,'mt-1 block')} value={analyticsSource} onChange={e=>setAnalyticsSource(e.target.value as typeof analyticsSource)}><option value="portfolio">Portfolio · {method}</option><option value="benchmark">Benchmark · {benchmarkId}</option></select></label><label className="text-xs text-muted">Annual risk-free rate (%)<input type="number" min="-10" max="50" step="0.1" className={cn(field,'mt-1 block w-28')} value={rfInput} onChange={e=>{const raw=e.target.value;setRfInput(raw);if(raw.trim()===''||raw==='-'||raw==='.'||raw==='-.')return;const n=Number(raw);if(Number.isFinite(n)&&n>=-10&&n<=50)setRf(n/100);}}/></label></div>
 
-   <p className="mt-3 text-xs text-muted">Analytics below describe the selected {analyticsSource} series, not both. Rolling windows count observed periods. The risk-free rate is a user assumption, not a live rate. Irregular or short series do not produce annualized risk statistics.</p>
+   <p className="mt-3 text-xs text-muted">Sharpe, Sortino, drawdown, monthly returns, and rolling charts below describe the selected {analyticsSource} series. Portfolio beta and Information ratio always measure the portfolio relative to {benchmarkId}. Rolling windows count observed periods. The risk-free rate is a user assumption, not a live rate. Irregular or short series do not produce annualized risk statistics.</p>
 
-   <dl className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">{[['Sharpe ratio',statistics(source,frequency,rf).sharpe],['Sortino ratio',statistics(source,frequency,rf).sortino],['Portfolio beta',matched?comparison.beta:null],['Information ratio',matched?comparison.information:null]].map(([label,value])=><div key={String(label)}><dt className="text-xs text-muted">{label}</dt><dd className="mt-1 text-base font-semibold tabular-nums text-ink">{typeof value==='number'&&Number.isFinite(value)?value.toFixed(2):'Unavailable'}</dd></div>)}</dl>
+   <dl className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">{[['Sharpe ratio',statistics(source,frequency,rf).sharpe],['Sortino ratio',statistics(source,frequency,rf).sortino],['Portfolio beta (vs benchmark)',matched?comparison.beta:null],['Information ratio (vs benchmark)',matched?comparison.information:null]].map(([label,value])=><div key={String(label)}><dt className="text-xs text-muted">{label}</dt><dd className="mt-1 text-base font-semibold tabular-nums text-ink">{typeof value==='number'&&Number.isFinite(value)?value.toFixed(2):'Unavailable'}</dd></div>)}</dl>
 
    <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2"><MiniChart title={`${analyticsSource==='portfolio'?'Portfolio':benchmarkId} drawdown`} lines={[{name:'Drawdown',color:'#b4232c',points:draw}]} /><MiniChart title="Rolling annualized volatility" lines={vols}/>
 
@@ -440,9 +449,9 @@ export function PerformanceChart({headline,portfolioId,overview,range,onRange}:{
 
    <p className="mt-4 text-xs text-muted">Maximum drawdown: {source.length>1?pct(recover.worst):'Unavailable'} · Longest observed drawdown: {source.length>1?`${Math.round(recover.maxDays)} calendar days`:'Unavailable'} · {recover.episodes.filter(e=>e.end===null).length?'Recovery still open at the last observation.':'No unrecovered drawdown recorded.'}</p>
 
-   <details className="mt-4"><summary className="text-xs text-secondary">Drawdown recovery periods</summary><div className="mt-2 max-h-48 overflow-auto"><table className="w-full text-left text-xs"><thead><tr><th>Previous peak UTC</th><th>Recovery UTC</th><th>Calendar days</th></tr></thead><tbody>{recover.episodes.map((episode,i)=><tr key={i} className="border-t border-line"><td className="py-2">{formatDate(episode.start)}</td><td>{episode.end===null?'Not recovered at last observation':formatDate(episode.end)}</td><td>{Math.round(episode.days)}</td></tr>)}</tbody></table></div></details>
+   <details className="mt-4"><summary className="text-xs text-secondary">Drawdown recovery periods</summary>{recover.episodes.length?<div className="mt-2 max-h-48 overflow-auto"><table className="w-full text-left text-xs"><thead><tr><th>Previous peak UTC</th><th>Recovery UTC</th><th>Calendar days</th></tr></thead><tbody>{recover.episodes.map((episode,i)=><tr key={i} className="border-t border-line"><td className="py-2">{formatDate(episode.start)}</td><td>{episode.end===null?'Not recovered at last observation':formatDate(episode.end)}</td><td>{Math.round(episode.days)}</td></tr>)}</tbody></table></div>:<p className="mt-2 text-xs text-muted">No drawdown recovery episodes recorded for the selected series.</p>}</details>
 
-   <details className="mt-4"><summary className="text-xs text-secondary">View analytical observations</summary><div className="mt-2 max-h-64 overflow-auto"><table className="w-full text-left text-xs tabular-nums"><thead><tr><th>Date UTC</th><th>Index</th><th>Drawdown %</th><th>30-period vol %</th><th>60-period vol %</th><th>90-period vol %</th><th>63-period Sharpe</th></tr></thead><tbody>{source.map((p,i)=><tr key={p.time} className="border-t border-line"><td className="py-2">{formatDate(p.time)}</td><td>{p.value.toFixed(4)}</td><td>{draw[i]?.value.toFixed(2)}</td>{vols.map(v=><td key={v.name}>{exact(v.points,p.time)?.value.toFixed(2)??'Unavailable'}</td>)}<td>{exact(sharpe,p.time)?.value.toFixed(2)??'Unavailable'}</td></tr>)}</tbody></table></div></details>
+   <details className="mt-4"><summary className="text-xs text-secondary">View analytical observations</summary>{source.length?<div className="mt-2 max-h-64 overflow-auto"><table className="w-full text-left text-xs tabular-nums"><thead><tr><th>Date UTC</th><th>Index</th><th>Drawdown %</th><th>30-period vol %</th><th>60-period vol %</th><th>90-period vol %</th><th>63-period Sharpe</th></tr></thead><tbody>{source.map((p,i)=><tr key={p.time} className="border-t border-line"><td className="py-2">{formatDate(p.time)}</td><td>{p.value.toFixed(4)}</td><td>{draw[i]?.value.toFixed(2)}</td>{vols.map(v=><td key={v.name}>{exact(v.points,p.time)?.value.toFixed(2)??'Unavailable'}</td>)}<td>{exact(sharpe,p.time)?.value.toFixed(2)??'Unavailable'}</td></tr>)}</tbody></table></div>:<p className="mt-2 text-xs text-muted">No analytical observations available for the selected series.</p>}</details>
 
   </details>
 

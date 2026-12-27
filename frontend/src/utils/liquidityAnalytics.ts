@@ -28,8 +28,12 @@ export function imbalanceLabel(value: number | null) {
   return `Ask-leaning (${pct}%)`;
 }
 
-export function simulated(source?: { source_kind?: string | null; venue?: string | null } | null) {
-  return !!source && (/SIMULATED|ESTIMATED/.test(source.source_kind || '') || /SIMULATED|LIVE_FEED/.test(source.venue || ''));
+export function simulated(source?: { source_kind?: string | null; venue?: string | null; quality_status?: string | null } | null) {
+  return !!source && (
+    /SIMULATED|ESTIMATED/.test(source.source_kind || '') ||
+    /SIMULATED|ESTIMATED/.test(source.quality_status || '') ||
+    /SIMULATED|LIVE_FEED/.test(source.venue || '')
+  );
 }
 
 export function sourceAge(timestamp: string | null | undefined, now = Date.now()) {

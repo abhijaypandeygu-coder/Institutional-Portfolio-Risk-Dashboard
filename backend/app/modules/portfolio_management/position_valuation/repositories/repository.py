@@ -115,10 +115,14 @@ class ValuationRepository:
         result = await self.session.execute(stmt)
         return result.scalars().first()
 
-    async def list_portfolio_snapshots(self, portfolio_id: str) -> List[PortfolioValuationSnapshot]:
+    async def list_portfolio_snapshots(
+        self, portfolio_id: str, limit: Optional[int] = None
+    ) -> List[PortfolioValuationSnapshot]:
         stmt = select(PortfolioValuationSnapshot).where(
             PortfolioValuationSnapshot.portfolio_id == portfolio_id
         ).order_by(PortfolioValuationSnapshot.valuation_timestamp.desc(), PortfolioValuationSnapshot.id.desc())
+        if limit is not None:
+            stmt = stmt.limit(limit)
         result = await self.session.execute(stmt)
         return list(result.scalars().all())
 

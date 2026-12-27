@@ -180,7 +180,19 @@ async def test_artifact_integrity_verification(test_db_session: AsyncSession):
 @pytest.mark.asyncio
 async def test_risk_attribution_api_endpoints(test_db_session: AsyncSession):
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as ac:
-        # 1. Config endpoint
+        # 0. Nonexistent portfolio config returns 404 without creating a record
+        missing_res = await ac.get("/api/v1/reports/risk-attribution/configurations/NONEXISTENT_PORT_999")
+        assert missing_res.status_code == 404
+
+        # 1. Config endpoint (create via POST, then read via GET)
+        create_res = await ac.post(
+            "/api/v1/reports/risk-attribution/configurations",
+            json={
+                "portfolio_id": "PORT-ATTR-API-01",
+                "configuration_name": "Standard Risk Attribution (PORT-ATTR-API-01)",
+            },
+        )
+        assert create_res.status_code == 200
         c_res = await ac.get("/api/v1/reports/risk-attribution/configurations/PORT-ATTR-API-01")
         assert c_res.status_code == 200
         c_data = c_res.json()

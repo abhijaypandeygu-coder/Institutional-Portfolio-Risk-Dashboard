@@ -125,8 +125,9 @@ export const LiquidityDashboardPage: React.FC<LiquidityDashboardPageProps> = ({
 
   useEffect(() => {
     const ladder = effectiveDepthLadder;
-    const stamp = ladder?.source_timestamp || ladder?.snapshot_timestamp;
-    if (!ladder || !stamp || !ladder.bids.length || !ladder.asks.length) return;
+    if (!ladder || simulated(ladder)) return;
+    const stamp = ladder.source_timestamp;
+    if (!stamp || !ladder.bids.length || !ladder.asks.length) return;
     const bidNotional = ladder.bids.slice(0, depthLevels).reduce((sum, l) => sum + Number(l.notional), 0);
     const askNotional = ladder.asks.slice(0, depthLevels).reduce((sum, l) => sum + Number(l.notional), 0);
     const point = { timestamp: stamp, bid: bidNotional, ask: askNotional };

@@ -54,17 +54,17 @@ export const ActiveBreachSummary: React.FC<ActiveBreachSummaryProps> = ({ summar
     {
       label: 'Critical (L2)',
       value: critical,
-      color: 'text-orange-400 font-bold',
-      bgColor: critical > 0 ? 'bg-orange-950/40' : 'bg-surface/80',
-      border: critical > 0 ? 'border-orange-800' : 'border-line',
+      color: 'text-orange-700 font-bold',
+      bgColor: critical > 0 ? 'bg-orange-50' : 'bg-surface/80',
+      border: critical > 0 ? 'border-orange-200' : 'border-line',
       icon: AlertTriangle,
     },
     {
       label: 'Warning (L1)',
       value: warning,
-      color: 'text-yellow-400 font-semibold',
-      bgColor: 'bg-surface/80',
-      border: 'border-line',
+      color: 'text-warning font-semibold',
+      bgColor: warning > 0 ? 'bg-warning-soft/30' : 'bg-surface/80',
+      border: warning > 0 ? 'border-warning/20' : 'border-line',
       icon: Zap,
     },
     {

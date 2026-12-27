@@ -377,7 +377,7 @@ class OrderBookDepthService:
             bid_threshold_persistence=res["bid_threshold_persistence"],
             ask_threshold_persistence=res["ask_threshold_persistence"],
             price_level_persistence=res["price_level_persistence"],
-            depth_stability_score=res["depth_stability_score"],
+            depth_stability_score=res.get("depth_stability_score"),
             valid_duration_seconds=res["valid_duration_seconds"],
             expected_duration_seconds=res["expected_duration_seconds"],
             coverage_percentage=res["coverage_percentage"],

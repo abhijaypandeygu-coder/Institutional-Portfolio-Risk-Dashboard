@@ -173,6 +173,7 @@ async def get_spread_quality_diagnostics(
     orchestrator = SpreadCalculationOrchestrator(db)
     results = await orchestrator.repo.query_quality_results(
         observation_id=observation_id,
+        instrument_id=instrument_id,
         limit=limit,
     )
     return results

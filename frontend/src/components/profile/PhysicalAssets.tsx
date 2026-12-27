@@ -21,6 +21,12 @@ export function PhysicalAssets({ portfolioId, baseCurrency }: { portfolioId: str
   const [draft, setDraft] = useState<Asset | null>(null);
   const [removing, setRemoving] = useState<string | null>(null);
   const [error, setError] = useState('');
+  const [formError, setFormError] = useState('');
+
+  const closeModal = () => {
+    setDraft(null);
+    setFormError('');
+  };
 
   function reload() {
     try {
@@ -45,12 +51,12 @@ export function PhysicalAssets({ portfolioId, baseCurrency }: { portfolioId: str
   function save(e: React.FormEvent) {
     e.preventDefault();
     if (!draft) return;
-    if (!valid(draft) || draft.date > localDate()) { setError('Enter a name, a valid valuation date and an amount with up to two decimal places.'); return; }
+    if (!valid(draft) || draft.date > localDate()) { setFormError('Enter a name, a valid valuation date and an amount with up to two decimal places.'); return; }
     try {
       localStorage.setItem(prefix + draft.id, JSON.stringify({ ...draft, name: draft.name.trim() }));
-      setDraft(null);
+      closeModal();
       reload();
-    } catch { setError('This browser could not save the asset.'); }
+    } catch { setFormError('This browser could not save the asset.'); }
   }
   function remove(id: string) {
     try { localStorage.removeItem(prefix + id); setRemoving(null); reload(); }
@@ -63,20 +69,20 @@ export function PhysicalAssets({ portfolioId, baseCurrency }: { portfolioId: str
       <div className="flex items-center gap-3"><span className="profile-icon"><Gem size={20} /></span>
         <div><h2 id="physical-heading" className="text-lg font-semibold">Physical assets</h2>
           <p className="text-xs text-muted">Your estimates for this portfolio, saved in this browser and tracked separately from trading NAV.</p></div></div>
-      <button className="profile-action" onClick={() => { setError(''); setDraft({ id: crypto.randomUUID(), name: '', kind: 'Gold', value: '', currency: baseCurrency, date: localDate() }); }}>
+      <button type="button" className="profile-action" onClick={() => { setFormError(''); setDraft({ id: crypto.randomUUID(), name: '', kind: 'Gold', value: '', currency: baseCurrency, date: localDate() }); }}>
         <Plus size={15} />Add asset</button>
     </header>
-    {error && !draft && <p role="alert" className="text-sm text-negative">{error}</p>}
+    {error && <p role="alert" className="text-sm text-negative">{error}</p>}
     {assets.length === 0 && !error && <p className="text-sm text-muted">No gold, land, property, or other assets recorded yet.</p>}
     {assets.map(a => <div key={a.id} className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3 text-sm">
       <div><strong>{a.name}</strong><p className="text-xs text-muted">{a.kind} · Valued {a.date}</p></div>
       <div className="flex flex-wrap items-center gap-3"><strong>{money(Number(a.value), a.currency)}</strong>
-        <button className="text-brand" aria-label={'Edit ' + a.name} onClick={() => { setError(''); setDraft({ ...a }); }}>Edit</button>
-        {removing === a.id ? <><button className="text-negative" onClick={() => remove(a.id)}>Confirm removal</button><button onClick={() => setRemoving(null)}>Cancel</button></>
-          : <button className="text-negative" aria-label={'Remove ' + a.name} onClick={() => setRemoving(a.id)}>Remove</button>}</div>
+        <button type="button" className="text-brand" aria-label={'Edit ' + a.name} onClick={() => { setFormError(''); setDraft({ ...a }); }}>Edit</button>
+        {removing === a.id ? <><button type="button" className="text-negative" onClick={() => remove(a.id)}>Confirm removal</button><button type="button" onClick={() => setRemoving(null)}>Cancel</button></>
+          : <button type="button" className="text-negative" aria-label={'Remove ' + a.name} onClick={() => setRemoving(a.id)}>Remove</button>}</div>
     </div>)}
     {totals.size > 0 && <p className="border-t border-line pt-3 text-sm font-semibold">Estimated total · {Array.from(totals, ([currency, cents]) => money(cents / 100, currency)).join(' + ')}</p>}
-    {draft && <ModalSurface open onClose={() => setDraft(null)} label="Physical asset valuation">
+    {draft && <ModalSurface open onClose={closeModal} label="Physical asset valuation">
       <form className="asset-form grid gap-4 p-6" onSubmit={save}>
         <h2 className="text-xl font-semibold">Physical asset valuation</h2>
         <label>Asset name<input required autoFocus maxLength={100} value={draft.name} onChange={e => setDraft({ ...draft, name: e.target.value })} /></label>
@@ -84,8 +90,8 @@ export function PhysicalAssets({ portfolioId, baseCurrency }: { portfolioId: str
         <div className="grid grid-cols-2 gap-3"><label>Estimated value<input required type="number" min="0" max="999999999999.99" step=".01" value={draft.value} onChange={e => setDraft({ ...draft, value: e.target.value })} /></label>
           <label>Currency<select value={draft.currency} onChange={e => setDraft({ ...draft, currency: e.target.value })}>{[...new Set([baseCurrency, draft.currency, 'USD', 'INR', 'EUR', 'GBP', 'CAD', 'AUD', 'JPY', 'CHF'])].map(c => <option key={c}>{c}</option>)}</select></label></div>
         <label>Valuation date<input required type="date" max={localDate()} value={draft.date} onChange={e => setDraft({ ...draft, date: e.target.value })} /></label>
-        {error && <p role="alert" className="text-sm text-negative">{error}</p>}
-        <div className="flex justify-end gap-4"><button type="button" onClick={() => setDraft(null)}>Cancel</button><button className="profile-action" type="submit">Save asset</button></div>
+        {formError && <p role="alert" className="text-sm text-negative">{formError}</p>}
+        <div className="flex justify-end gap-4"><button type="button" onClick={closeModal}>Cancel</button><button className="profile-action" type="submit">Save asset</button></div>
       </form>
     </ModalSurface>}
   </section>;

@@ -2,7 +2,7 @@ import { currentPortfolioValue } from '../utils/currentPortfolioValue';
 import type { PortfolioLiquidityDashboardResponse } from '../types/dashboard';
 import { PerformanceChart } from './performance/PerformanceChart';
 import { CompanyLogo, StockSparkline } from './StockIdentity';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ArrowDownRight, ArrowUpRight, ArrowRight, Wallet, RefreshCw } from 'lucide-react';
 import { useLiveRefresh } from '../hooks/useLiveRefresh';
 import { cn } from '../utils/cn';
@@ -17,6 +17,7 @@ type Props = {
   overview: PortfolioOverviewResponse | null;
   holdings: Holding[];
   quotes: Quote[];
+  quotesPending?: boolean;
   portfolioId: string;
   holdingsPending: boolean;
   range: Range;
@@ -58,15 +59,36 @@ function ExploreStocks({ onInstrument }: { onInstrument: (symbol: string) => voi
   const [symbols, setSymbols] = useState('SPY, QQQ, ^NSEI');
   const [query, setQuery] = useState(symbols);
   const [quotes, setQuotes] = useState<Quote[]>([]);
-  const normalized = [...new Set(symbols.split(',').map(s => s.trim().toUpperCase()).filter(Boolean))].slice(0, 12);
-  const refresh = useLiveRefresh(`explore-quotes:${normalized.join(',')}`, async signal => {
+  const allParsed = [...new Set(symbols.split(',').map(s => s.trim().toUpperCase()).filter(Boolean))];
+  const truncatedCount = Math.max(0, allParsed.length - 12);
+  const normalized = allParsed.slice(0, 12);
+  const normalizedKey = normalized.join(',');
+
+  useEffect(() => {
+    setQuotes([]);
+  }, [normalizedKey]);
+
+  const refresh = useLiveRefresh(`explore-quotes:${normalizedKey}`, async signal => {
     if (!normalized.length) { setQuotes([]); return; }
-    const response = await fetch(`/api/v1/dashboard/liquidity/market-watch?symbols=${encodeURIComponent(normalized.join(','))}`, { signal });
+    const response = await fetch(`/api/v1/dashboard/liquidity/market-watch?symbols=${encodeURIComponent(normalizedKey)}`, { signal });
     if (!response.ok) throw new Error('Stock quotes are temporarily unavailable.');
     const result = await response.json();
     if (!Array.isArray(result)) throw new Error('The quote response could not be read.');
-    if (!signal.aborted) setQuotes(result.filter(q => typeof q?.symbol === 'string' && typeof q?.change === 'string'));
+    if (!signal.aborted) {
+      const seen = new Set<string>();
+      const deduped = result.filter(q => {
+        if (typeof q?.symbol !== 'string' || typeof q?.change !== 'string') return false;
+        const key = q.symbol.toUpperCase();
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+      setQuotes(deduped);
+    }
   }, 60000);
+
+  const returnedSet = new Set(quotes.map(q => q.symbol.toUpperCase()));
+  const missingSymbols = !refresh.running && !refresh.error ? normalized.filter(s => !returnedSet.has(s)) : [];
 
   return (
     <section className={cn(panel, 'p-6 space-y-4')} aria-labelledby="explore-stocks-heading">
@@ -82,11 +104,19 @@ function ExploreStocks({ onInstrument }: { onInstrument: (symbol: string) => voi
         <input id="explore-symbols" value={query} onChange={e => setQuery(e.target.value)} placeholder="SPY, QQQ, ^NSEI" className="min-w-0 flex-1 rounded-lg border border-line bg-surface px-3 py-1.5 text-xs text-ink" maxLength={160} />
         <button type="submit" className="rounded-lg bg-brand px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-brand-hover transition-colors">Track</button>
       </form>
+      {truncatedCount > 0 && (
+        <p className="text-[11px] text-muted">Showing first 12 symbols ({truncatedCount} additional omitted).</p>
+      )}
       <div className="divide-y divide-line">
-        {refresh.running && !quotes.length && <p role="status" className="py-2 text-xs text-muted">Loading quotes…</p>}
-        {refresh.error && <p role="status" className="py-2 text-xs text-warning">{refresh.error}</p>}
+        {refresh.running && <p role="status" className="py-2 text-xs text-muted">Loading quotes…</p>}
+        {refresh.error && (
+          <p role="status" className="py-2 text-xs text-warning">
+            {refresh.error}{quotes.length > 0 ? ' Showing previous quotes (may be stale).' : ''}
+          </p>
+        )}
         {quotes.map(q => {
           const pct = Number.parseFloat(q.change.replace(/[^0-9.+-]/g, ''));
+          const hasPct = Number.isFinite(pct);
           const session = marketSession(q.symbol, q.session);
           return (
             <button type="button" key={q.symbol} onClick={() => onInstrument(q.symbol)} className="flex w-full items-center justify-between py-3 text-left text-xs hover:bg-canvas/70 rounded px-1 transition-colors">
@@ -94,19 +124,22 @@ function ExploreStocks({ onInstrument }: { onInstrument: (symbol: string) => voi
                 <span className="flex items-center gap-2 font-semibold text-ink"><CompanyLogo symbol={q.symbol} /><span className="truncate">{q.symbol}</span></span>
                 <span className={cn('market-session-label mt-0.5', session.open ? 'market-session-label-open' : 'market-session-label-closed')}><span aria-hidden className="market-session-dot" />{session.label}</span>
               </span>
-              <span className={cn('flex shrink-0 items-center font-semibold tabular-nums', pct >= 0 ? 'text-positive' : 'text-negative')}>
-                {pct >= 0 ? <ArrowUpRight className="size-3" /> : <ArrowDownRight className="size-3" />}{q.change}
+              <span className={cn('flex shrink-0 items-center font-semibold tabular-nums', !hasPct ? 'text-muted' : pct >= 0 ? 'text-positive' : 'text-negative')}>
+                {hasPct ? (pct >= 0 ? <ArrowUpRight className="size-3" /> : <ArrowDownRight className="size-3" />) : null}{q.change}
               </span>
             </button>
           );
         })}
-        {!refresh.running && !refresh.error && !quotes.length && <p className="py-2 text-xs text-muted">No quotes found for these symbols.</p>}
+        {missingSymbols.length > 0 && (
+          <p className="py-2 text-xs text-muted">No quote returned for: {missingSymbols.join(', ')}</p>
+        )}
+        {!refresh.running && !refresh.error && !quotes.length && !missingSymbols.length && <p className="py-2 text-xs text-muted">No quotes found for these symbols.</p>}
       </div>
     </section>
   );
 }
 
-export function ExecutivePortfolioLayout({ currentValuation, overview, holdings, quotes, portfolioId, holdingsPending, range, onRange, onInstrument, leftFooter }: Props) {
+export function ExecutivePortfolioLayout({ currentValuation, overview, holdings, quotes, quotesPending = false, portfolioId, holdingsPending, range, onRange, onInstrument, leftFooter }: Props) {
   const currency = overview?.portfolio.base_currency || 'USD';
   const money = (value: unknown) => numeric(value) === null ? 'Unavailable' : new Intl.NumberFormat('en-US', { style: 'currency', currency, maximumFractionDigits: 2 }).format(Number(value));
   const headline = currentPortfolioValue(currentValuation);
@@ -175,6 +208,7 @@ export function ExecutivePortfolioLayout({ currentValuation, overview, holdings,
               <h2 id="balance-heading" className="text-xs font-medium text-muted">{headline.label}</h2>
               <p className="mt-1 break-words text-2xl font-bold tabular-nums text-ink">{headline.display}</p>
               <p className="mt-0.5 text-xs text-muted">{currency} · selected local portfolio</p>
+              {headline.note && <p className="mt-1 text-[11px] leading-relaxed text-muted">{headline.note}</p>}
             </div>
             <Wallet className="size-4 text-muted shrink-0 mt-0.5" />
           </div>
@@ -188,7 +222,13 @@ export function ExecutivePortfolioLayout({ currentValuation, overview, holdings,
           </dl>
           <div className="pt-3 border-t border-line flex items-center justify-between text-xs text-muted">
             <span>Valuation date</span>
-            <span className="text-ink font-medium">{overview?.total_nav?.as_of ? `Valued ${date(overview.total_nav.as_of)}` : 'Unavailable'}</span>
+            <span className="text-ink font-medium">
+              {currentValuation?.as_of_date
+                ? `Valued ${date(currentValuation.as_of_date)}`
+                : overview?.total_nav?.as_of
+                ? `Valued ${date(overview.total_nav.as_of)}`
+                : 'Unavailable'}
+            </span>
           </div>
         </section>
 
@@ -214,7 +254,7 @@ export function ExecutivePortfolioLayout({ currentValuation, overview, holdings,
                     </span>
                   </button>
                 );
-              }) : <p className="text-sm text-muted">No market quotes available.</p>}
+              }) : <p className="text-sm text-muted">{quotesPending ? 'Loading market quotes…' : 'No market quotes available.'}</p>}
             </div>
             <button type="button" onClick={() => onInstrument(holdings[0]?.symbol || 'AAPL')} className="inline-flex items-center gap-1.5 text-xs font-semibold text-positive hover:underline">
               Open market analytics <ArrowRight className="size-3.5" />

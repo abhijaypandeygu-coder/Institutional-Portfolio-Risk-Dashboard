@@ -258,9 +258,9 @@ class AlertsPreferenceCreateRequest(BaseModel):
     default_severity_selection: List[str] = Field(default_factory=lambda: ["WARNING", "CRITICAL", "EMERGENCY"])
     default_alert_category_selection: List[str] = Field(default_factory=lambda: ["ALL"])
     default_time_range_preset: str = "LAST_24_HOURS"
-    breaches_page_size: int = 25
-    alerts_page_size: int = 50
-    auto_refresh_interval_seconds: int = 30
+    breaches_page_size: int = Field(default=25, ge=1, le=200)
+    alerts_page_size: int = Field(default=50, ge=1, le=200)
+    auto_refresh_interval_seconds: int = Field(default=30, ge=0)
     sound_alerts_enabled: bool = False
     display_configuration: Optional[Dict[str, Any]] = None
 

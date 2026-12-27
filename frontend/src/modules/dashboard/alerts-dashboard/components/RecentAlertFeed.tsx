@@ -22,12 +22,12 @@ export const RecentAlertFeed: React.FC<RecentAlertFeedProps> = ({
       case 'EMERGENCY':
         return <span className="px-1.5 py-0.5 text-[10px] font-bold rounded bg-negative-soft text-negative border border-negative/20">EMG</span>;
       case 'CRITICAL':
-        return <span className="px-1.5 py-0.5 text-[10px] font-bold rounded bg-orange-950 text-orange-300 border border-orange-700">CRIT</span>;
+        return <span className="px-1.5 py-0.5 text-[10px] font-bold rounded bg-orange-100 text-orange-800 border border-orange-300">CRIT</span>;
       case 'HIGH':
-        return <span className="px-1.5 py-0.5 text-[10px] font-bold rounded bg-orange-900/60 text-orange-300 border border-orange-700/60">HIGH</span>;
+        return <span className="px-1.5 py-0.5 text-[10px] font-bold rounded bg-orange-50 text-orange-700 border border-orange-200">HIGH</span>;
       case 'WARNING':
       case 'MEDIUM':
-        return <span className="px-1.5 py-0.5 text-[10px] font-semibold rounded bg-yellow-950/80 text-yellow-300 border border-yellow-700/80">WARN</span>;
+        return <span className="px-1.5 py-0.5 text-[10px] font-semibold rounded bg-warning-soft text-warning border border-warning/25">WARN</span>;
       case 'LOW':
       case 'INFO':
       default:
@@ -87,13 +87,23 @@ export const RecentAlertFeed: React.FC<RecentAlertFeedProps> = ({
         <h3 className="text-sm font-semibold text-secondary">Alerts Activity Feed (M12 Engine)</h3>
         <span className="text-xs text-muted font-sans">{alerts.length} items</span>
       </div>
-      <div className="divide-y divide-slate-800/80 max-h-[600px] overflow-y-auto">
+      <div className="divide-y divide-line max-h-[600px] overflow-y-auto">
         {alerts.map((a) => {
           const isSelected = selectedAlertId === a.alert_id;
+          const isAcknowledged = Boolean(a.is_acknowledged || a.acknowledged_by || a.acknowledged_at);
+          const hasLinkedBreach = Boolean(a.has_linked_breach || a.linked_breach_id || a.related_breach_id);
           return (
             <div
               key={a.alert_id}
+              role="button"
+              tabIndex={0}
               onClick={() => onSelectAlert(a)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  onSelectAlert(a);
+                }
+              }}
               className={`p-3.5 flex flex-col gap-2 cursor-pointer transition ${
                 isSelected ? 'bg-brand-soft/30 border-l-4 border-indigo-500' : 'hover:bg-subtle/40'
               }`}
@@ -107,7 +117,7 @@ export const RecentAlertFeed: React.FC<RecentAlertFeedProps> = ({
                       P:{Number(a.priority_score).toFixed(0)}
                     </span>
                   )}
-                  {a.has_linked_breach && (
+                  {hasLinkedBreach && (
                     <span className="text-[10px] px-1 py-0.2 bg-negative-soft/40 text-negative border border-negative/20 rounded">
                       M11 BREACH
                     </span>
@@ -149,7 +159,7 @@ export const RecentAlertFeed: React.FC<RecentAlertFeedProps> = ({
                   {a.assigned_to ? `Assigned: ${a.assigned_to}` : 'Unassigned'}
                 </span>
                 <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
-                  {!a.is_acknowledged && (
+                  {!isAcknowledged && (
                     <button
                       type="button"
                       onClick={() => onQuickAcknowledge(a.alert_id)}

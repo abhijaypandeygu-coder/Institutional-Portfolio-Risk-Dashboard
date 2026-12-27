@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 type Mode = 'account' | 'liquidity' | 'risk' | 'stress' | 'feeds';
 const titles: Record<Mode, string> = {
@@ -48,7 +48,19 @@ export function UpstoxBrokerPanel({ mode }: { mode: Mode }) {
     let result: any;
     try { result = await r.json(); }
     catch { throw new Error(`Backend unavailable or returned an invalid response (HTTP ${r.status}).`); }
-    if (!r.ok) throw new Error(typeof result.detail === 'string' ? result.detail : result.detail?.code || result.error?.message || `HTTP ${r.status}`);
+    if (!r.ok) {
+      const rawCode = typeof result.detail === 'string' ? result.detail : result.detail?.code || result.error?.message || '';
+      if (r.status === 401) {
+        throw new Error('Operator access key is missing or invalid (HTTP 401). Check your internal operator access key in Broker connection settings.');
+      }
+      if (r.status === 403) {
+        throw new Error('Your operator key does not have permission for this broker action (HTTP 403).');
+      }
+      if (rawCode === 'PROVIDER_CREDENTIAL_OR_ENTITLEMENT_DENIED' || rawCode === 'UPSTOX_ACCESS_DENIED') {
+        throw new Error('Upstox access token is expired, invalid, or lacks entitlement. Renew UPSTOX_ACCESS_TOKEN on the server and retry.');
+      }
+      throw new Error(rawCode || `HTTP ${r.status}`);
+    }
     return result;
   }
   async function load() {
@@ -58,9 +70,23 @@ export function UpstoxBrokerPanel({ mode }: { mode: Mode }) {
       const response = await request(mode === 'feeds' ? 'status' : mode, mode === 'feeds' ? undefined : mode === 'account' ? {} : body());
       setData(response);
       if (mode !== 'feeds') setStatus(await request('status'));
-    } catch (e) { setError(e instanceof Error ? e.message : 'Broker request failed'); setData(null); }
+      const errVals = Object.values(response?.errors || {}).map(String);
+      if (
+        response?.status === 'UNAVAILABLE' &&
+        errVals.some(v => v.includes('CREDENTIAL') || v.includes('ACCESS_DENIED'))
+      ) {
+        setPoll(false);
+      }
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : 'Broker request failed';
+      setError(msg);
+      setData(null);
+      if (/401|403|expired|entitlement|access denied/i.test(msg)) setPoll(false);
+    }
     finally { setBusy(false); }
   }
+  const loadRef = useRef(load);
+  loadRef.current = load;
   async function action(path: string, payload: any) {
     setBusy(true); setError('');
     try { await request(path, payload); setData(await request('status')); }
@@ -69,20 +95,30 @@ export function UpstoxBrokerPanel({ mode }: { mode: Mode }) {
   }
   useEffect(() => {
     if (!poll || !access || mode === 'stress') return;
-    const id = window.setInterval(load, 30000);
+    const id = window.setInterval(() => { loadRef.current(); }, 30000);
     return () => window.clearInterval(id);
-  }, [poll, access, keys, mode, movement, spread, loss, exposure, volatility, depthDrop, busy]);
-  return <section aria-busy={busy} aria-label={titles[mode]} className="broker-panel my-5 min-w-0 rounded-lg border border-line bg-surface p-5 sm:p-6 space-y-4 text-ink">
+  }, [poll, access, mode]);
+
+  const errorEntries = Object.entries(data?.errors || {}) as [string, string][];
+  const hasAuthOrTokenError =
+    errorEntries.some(([, v]) => /CREDENTIAL|ENTITLEMENT|ACCESS_DENIED/i.test(String(v))) ||
+    Boolean(status?.token_expiry_unverified && Date.parse(status.token_expiry_unverified) < Date.now());
+  const isAccountUnavailable = mode === 'account' && data?.status === 'UNAVAILABLE' && hasAuthOrTokenError;
+  const expiryLabel = status?.token_expiry_unverified
+    ? new Date(status.token_expiry_unverified).toLocaleString()
+    : null;
+
+  return <section aria-busy={busy} aria-label={titles[mode]} className="broker-panel min-w-0 rounded-lg border border-line bg-surface p-5 sm:p-6 space-y-4 text-ink">
     <div><h2 className="text-base font-semibold">{titles[mode]}</h2>
       <p className="text-xs text-muted mt-1">Configured broker account · INR · separate from the selected local portfolio. Market data may be stale when the exchange is closed.</p></div>
     <details className="rounded border border-line p-3">
     <summary className="text-sm font-medium text-secondary">Broker connection settings</summary>
-    <div className="mt-3 flex flex-wrap items-end gap-3">
+    <form className="mt-3 flex flex-wrap items-end gap-3" onSubmit={e => { e.preventDefault(); load(); }}>
       <label className="text-xs">Internal operator access key<br /><input className={field} type="password" autoComplete="off" value={access} onChange={e => { setAccess(e.target.value); setData(null); setStatus(null); }} /></label>
       {mode !== 'account' && <label className="text-xs flex-1">Upstox instrument keys (comma separated, max 20)<br /><input className={`${field} w-full`} value={keys} onChange={e => { setKeys(e.target.value); setData(null); }} /></label>}
-      <button className={field} disabled={!access || busy} onClick={load}>{busy ? 'Loading…' : 'Fetch broker data'}</button>
+      <button type="submit" className={field} disabled={!access || busy}>{busy ? 'Loading…' : 'Fetch broker data'}</button>
       {mode !== 'stress' && <label className="text-xs"><input type="checkbox" checked={poll} onChange={e => setPoll(e.target.checked)} /> Refresh every 30 seconds</label>}
-    </div>
+    </form>
     </details>
     {busy && <p role="status" className="text-sm text-secondary">Fetching broker data…</p>}
     {!data && !busy && <p className="text-xs text-muted">Open connection settings to request broker data. The operator key is kept in memory only.</p>}
@@ -90,9 +126,9 @@ export function UpstoxBrokerPanel({ mode }: { mode: Mode }) {
       ['Price movement %', movement, setMovement], ['Spread bps', spread, setSpread], ['Depth drop %', depthDrop, setDepthDrop],
       ['Annual volatility (0.4 = 40%)', volatility, setVolatility], ['Position loss INR', loss, setLoss], ['Gross position exposure INR', exposure, setExposure],
     ].map(([label, value, setter]) => <label className="text-xs" key={String(label)}>{String(label)}<br /><input type="number" className={`${field} w-36`} value={Number(value)} onChange={e => (setter as (v: number) => void)(Number(e.target.value))} /></label>)}</div>}
-    {mode === 'risk' && <div className="flex gap-3"><button className={field} disabled={!access || busy} onClick={() => action('monitor/start', body())}>Start server monitoring</button><button className={field} disabled={!access || busy} onClick={() => action('monitor/stop', {})}>Stop monitoring</button><span className="text-xs text-muted">30-second evaluation; process-local results, no automatic trades.</span></div>}
+    {mode === 'risk' && <div className="flex gap-3"><button type="button" className={field} disabled={!access || busy} onClick={() => action('monitor/start', body())}>Start server monitoring</button><button type="button" className={field} disabled={!access || busy} onClick={() => action('monitor/stop', {})}>Stop monitoring</button><span className="text-xs text-muted">30-second evaluation; process-local results, no automatic trades.</span></div>}
     {mode === 'stress' && <div className="flex flex-wrap gap-3"><label className="text-xs">Parallel shock %<br /><input className={field} type="number" min={-100} max={100} value={shock} onChange={e => setShock(Number(e.target.value))} /></label><label className="text-xs">Signed quantity per entered instrument<br /><input className={field} type="number" value={quantity} onChange={e => setQuantity(e.target.value)} /></label><p className="text-xs text-muted">Explicit scenario quantities. Daily history defaults to the last 120 days; history does not imply a forecast.</p></div>}
-    {mode === 'feeds' && <div className="flex flex-wrap gap-3"><select aria-label="Market depth subscription level" className={field} value={streamMode} onChange={e => setStreamMode(e.target.value)}><option value="full">Five-level stream</option><option value="full_d30">30 levels (requires entitlement)</option></select><button className={field} disabled={!access || busy} onClick={() => action('stream/start', { instrument_keys: instrumentKeys(), mode: streamMode })}>Start subscriptions</button><button className={field} disabled={!access || busy} onClick={() => action('stream/stop', {})}>Disconnect stream</button></div>}
+    {mode === 'feeds' && <div className="flex flex-wrap items-center gap-3"><select aria-label="Market depth subscription level" className={field} value={streamMode} onChange={e => setStreamMode(e.target.value)}><option value="full">Five-level stream</option><option value="full_d30">30 levels (requires entitlement)</option></select><button type="button" className={field} disabled={!access || busy} onClick={() => action('stream/start', { instrument_keys: instrumentKeys(), mode: streamMode })}>Start subscriptions</button><button type="button" className={field} disabled={!access || busy} onClick={() => action('stream/stop', {})}>Disconnect stream</button>{!access && <span className="text-xs text-muted">Open "Broker connection settings" above and enter your operator key to manage stream subscriptions.</span>}</div>}
     {error && <p role="alert" className="text-negative">{error}</p>}
     {data?.monitor && <div role="status" className="text-sm">
       Server monitoring: {data.monitor.running ? 'RUNNING' : 'STOPPED'} · Evaluation every {data.monitor.interval_seconds} seconds.
@@ -101,8 +137,21 @@ export function UpstoxBrokerPanel({ mode }: { mode: Mode }) {
         ['code', 'Latest rule'], ['instrument_key', 'Instrument'], ['value', 'Observed'], ['observed_at', 'Evaluation time'],
       ]} />}
     </div>}
-    {data?.errors && Object.keys(data.errors).length > 0 && <p role="alert" className="text-warning text-xs">Partial/unavailable inputs: {JSON.stringify(data.errors)}</p>}
-    {data && mode === 'account' && <>
+    {hasAuthOrTokenError && (
+      <div role="alert" className="rounded-lg border border-warning/30 bg-warning-soft/70 p-3 text-xs text-warning space-y-1">
+        <div className="font-semibold">Upstox access token expired or access denied</div>
+        <p>
+          Broker data could not be retrieved because the server&apos;s Upstox access token is expired, invalid, or lacks entitlement.
+          {expiryLabel ? ` Token expiry: ${expiryLabel}.` : ''} Renew <code className="font-mono">UPSTOX_ACCESS_TOKEN</code> on the server and retry.
+        </p>
+      </div>
+    )}
+    {!hasAuthOrTokenError && errorEntries.length > 0 && (
+      <p role="alert" className="text-warning text-xs">
+        Partial/unavailable inputs: {errorEntries.map(([k, v]) => `${k}: ${v}`).join(', ')}
+      </p>
+    )}
+    {data && mode === 'account' && !isAccountUnavailable && <>
       <p className="text-sm">Position P&amp;L: INR {fmt(data.position_pnl)} · Holdings P&amp;L: INR {fmt(data.holdings_pnl)} · Position gross exposure: INR {fmt(data.gross_position_exposure)}</p>
       <h3>Available and utilized margin (INR)</h3><Table rows={Object.entries(data.funds_and_margin || {}).filter(([,v]) => typeof v === 'object' && v !== null).map(([segment,v]) => ({ segment, ...(v as object) }))}
         columns={[[ 'segment', 'Segment' ], [ 'available_margin', 'Available' ], [ 'used_margin', 'Utilized' ], [ 'span_margin', 'SPAN' ], [ 'exposure_margin', 'Exposure margin' ]]} />

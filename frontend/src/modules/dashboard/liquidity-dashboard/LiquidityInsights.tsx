@@ -42,7 +42,8 @@ export function MarketDataStatus({ quote, ladder, connected, streaming, context 
 
 function compactAxisValue(n: number): string {
   if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(2)}M`;
-  if (n >= 1_000) return `${(n / 1_000).toFixed(0)}k`;
+  if (n >= 10_000) return `${(n / 1_000).toFixed(0)}k`;
+  if (n >= 1_000) return `${(n / 1_000).toFixed(1)}k`;
   return n.toFixed(0);
 }
 
@@ -74,7 +75,7 @@ export function DepthHistoryChart({ points, levels, currency }: { points: DepthP
           <div><span className="text-muted">Latest Bid: </span><strong className="text-brand">{money(latest.bid, currency)}</strong></div>
           <div><span className="text-muted">Latest Ask: </span><strong className="text-negative">{money(latest.ask, currency)}</strong></div>
           {imb !== null && (
-            <div><span className="text-muted">Imbalance: </span><strong className={imb >= 0 ? 'text-positive' : 'text-negative'}>{imb >= 0 ? '+' : ''}{imb.toFixed(1)}%</strong></div>
+            <div><span className="text-muted">Notional Imbalance: </span><strong className={imb >= 0 ? 'text-positive' : 'text-negative'}>{imb >= 0 ? '+' : ''}{imb.toFixed(1)}%</strong></div>
           )}
         </div>
       )}

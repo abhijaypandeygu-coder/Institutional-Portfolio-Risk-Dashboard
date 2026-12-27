@@ -259,7 +259,7 @@ export const PortfolioVisualizerConfigPanel: React.FC<PortfolioVisualizerConfigP
       {notification && (
         <div role="status" className="bg-brand text-white text-xs px-4 py-2 rounded shadow flex items-center justify-between">
           <span>{notification}</span>
-          <button onClick={() => setNotification(null)} className="font-bold ml-4">✕</button>
+          <button type="button" onClick={() => setNotification(null)} className="font-bold ml-4">✕</button>
         </div>
       )}
 

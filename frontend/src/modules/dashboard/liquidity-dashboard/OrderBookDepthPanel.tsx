@@ -1,5 +1,5 @@
 import React from 'react';
-import { imbalanceLabel, quantityImbalance } from '../../../utils/liquidityAnalytics';
+import { imbalanceLabel, quantityImbalance, simulated } from '../../../utils/liquidityAnalytics';
 import { OrderBookDepthLadder } from '../../../types/dashboard';
 
 interface OrderBookDepthPanelProps {
@@ -95,13 +95,17 @@ export const OrderBookDepthPanel: React.FC<OrderBookDepthPanelProps> = ({
               : 'bg-canvas text-muted border-line'
           }`}>
             <span className={`w-1.5 h-1.5 rounded-full ${marketContext?.session_status?.toUpperCase() === 'OPEN' ? 'bg-emerald-500' : 'bg-slate-400'}`}></span>
-            SESSION: {marketContext?.session_status?.toUpperCase() || (ladder.symbol?.endsWith('.NS') ? 'OPEN (NSE)' : 'CLOSED (US)')}
+            SESSION: {marketContext?.session_status?.toUpperCase() || 'UNKNOWN'}
           </span>
 
           {/* Quote Freshness / Timestamp */}
-          {ladder.snapshot_timestamp && (
+          {simulated(ladder) || !ladder.source_timestamp ? (
+            <span className="px-2 py-0.5 rounded bg-warning-soft text-warning border border-warning/25">
+              ESTIMATED / NO SOURCE TIME
+            </span>
+          ) : (
             <span className="px-2 py-0.5 rounded bg-canvas text-secondary border border-line">
-              UPDATE: {new Date(ladder.snapshot_timestamp).toLocaleTimeString()}
+              UPDATE: {new Date(ladder.source_timestamp).toLocaleTimeString()}
             </span>
           )}
         </div>

@@ -6,7 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, desc
 
 from backend.app.core.database import get_db
-from backend.app.modules.reporting_attribution_audit.export_engine.models.export_models import ExportJob, ExportArtifact, ExportValidationResult, ExportAuditEvent, ExportFormat
+from backend.app.modules.reporting_attribution_audit.export_engine.models.export_models import ExportJob, ExportConfiguration, ExportArtifact, ExportValidationResult, ExportAuditEvent, ExportFormat
 from backend.app.modules.reporting_attribution_audit.export_engine.schemas.export_schemas import ExportCreateRequest, ExportJobSummaryResponse, ExportArtifactResponse, ExportValidationSummaryResponse, DatasetRegistrySchema, DatasetFieldDefinitionSchema, ExportAuditEventResponse
 from backend.app.modules.reporting_attribution_audit.export_engine.services.export_orchestration_service import (
     ExportOrchestrationService,
@@ -132,6 +132,15 @@ async def list_export_jobs(
             else None
         )
 
+        cfg_stmt = select(ExportConfiguration).where(ExportConfiguration.export_job_id == j.id)
+        cfg_res = await db.execute(cfg_stmt)
+        cfg_db = cfg_res.scalars().first()
+        req_formats = (
+            [ExportFormat(f) for f in cfg_db.export_formats]
+            if cfg_db and cfg_db.export_formats
+            else ([a.artifact_type for a in arts] or [ExportFormat.CSV, ExportFormat.XLSX, ExportFormat.PDF])
+        )
+
         output.append(
             ExportJobSummaryResponse(
                 id=j.id,
@@ -152,7 +161,7 @@ async def list_export_jobs(
                 completed_at=j.completed_at,
                 failure_code=j.failure_code,
                 failure_message=j.failure_message,
-                requested_formats=[ExportFormat.CSV, ExportFormat.XLSX, ExportFormat.PDF],
+                requested_formats=req_formats,
                 artifacts=arts,
                 validation_summary=val_summary,
             )
@@ -206,6 +215,15 @@ async def get_export_job(export_id: int, db: AsyncSession = Depends(get_db)):
         else None
     )
 
+    cfg_stmt = select(ExportConfiguration).where(ExportConfiguration.export_job_id == j.id)
+    cfg_res = await db.execute(cfg_stmt)
+    cfg_db = cfg_res.scalars().first()
+    req_formats = (
+        [ExportFormat(f) for f in cfg_db.export_formats]
+        if cfg_db and cfg_db.export_formats
+        else ([a.artifact_type for a in arts] or [ExportFormat.CSV, ExportFormat.XLSX, ExportFormat.PDF])
+    )
+
     return ExportJobSummaryResponse(
         id=j.id,
         export_code=j.export_code,
@@ -225,7 +243,7 @@ async def get_export_job(export_id: int, db: AsyncSession = Depends(get_db)):
         completed_at=j.completed_at,
         failure_code=j.failure_code,
         failure_message=j.failure_message,
-        requested_formats=[ExportFormat.CSV, ExportFormat.XLSX, ExportFormat.PDF],
+        requested_formats=req_formats,
         artifacts=arts,
         validation_summary=val_summary,
     )
@@ -273,6 +291,10 @@ async def download_export_artifact(
 @router.get("/{export_id}/audit", response_model=List[ExportAuditEventResponse])
 async def get_export_audit_history(export_id: int, db: AsyncSession = Depends(get_db)):
     """Retrieve immutable audit event trail for an export job."""
+    job_res = await db.execute(select(ExportJob.id).where(ExportJob.id == export_id))
+    if job_res.scalar_one_or_none() is None:
+        raise HTTPException(status_code=404, detail="Export job not found.")
+
     stmt = (
         select(ExportAuditEvent)
         .where(ExportAuditEvent.export_job_id == export_id)

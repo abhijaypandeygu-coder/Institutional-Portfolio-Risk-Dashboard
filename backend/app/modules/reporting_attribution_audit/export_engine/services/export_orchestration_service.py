@@ -6,6 +6,7 @@ selection, multi-format artifact generation (CSV, XLSX, PDF), output validation,
 
 from datetime import datetime, timezone, timedelta
 from typing import Optional, List, Dict, Any, Tuple
+import uuid
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from fastapi import HTTPException
@@ -80,7 +81,7 @@ class ExportOrchestrationService:
                 )
 
         now_utc = datetime.now(timezone.utc)
-        export_code = f"EXP-{dataset_code.upper()[:12]}-{now_utc.strftime('%Y%m%d%H%M%S')}"
+        export_code = f"EXP-{dataset_code.upper()[:12]}-{now_utc.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:6].upper()}"
 
         job = ExportJob(
             export_code=export_code,
@@ -385,7 +386,7 @@ class ExportOrchestrationService:
                 ]
 
         elif dataset_code == "liquidity_positions_and_costs":
-            if request.source.report_id:
+            if request.source.report_id and str(request.source.report_id).isdigit():
                 stmt = select(LiquidityReportPosition).where(
                     LiquidityReportPosition.report_id == int(request.source.report_id)
                 )
@@ -416,6 +417,29 @@ class ExportOrchestrationService:
             data_rows = [
                 {"scenario_id": "GLOBAL_CRASH_2008", "scenario_name": "2008 Global Financial Crisis", "scenario_category": "HISTORICAL", "baseline_nav": 35720000.0, "stressed_nav": 24289600.0, "stressed_pnl": -11430400.0, "pnl_impact_pct": -32.0},
                 {"scenario_id": "RATE_HIKE_300BPS", "scenario_name": "300bps Emergency Rate Hike", "scenario_category": "HYPOTHETICAL", "baseline_nav": 35720000.0, "stressed_nav": 31433600.0, "stressed_pnl": -4286400.0, "pnl_impact_pct": -12.0},
+            ]
+
+        elif dataset_code == "portfolio_performance_series":
+            base_date = (request.scope.as_of_timestamp or datetime.now(timezone.utc)).date()
+            data_rows = [
+                {
+                    "date": (base_date - timedelta(days=2)).isoformat(),
+                    "portfolio_nav": 35400000.0,
+                    "daily_pnl": 120000.0,
+                    "daily_return_pct": 0.3401,
+                    "cumulative_return_pct": 4.1200,
+                    "benchmark_return_pct": 0.2500,
+                    "external_cash_flow": 0.0,
+                },
+                {
+                    "date": (base_date - timedelta(days=1)).isoformat(),
+                    "portfolio_nav": 35720000.0,
+                    "daily_pnl": 320000.0,
+                    "daily_return_pct": 0.9040,
+                    "cumulative_return_pct": 5.0612,
+                    "benchmark_return_pct": 0.6100,
+                    "external_cash_flow": 0.0,
+                },
             ]
 
         else:

@@ -22,14 +22,15 @@ export const App: React.FC = () => {
   const positionChannel = useRef<BroadcastChannel | null>(null);
   const [activeTab, setActiveTab] = useState<DashboardView>('overview');
   const [timeRange, setTimeRange] = useState<'1D' | '1W' | '1M' | '3M' | '6M' | '1Y' | 'All'>('1Y');
-  const [selectedPortfolio, setSelectedPortfolio] = useState<string>('PORT_API_RISK_484889');
+  const [selectedPortfolio, setSelectedPortfolio] = useState<string>('');
   const [selectedTicker, setSelectedTicker] = useState<string | null>('AAPL');
   const [portfolioList, setPortfolioList] = useState<Array<{ portfolio_id: string; portfolio_name: string; base_currency?: string }>>([]);
   const [showEngineDetails, setShowEngineDetails] = useState<boolean>(false);
+  const engineDetailsRef = useRef<HTMLDivElement>(null);
   const [overviewData, setOverviewData] = useState<any>(null);
   const [liquidityData, setLiquidityData] = useState<any>(null);
   const [liveMarketWatch, setLiveMarketWatch] = useState<Array<{ symbol: string; name: string; price: string; change: string; up: boolean }>>([]);
-  const [recentTransactions, setRecentTransactions] = useState<Array<{ symbol: string; title: string; subtitle: string; amount: string; isNegative: boolean }>>([]);
+  const [recentTransactions, setRecentTransactions] = useState<Array<{ symbol: string; title: string; subtitle: string; amount: string; isNegative: boolean; isZero?: boolean }>>([]);
   const [upcomingEvents, setUpcomingEvents] = useState<Array<{ title: string; date: string; tag: string; color: string }>>([]);
 
 
@@ -41,6 +42,7 @@ export const App: React.FC = () => {
   // Command / Quick-Finder palette state
   const [isSearchOpen, setIsSearchOpen] = useState<boolean>(false);
   const [searchQuery, setSearchQuery] = useState<string>('');
+  const [activeSearchIdx, setActiveSearchIdx] = useState<number>(0);
   const [liveSearchResults, setLiveSearchResults] = useState<Array<{ symbol: string; name: string; sector: string; exchange: string }>>([]);
   const [isSearchingLive, setIsSearchingLive] = useState<boolean>(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -53,21 +55,43 @@ export const App: React.FC = () => {
       return;
     }
 
+    const controller = new AbortController();
     const timer = setTimeout(() => {
       setIsSearchingLive(true);
-      fetch(`/api/v1/dashboard/liquidity/search-tickers?q=${encodeURIComponent(searchQuery.trim())}&limit=8`)
+      fetch(`/api/v1/dashboard/liquidity/search-tickers?q=${encodeURIComponent(searchQuery.trim())}&limit=8`, {
+        signal: controller.signal,
+      })
         .then((res) => (res.ok ? res.json() : []))
         .then((data) => {
-          if (Array.isArray(data)) {
+          if (!controller.signal.aborted && Array.isArray(data)) {
             setLiveSearchResults(data);
           }
         })
-        .catch(() => setLiveSearchResults([]))
-        .finally(() => setIsSearchingLive(false));
+        .catch(() => {
+          if (!controller.signal.aborted) setLiveSearchResults([]);
+        })
+        .finally(() => {
+          if (!controller.signal.aborted) setIsSearchingLive(false);
+        });
     }, 250);
 
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
   }, [searchQuery]);
+
+  useEffect(() => {
+    setActiveSearchIdx(0);
+  }, [searchQuery, isSearchOpen]);
+
+  useEffect(() => {
+    if (showEngineDetails) {
+      requestAnimationFrame(() => {
+        engineDetailsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    }
+  }, [showEngineDetails]);
 
   // Keyboard shortcut listener (Cmd+K / Ctrl+K / / key)
   useEffect(() => {
@@ -103,9 +127,13 @@ export const App: React.FC = () => {
           } else {
             setSelectedPortfolio(data[0].portfolio_id);
           }
+        } else {
+          setSelectedPortfolio('PORT_API_RISK_484889');
         }
       })
-      .catch(() => { });
+      .catch(() => {
+        setSelectedPortfolio('PORT_API_RISK_484889');
+      });
   }, []);
 
   useEffect(() => {
@@ -130,7 +158,7 @@ export const App: React.FC = () => {
           setRecentTransactions([]);
           return;
         }
-        const eventPromises = positions.slice(0, 8).map((p: any) =>
+        const eventPromises = positions.slice(0, 25).map((p: any) =>
           fetch(`/api/v1/positions/${p.position_id}/events`, { signal: controller.signal })
             .then((res) => (res.ok ? res.json() : []))
             .catch(() => [])
@@ -153,8 +181,9 @@ export const App: React.FC = () => {
             symbol: sym,
             title: `${sym} • ${evType}`,
             subtitle: `${Math.abs(qty).toLocaleString()} Shares • ${dateStr}`,
-            amount: `${qty >= 0 ? '+' : ''}${qty.toLocaleString()} shs`,
+            amount: `${qty > 0 ? '+' : ''}${qty.toLocaleString()} shs`,
             isNegative: qty < 0,
+            isZero: qty === 0,
           };
         });
         if (!controller.signal.aborted) setRecentTransactions(formatted);
@@ -186,9 +215,17 @@ export const App: React.FC = () => {
 
   // Fetch authoritative events (breaches, risk alerts) from history/events
   useEffect(() => {
-    fetch('/api/v1/dashboard/history/events?page_size=6')
+    if (!selectedPortfolio) {
+      setUpcomingEvents([]);
+      return;
+    }
+    const controller = new AbortController();
+    fetch(`/api/v1/dashboard/history/events?portfolio_id=${encodeURIComponent(selectedPortfolio)}&page_size=6`, {
+      signal: controller.signal,
+    })
       .then((res) => (res.ok ? res.json() : { events: [] }))
       .then((data) => {
+        if (controller.signal.aborted) return;
         if (Array.isArray(data.events) && data.events.length > 0) {
           const colors: Record<string, string> = {
             CRITICAL: 'text-negative bg-negative-soft/60 border-negative/20',
@@ -203,9 +240,14 @@ export const App: React.FC = () => {
             color: colors[e.severity] || 'text-positive bg-positive-soft/60 border-positive/20',
           }));
           setUpcomingEvents(mapped);
+        } else {
+          setUpcomingEvents([]);
         }
       })
-      .catch(() => { });
+      .catch(() => {
+        if (!controller.signal.aborted) setUpcomingEvents([]);
+      });
+    return () => controller.abort();
   }, [selectedPortfolio]);
 
 
@@ -222,7 +264,7 @@ export const App: React.FC = () => {
         portfolios={portfolioList} onSearch={() => setIsSearchOpen(true)}>
         {activeTab !== 'overview' && (
           <div className="min-w-0">
-            <ErrorBoundary fallbackTitle="Module View Error">
+            <ErrorBoundary key={activeTab} fallbackTitle="Module View Error">
               {activeTab === 'profile' && <PersonalProfile key={selectedPortfolio} portfolioId={selectedPortfolio}
                 name={portfolioList.find(p => p.portfolio_id === selectedPortfolio)?.portfolio_name}
                 data={currentHoldings} error={holdingsRefresh.error} revision={portfolioRevision}>{physicalAssets}</PersonalProfile>}
@@ -244,7 +286,7 @@ export const App: React.FC = () => {
         )}
 
         {activeTab === 'overview' && (
-          <>
+          <ErrorBoundary key="overview" fallbackTitle="Overview Error">
             {/* Top Hero Banner (Overview) */}
             <section className="relative overflow-hidden rounded-xl bg-surface border border-line shadow-sm p-6 lg:p-7">
               <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-white via-slate-50/70 to-blue-50/80 opacity-80" />
@@ -262,6 +304,7 @@ export const App: React.FC = () => {
                 <div className="flex flex-wrap items-center gap-2.5">
                   <button
                     type="button"
+                    aria-expanded={showEngineDetails}
                     onClick={() => setShowEngineDetails(!showEngineDetails)}
                     className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border text-xs font-semibold transition-colors ${showEngineDetails
                         ? 'bg-brand text-white border-brand'
@@ -303,9 +346,10 @@ export const App: React.FC = () => {
               overview={overviewData}
               holdings={liquidityData?.portfolio_id === selectedPortfolio ? liquidityData.holdings : []}
               quotes={liveMarketWatch}
+              quotesPending={Boolean(heldSymbols) && marketRefresh.running && !liveMarketWatch.length}
               currentValuation={liquidityData?.portfolio_id === selectedPortfolio ? liquidityData : null}
               portfolioId={selectedPortfolio}
-              holdingsPending={liquidityData === null}
+              holdingsPending={Boolean(selectedPortfolio) && liquidityData?.portfolio_id !== selectedPortfolio && holdingsRefresh.running && !holdingsRefresh.error}
               range={timeRange}
               onRange={setTimeRange}
               onInstrument={symbol => { setSelectedTicker(symbol); setActiveTab('liquidity'); }}
@@ -333,7 +377,7 @@ export const App: React.FC = () => {
                                   <div className="text-xs font-semibold text-ink truncate">{tx.title}</div>
                                   <div className="text-xs text-muted">{tx.subtitle}</div>
                                 </div>
-                                <span className={`text-xs font-bold font-sans tabular-nums shrink-0 ${tx.isNegative ? 'text-negative' : 'text-positive'}`}>
+                                <span className={`text-xs font-bold font-sans tabular-nums shrink-0 ${tx.isNegative ? 'text-negative' : tx.isZero ? 'text-muted' : 'text-positive'}`}>
                                   {tx.amount}
                                 </span>
                               </div>
@@ -393,7 +437,7 @@ export const App: React.FC = () => {
 
             {/* Section 4: Authoritative Risk Breakdown */}
             {showEngineDetails && (
-              <div className="bg-surface border border-line rounded-2xl p-6 shadow-sm">
+              <div ref={engineDetailsRef} className="bg-surface border border-line rounded-2xl p-6 shadow-sm">
                 <div className="flex items-center justify-between border-b border-line pb-4 mb-4">
                   <div>
                     <h3 className="text-base font-bold text-ink flex items-center gap-2">
@@ -415,12 +459,65 @@ export const App: React.FC = () => {
                 <PortfolioOverviewPage portfolioId={selectedPortfolio} />
               </div>
             )}
-          </>
+          </ErrorBoundary>
         )}
       </AppShell>
 
       {/* 3. Command / Quick-Finder Palette Modal */}
-      {isSearchOpen && (
+      {isSearchOpen && (() => {
+        const q = searchQuery.trim().toLowerCase();
+        const filteredViews = [
+          { id: 'overview', label: 'Executive Dashboard', desc: 'Summary NAV, P&L, holdings and market events', icon: Activity },
+          { id: 'profile', label: 'Personal profile', desc: 'Company performance and physical assets', icon: Wallet },
+          { id: 'alerts', label: 'Risk Alerts & Breaches', desc: 'Active limit violations, warnings and utilization thresholds', icon: Flame },
+          { id: 'liquidity', label: 'Liquidity Analytics', desc: 'Holdings depth, liquidation cost, bid-ask spread', icon: SlidersHorizontal },
+          { id: 'stress', label: 'Stress Testing & Monte Carlo', desc: 'Historical stress shocks, tail quantiles, loss attribution', icon: Layers },
+          { id: 'providers', label: 'External Data Feeds', desc: 'Market data providers, latency and connection status', icon: FileSpreadsheet },
+        ].filter(
+          (item) =>
+            !q ||
+            item.label.toLowerCase().includes(q) ||
+            item.desc.toLowerCase().includes(q)
+        );
+        const filteredPortfolios = portfolioList
+          .filter(
+            (p) =>
+              !q ||
+              p.portfolio_name.toLowerCase().includes(q) ||
+              p.portfolio_id.toLowerCase().includes(q)
+          )
+          .slice(0, 5);
+        const defaultTickers = [
+          { symbol: 'AAPL', name: 'Apple Inc.', sector: 'Information Technology', exchange: '' },
+          { symbol: 'MSFT', name: 'Microsoft Corp.', sector: 'Software & Cloud', exchange: '' },
+          { symbol: 'AMZN', name: 'Amazon.com', sector: 'Consumer Discretionary', exchange: '' },
+          { symbol: 'NVDA', name: 'NVIDIA Corporation', sector: 'Semiconductors', exchange: '' },
+          { symbol: 'VOO', name: 'Vanguard S&P 500 ETF', sector: 'Broad Index ETF', exchange: '' },
+          { symbol: 'TSLA', name: 'Tesla, Inc.', sector: 'Automotive / Energy', exchange: '' },
+          { symbol: 'GOOGL', name: 'Alphabet Inc.', sector: 'Communication Services', exchange: '' },
+        ];
+        const displayedTickers = q.length > 0 ? liveSearchResults : defaultTickers;
+        const commandActions: Array<() => void> = [
+          ...filteredViews.map((item) => () => {
+            setActiveTab(item.id as DashboardView);
+            setIsSearchOpen(false);
+          }),
+          ...filteredPortfolios.map((p) => () => {
+            setSelectedPortfolio(p.portfolio_id);
+            setIsSearchOpen(false);
+          }),
+          ...displayedTickers.map((t) => () => {
+            setSelectedTicker(t.symbol);
+            setActiveTab('liquidity');
+            setIsSearchOpen(false);
+          }),
+        ];
+        const clampedIdx = commandActions.length > 0 ? Math.min(activeSearchIdx, commandActions.length - 1) : 0;
+        const viewsOffset = 0;
+        const portfoliosOffset = filteredViews.length;
+        const tickersOffset = filteredViews.length + filteredPortfolios.length;
+
+        return (
         <ModalSurface open={isSearchOpen} onClose={() => setIsSearchOpen(false)} label="Search portfolios and views">
           <div
             className="w-full min-w-0 bg-surface overflow-hidden"
@@ -435,6 +532,18 @@ export const App: React.FC = () => {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'ArrowDown' && commandActions.length > 0) {
+                    e.preventDefault();
+                    setActiveSearchIdx((prev) => (prev + 1) % commandActions.length);
+                  } else if (e.key === 'ArrowUp' && commandActions.length > 0) {
+                    e.preventDefault();
+                    setActiveSearchIdx((prev) => (prev - 1 + commandActions.length) % commandActions.length);
+                  } else if (e.key === 'Enter' && commandActions[clampedIdx]) {
+                    e.preventDefault();
+                    commandActions[clampedIdx]();
+                  }
+                }}
                 placeholder="Search portfolios, views, tickers (e.g. 'AAPL', 'stress', 'risk')..."
                 className="w-full bg-transparent text-sm text-ink placeholder:text-muted focus:outline-none"
               />
@@ -451,80 +560,66 @@ export const App: React.FC = () => {
             {/* Quick Suggestions & Filtered Results */}
             <div className="max-h-96 overflow-y-auto p-2 space-y-4">
               {/* Navigation Views */}
+              {filteredViews.length > 0 && (
               <div>
                 <div className="px-2.5 py-1 text-[11px] font-semibold text-muted uppercase ">
                   Dashboard Views
                 </div>
                 <div className="space-y-0.5 mt-1">
-                  {[
-                    { id: 'overview', label: 'Executive Dashboard', desc: 'Summary NAV, P&L, holdings and market events', icon: Activity },
-                    { id: 'profile', label: 'Personal profile', desc: 'Company performance and physical assets', icon: Wallet },
-                    { id: 'alerts', label: 'Risk Alerts & Breaches', desc: 'Active limit violations, warnings and utilization thresholds', icon: Flame },
-                    { id: 'liquidity', label: 'Liquidity Analytics', desc: 'Holdings depth, liquidation cost, bid-ask spread', icon: SlidersHorizontal },
-                    { id: 'stress', label: 'Stress Testing & Monte Carlo', desc: 'Historical stress shocks, tail quantiles, loss attribution', icon: Layers },
-                    { id: 'providers', label: 'External Data Feeds', desc: 'Market data providers, latency and connection status', icon: FileSpreadsheet },
-                  ]
-                    .filter((item) =>
-                      !searchQuery ||
-                      item.label.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                      item.desc.toLowerCase().includes(searchQuery.toLowerCase())
-                    )
-                    .map((item) => {
-                      const Icon = item.icon;
-                      return (
-                        <button
-                          key={item.id}
-                          type="button"
-                          onClick={() => {
-                            setActiveTab(item.id as any);
-                            setIsSearchOpen(false);
-                          }}
-                          className="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-left hover:bg-subtle/70 transition-colors group"
-                        >
-                          <div className="p-1.5 rounded-lg bg-subtle text-muted group-hover:text-positive group-hover:bg-brand-hover/10 transition-colors">
-                            <Icon className="size-4" />
+                  {filteredViews.map((item, idx) => {
+                    const Icon = item.icon;
+                    const isActive = clampedIdx === viewsOffset + idx;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onMouseEnter={() => setActiveSearchIdx(viewsOffset + idx)}
+                        onClick={commandActions[viewsOffset + idx]}
+                        className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl text-left transition-colors group ${
+                          isActive ? 'bg-brand-soft/70 text-ink' : 'hover:bg-subtle/70'
+                        }`}
+                      >
+                        <div className="p-1.5 rounded-lg bg-subtle text-muted group-hover:text-positive group-hover:bg-brand-hover/10 transition-colors">
+                          <Icon className="size-4" />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="text-xs font-medium text-secondary group-hover:text-ink">
+                            {item.label}
                           </div>
-                          <div className="flex-1 min-w-0">
-                            <div className="text-xs font-medium text-secondary group-hover:text-ink">
-                              {item.label}
-                            </div>
-                            <div className="text-[11px] text-muted truncate">
-                              {item.desc}
-                            </div>
+                          <div className="text-[11px] text-muted truncate">
+                            {item.desc}
                           </div>
-                          <kbd className="text-[10px] text-muted font-sans">Jump</kbd>
-                        </button>
-                      );
-                    })}
+                        </div>
+                        <kbd className="text-[10px] text-muted font-sans">Jump</kbd>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
+              )}
 
               {/* Portfolios List */}
-              {portfolioList.length > 0 && (
+              {filteredPortfolios.length > 0 && (
                 <div>
                   <div className="px-2.5 py-1 text-[11px] font-semibold text-muted uppercase ">
                     Portfolios & Funds
                   </div>
                   <div className="space-y-0.5 mt-1">
-                    {portfolioList
-                      .filter((p) =>
-                        !searchQuery ||
-                        p.portfolio_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                        p.portfolio_id.toLowerCase().includes(searchQuery.toLowerCase())
-                      )
-                      .slice(0, 5)
-                      .map((p) => (
+                    {filteredPortfolios.map((p, idx) => {
+                      const isActive = clampedIdx === portfoliosOffset + idx;
+                      return (
                         <button
                           key={p.portfolio_id}
                           type="button"
-                          onClick={() => {
-                            setSelectedPortfolio(p.portfolio_id);
-                            setIsSearchOpen(false);
-                          }}
-                          className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-left transition-colors ${selectedPortfolio === p.portfolio_id
+                          onMouseEnter={() => setActiveSearchIdx(portfoliosOffset + idx)}
+                          onClick={commandActions[portfoliosOffset + idx]}
+                          className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-left transition-colors ${
+                            isActive
+                              ? 'bg-brand-soft/70 text-ink'
+                              : selectedPortfolio === p.portfolio_id
                               ? 'bg-subtle/90 text-ink'
                               : 'hover:bg-subtle/50 text-secondary'
-                            }`}
+                          }`}
                         >
                           <div className="flex items-center gap-2.5">
                             <FolderOpen className="size-3.5 text-muted" />
@@ -532,7 +627,8 @@ export const App: React.FC = () => {
                           </div>
                           <span className="text-[10px] font-sans text-muted">{p.portfolio_id}</span>
                         </button>
-                      ))}
+                      );
+                    })}
                   </div>
                 </div>
               )}
@@ -546,30 +642,31 @@ export const App: React.FC = () => {
                   )}
                 </div>
                 <div className="space-y-0.5 mt-1">
-                  {/* If user typed a query, display live market search results */}
-                  {searchQuery.trim().length > 0 ? (
+                  {q.length > 0 ? (
                     liveSearchResults.length > 0 ? (
-                      liveSearchResults.map((t) => (
-                        <button
-                          key={t.symbol}
-                          type="button"
-                          onClick={() => {
-                            setSelectedTicker(t.symbol);
-                            setActiveTab('liquidity');
-                            setIsSearchOpen(false);
-                          }}
-                          className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-left hover:bg-subtle/70 transition-colors group"
-                        >
-                          <div className="flex items-center gap-2.5">
-                            <span className="text-xs font-bold font-sans text-positive">{t.symbol}</span>
-                            <span className="text-xs text-secondary truncate max-w-[260px]">{t.name}</span>
-                          </div>
-                          <div className="flex items-center gap-2 text-[10px] text-muted font-sans">
-                            <span>{t.sector}</span>
-                            <span className="px-1.5 py-0.5 rounded bg-subtle text-muted border border-line-strong/50">{t.exchange}</span>
-                          </div>
-                        </button>
-                      ))
+                      liveSearchResults.map((t, idx) => {
+                        const isActive = clampedIdx === tickersOffset + idx;
+                        return (
+                          <button
+                            key={t.symbol}
+                            type="button"
+                            onMouseEnter={() => setActiveSearchIdx(tickersOffset + idx)}
+                            onClick={commandActions[tickersOffset + idx]}
+                            className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-left transition-colors group ${
+                              isActive ? 'bg-brand-soft/70 text-ink' : 'hover:bg-subtle/70'
+                            }`}
+                          >
+                            <div className="flex items-center gap-2.5">
+                              <span className="text-xs font-bold font-sans text-positive">{t.symbol}</span>
+                              <span className="text-xs text-secondary truncate max-w-[260px]">{t.name}</span>
+                            </div>
+                            <div className="flex items-center gap-2 text-[10px] text-muted font-sans">
+                              <span>{t.sector}</span>
+                              <span className="px-1.5 py-0.5 rounded bg-subtle text-muted border border-line-strong/50">{t.exchange}</span>
+                            </div>
+                          </button>
+                        );
+                      })
                     ) : (
                       !isSearchingLive && (
                         <div className="px-3 py-2 text-xs text-muted italic">
@@ -578,33 +675,26 @@ export const App: React.FC = () => {
                       )
                     )
                   ) : (
-                    /* Default popular benchmark assets when search box is empty */
-                    [
-                      { symbol: 'AAPL', name: 'Apple Inc.', sector: 'Information Technology' },
-                      { symbol: 'MSFT', name: 'Microsoft Corp.', sector: 'Software & Cloud' },
-                      { symbol: 'AMZN', name: 'Amazon.com', sector: 'Consumer Discretionary' },
-                      { symbol: 'NVDA', name: 'NVIDIA Corporation', sector: 'Semiconductors' },
-                      { symbol: 'VOO', name: 'Vanguard S&P 500 ETF', sector: 'Broad Index ETF' },
-                      { symbol: 'TSLA', name: 'Tesla, Inc.', sector: 'Automotive / Energy' },
-                      { symbol: 'GOOGL', name: 'Alphabet Inc.', sector: 'Communication Services' },
-                    ].map((t) => (
-                      <button
-                        key={t.symbol}
-                        type="button"
-                        onClick={() => {
-                          setSelectedTicker(t.symbol);
-                          setActiveTab('liquidity');
-                          setIsSearchOpen(false);
-                        }}
-                        className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-left hover:bg-subtle/70 transition-colors group"
-                      >
-                        <div className="flex items-center gap-2.5">
-                          <span className="text-xs font-bold font-sans text-secondary group-hover:text-positive">{t.symbol}</span>
-                          <span className="text-xs text-muted">{t.name}</span>
-                        </div>
-                        <span className="text-[10px] text-muted">{t.sector}</span>
-                      </button>
-                    ))
+                    defaultTickers.map((t, idx) => {
+                      const isActive = clampedIdx === tickersOffset + idx;
+                      return (
+                        <button
+                          key={t.symbol}
+                          type="button"
+                          onMouseEnter={() => setActiveSearchIdx(tickersOffset + idx)}
+                          onClick={commandActions[tickersOffset + idx]}
+                          className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-left transition-colors group ${
+                            isActive ? 'bg-brand-soft/70 text-ink' : 'hover:bg-subtle/70'
+                          }`}
+                        >
+                          <div className="flex items-center gap-2.5">
+                            <span className="text-xs font-bold font-sans text-secondary group-hover:text-positive">{t.symbol}</span>
+                            <span className="text-xs text-muted">{t.name}</span>
+                          </div>
+                          <span className="text-[10px] text-muted">{t.sector}</span>
+                        </button>
+                      );
+                    })
                   )}
                 </div>
               </div>
@@ -613,11 +703,12 @@ export const App: React.FC = () => {
             {/* Footer tips */}
             <div className="px-4 py-2 border-t border-line bg-canvas/60 flex items-center justify-between text-[11px] text-muted">
               <span>Press <kbd className="px-1 py-0.5 bg-subtle rounded font-sans text-muted">Esc</kbd> to close</span>
-              <span>Navigate with click or search query</span>
+              <span>Use ↑↓ and Enter or click to navigate</span>
             </div>
           </div>
         </ModalSurface>
-      )}
+        );
+      })()}
 
       {/* Export Institutional Dataset Modal */}
       <ExportModal

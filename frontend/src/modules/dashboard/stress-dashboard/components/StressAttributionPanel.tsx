@@ -85,6 +85,7 @@ export const StressAttributionPanel: React.FC<StressAttributionPanelProps> = ({
           {(['POSITION', 'SECTOR', 'FACTOR'] as const).map((dim) => (
             <button
               key={dim}
+              type="button"
               onClick={() => setViewDimension(dim)}
               className={`px-3 py-1 text-xs font-medium rounded transition ${
                 viewDimension === dim
@@ -168,7 +169,7 @@ export const StressAttributionPanel: React.FC<StressAttributionPanelProps> = ({
               <th className="py-2.5 px-3 w-40">Relative Impact Bar</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-800/60 font-sans">
+          <tbody className="divide-y divide-line font-sans">
             {currentContributors.length === 0 ? (
               <tr>
                 <td colSpan={6} className="py-4 text-center text-muted font-sans">

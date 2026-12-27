@@ -622,6 +622,10 @@ export const PortfolioLiquidityTable: React.FC<PortfolioLiquidityTableProps> = (
 
               <button
 
+                type="button"
+
+                aria-label="Clear search"
+
                 onClick={() => setSearchTerm('')}
 
                 className="absolute right-2 top-1.5 text-xs text-muted hover:text-secondary"
@@ -778,7 +782,7 @@ export const PortfolioLiquidityTable: React.FC<PortfolioLiquidityTableProps> = (
 
             </thead>
 
-            <tbody className="divide-y divide-slate-800/60 font-sans">
+            <tbody className="divide-y divide-line font-sans">
 
               {filteredAndSortedHoldings.map((h: HoldingLiquiditySummary) => {
 
@@ -808,7 +812,23 @@ export const PortfolioLiquidityTable: React.FC<PortfolioLiquidityTableProps> = (
 
                     key={h.instrument_id}
 
+                    tabIndex={0}
+
+                    role="button"
+
                     onClick={() => onSelectInstrument(h.instrument_id)}
+
+                    onKeyDown={(e) => {
+
+                      if (e.key === 'Enter' || e.key === ' ') {
+
+                        e.preventDefault();
+
+                        onSelectInstrument(h.instrument_id);
+
+                      }
+
+                    }}
 
                     className={`cursor-pointer transition-colors ${
 

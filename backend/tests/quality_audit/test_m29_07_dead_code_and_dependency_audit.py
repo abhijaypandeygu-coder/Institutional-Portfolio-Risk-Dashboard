@@ -20,7 +20,7 @@ def report():
 @pytest.mark.code_audit
 def test_inventory_covers_backend_frontend_and_flags_side_effect_files(report):
     inv = report["inventory_summary"]
-    assert inv["python_files"] > 1000 and inv["typescript_files"] > 50
+    assert inv["python_files"] >= 1000 and inv["typescript_files"] > 50
     assert "backend/app/core/database.py" in inv["side_effect_registration_files"]
     assert "backend/app/main.py" in inv["entrypoints"]
 

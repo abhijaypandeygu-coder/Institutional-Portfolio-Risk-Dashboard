@@ -21,6 +21,7 @@ import { ScenarioDetailResultResponse } from '../../../../types/dashboard';
 interface ScenarioResultsPanelProps {
   data: ScenarioDetailResultResponse | null;
   loading: boolean;
+  emptyMessage?: string;
   onRefresh?: () => void;
   onRerun?: () => void;
   onCompare?: () => void;
@@ -29,6 +30,7 @@ interface ScenarioResultsPanelProps {
 export const ScenarioResultsPanel: React.FC<ScenarioResultsPanelProps> = ({
   data,
   loading,
+  emptyMessage,
   onRefresh,
   onRerun,
   onCompare,
@@ -58,7 +60,7 @@ export const ScenarioResultsPanel: React.FC<ScenarioResultsPanelProps> = ({
   if (!data) {
     return (
       <div className="bg-surface border border-line rounded-lg p-8 text-center text-muted">
-        No scenario calculation selected. Select a scenario from the library above to inspect results.
+        {emptyMessage || 'No scenario calculation selected. Select a scenario from the library above to inspect results.'}
       </div>
     );
   }
@@ -100,7 +102,7 @@ export const ScenarioResultsPanel: React.FC<ScenarioResultsPanelProps> = ({
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement('a');
     link.setAttribute('href', encodedUri);
-    link.setAttribute('download', `stress_test_${summary.scenario_name.replace(/\\s+/g, '_')}.csv`);
+    link.setAttribute('download', `stress_test_${summary.scenario_name.replace(/\s+/g, '_')}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -113,7 +115,7 @@ export const ScenarioResultsPanel: React.FC<ScenarioResultsPanelProps> = ({
       {actionMessage && (
         <div className="bg-brand text-white text-xs px-4 py-2 rounded shadow-md flex items-center justify-between transition-all">
           <span>{actionMessage}</span>
-          <button onClick={() => setActionMessage(null)} className="ml-4 font-bold">✕</button>
+          <button type="button" onClick={() => setActionMessage(null)} className="ml-4 font-bold">✕</button>
         </div>
       )}
 
@@ -149,6 +151,7 @@ export const ScenarioResultsPanel: React.FC<ScenarioResultsPanelProps> = ({
         <div className="flex flex-wrap items-center gap-2">
           {/* Reload Results vs Re-run Scenario */}
           <button
+            type="button"
             onClick={onRefresh}
             title="Refresh displayed results from database"
             className="px-2.5 py-1.5 text-xs font-medium text-secondary bg-subtle hover:bg-hover border border-line-strong rounded flex items-center gap-1.5 transition"
@@ -158,6 +161,7 @@ export const ScenarioResultsPanel: React.FC<ScenarioResultsPanelProps> = ({
           </button>
 
           <button
+            type="button"
             onClick={onRerun || onRefresh}
             title="Recalculate simulation engine with latest prices"
             className="px-2.5 py-1.5 text-xs font-medium text-white bg-brand hover:bg-brand-hover rounded flex items-center gap-1.5 shadow-sm transition"
@@ -170,6 +174,7 @@ export const ScenarioResultsPanel: React.FC<ScenarioResultsPanelProps> = ({
 
           {/* Scenario lifecycle buttons */}
           <button
+            type="button"
             onClick={() => notifyAction('Scenario saved to custom workspace.')}
             className="px-2.5 py-1.5 text-xs font-medium text-secondary bg-subtle hover:bg-hover border border-line-strong rounded flex items-center gap-1.5 transition"
           >
@@ -178,6 +183,7 @@ export const ScenarioResultsPanel: React.FC<ScenarioResultsPanelProps> = ({
           </button>
 
           <button
+            type="button"
             onClick={() => notifyAction('Scenario duplicated as editable draft.')}
             className="px-2.5 py-1.5 text-xs font-medium text-secondary bg-subtle hover:bg-hover border border-line-strong rounded flex items-center gap-1.5 transition"
           >
@@ -186,6 +192,7 @@ export const ScenarioResultsPanel: React.FC<ScenarioResultsPanelProps> = ({
           </button>
 
           <button
+            type="button"
             onClick={() => notifyAction('Scenario parameter editor opened.')}
             className="px-2.5 py-1.5 text-xs font-medium text-secondary bg-subtle hover:bg-hover border border-line-strong rounded flex items-center gap-1.5 transition"
           >
@@ -195,6 +202,7 @@ export const ScenarioResultsPanel: React.FC<ScenarioResultsPanelProps> = ({
 
           {onCompare && (
             <button
+              type="button"
               onClick={onCompare}
               className="px-2.5 py-1.5 text-xs font-medium text-secondary bg-subtle hover:bg-hover border border-line-strong rounded flex items-center gap-1.5 transition"
             >
@@ -204,6 +212,7 @@ export const ScenarioResultsPanel: React.FC<ScenarioResultsPanelProps> = ({
           )}
 
           <button
+            type="button"
             onClick={() => notifyAction('Viewing last 10 execution runs for this scenario.')}
             className="px-2.5 py-1.5 text-xs font-medium text-secondary bg-subtle hover:bg-hover border border-line-strong rounded flex items-center gap-1.5 transition"
           >
@@ -212,6 +221,7 @@ export const ScenarioResultsPanel: React.FC<ScenarioResultsPanelProps> = ({
           </button>
 
           <button
+            type="button"
             onClick={handleExport}
             className="px-2.5 py-1.5 text-xs font-medium text-secondary bg-subtle hover:bg-hover border border-line-strong rounded flex items-center gap-1.5 transition"
           >
@@ -320,6 +330,7 @@ export const ScenarioResultsPanel: React.FC<ScenarioResultsPanelProps> = ({
       {/* Scenario Configuration Details / Assumptions Table */}
       <div className="border border-line rounded-lg overflow-hidden">
         <button
+          type="button"
           onClick={() => setShowAssumptions(!showAssumptions)}
           className="w-full bg-subtle/60 px-4 py-3 flex items-center justify-between text-xs font-semibold text-secondary hover:bg-hover transition"
         >
@@ -430,7 +441,7 @@ export const ScenarioResultsPanel: React.FC<ScenarioResultsPanelProps> = ({
                 <th className="py-2.5 px-3 text-right">Loss Contrib</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/60 font-sans">
+            <tbody className="divide-y divide-line font-sans">
               {positions.length === 0 ? (
                 <tr>
                   <td colSpan={10} className="py-4 text-center text-muted">

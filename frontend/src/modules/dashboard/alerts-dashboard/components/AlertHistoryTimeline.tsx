@@ -28,7 +28,7 @@ export const AlertHistoryTimeline: React.FC<AlertHistoryTimelineProps> = ({ even
   const renderEventIcon = (type: string) => {
     switch (type) {
       case 'TRIGGERED':
-        return <Zap className="size-2.5 text-yellow-400" />;
+        return <Zap className="size-2.5 text-warning" />;
       case 'ACKNOWLEDGED':
         return <Mail className="size-2.5 text-brand" />;
       case 'ASSIGNED':

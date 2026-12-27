@@ -61,7 +61,7 @@ function PositionChart({ symbols }: { symbols: string[] }) {
   const y = (change: number) => 19 + (top - change) / (top - bottom) * 180;
   return <section className="profile-card" aria-labelledby="profile-chart-heading">
     <div className="flex flex-wrap items-center justify-between gap-3"><h2 id="profile-chart-heading" className="text-lg font-semibold">Company performance</h2>
-      <button className="text-sm text-brand" onClick={refresh.refresh} disabled={refresh.running}>Refresh prices</button></div>
+      <button type="button" className="text-sm text-brand" onClick={refresh.refresh} disabled={refresh.running}>Refresh prices</button></div>
     <p className="mt-1 text-sm text-muted">One month of adjusted daily closes from Yahoo Finance. Each line starts at 0% on its first available trading day and tracks the share price in its own currency.</p>
     <div className="mt-3 flex flex-wrap gap-2" aria-label="Market session status">{symbols.map(symbol => { const session = sessionStatus(symbol); return <span key={symbol} className={session.open ? 'market-session-chip market-session-chip-open' : 'market-session-chip market-session-chip-closed'}><span aria-hidden className="market-session-dot" />{symbol}: {session.label}</span>; })}</div>
     {points.length > 0 ? <svg viewBox="0 0 708 231" className="profile-plot" role="img" aria-label="One-month percentage price change for the selected companies">
@@ -73,7 +73,7 @@ function PositionChart({ symbols }: { symbols: string[] }) {
     </svg> : <p role="status" className="my-6 text-sm text-muted">{!symbols.length ? 'No open stock positions.' : refresh.running ? 'Loading daily prices…' : 'No price series available for the current selection.'}</p>}
     <div className="mt-3 flex flex-wrap gap-2">{symbols.map((s, i) => {
       const rows = series[s], latest = rows?.[rows.length - 1];
-      return <button key={s} aria-pressed={!hidden.includes(s)} className="profile-series" onClick={() => setHidden(old => old.includes(s) ? old.filter(t => t !== s) : [...old, s])}>
+      return <button type="button" key={s} aria-pressed={!hidden.includes(s)} className="profile-series" onClick={() => setHidden(old => old.includes(s) ? old.filter(t => t !== s) : [...old, s])}>
         <i aria-hidden="true" style={{ background: palette[i % palette.length] }} /><strong>{s}</strong><span className={sessionStatus(s).open ? 'market-session-inline market-session-inline-open' : 'market-session-inline'}><span aria-hidden className="market-session-dot" />{sessionStatus(s).open ? 'Open' : 'Closed'}</span>
         <span>{latest ? percent(latest.change) + ' · ' + dateLabel(latest.day) : rows || refresh.error ? 'History unavailable' : 'Loading…'}</span></button>;
     })}</div>

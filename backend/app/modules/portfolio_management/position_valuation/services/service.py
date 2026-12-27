@@ -192,6 +192,8 @@ class PositionValuationService:
 
         # List all position books in portfolio
         books = await self.pos_repo.list_books_by_portfolio(portfolio_id)
+        if pf is None and not books:
+            raise LookupError(f"Portfolio '{portfolio_id}' not found.")
 
         gross_long_val = Decimal("0.0")
         gross_short_val = Decimal("0.0")

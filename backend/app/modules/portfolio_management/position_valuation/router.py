@@ -1,7 +1,7 @@
 """REST API Router for M05.03 - Position Valuation."""
 from datetime import datetime
 from typing import List, Optional
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.app.core.database import get_db
@@ -30,6 +30,8 @@ async def run_valuation(payload: RunValuationRequest, db: AsyncSession = Depends
             provided_marks=payload.mark_prices,
             provided_fx_rates=payload.fx_rates_to_base,
         )
+    except LookupError as e:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
     except ValueError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
@@ -68,14 +70,21 @@ async def get_latest_portfolio_summary(portfolio_id: str, db: AsyncSession = Dep
     snap = await service.repo.get_latest_portfolio_snapshot(portfolio_id)
     if not snap:
         # Run valuation on demand if no snapshot exists yet
-        snap = await service.run_portfolio_valuation(portfolio_id)
+        try:
+            snap = await service.run_portfolio_valuation(portfolio_id)
+        except LookupError as e:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
     return snap
 
 
 @router.get("/portfolios/{portfolio_id}/history", response_model=List[PortfolioValuationSnapshotResponse])
-async def list_portfolio_valuation_history(portfolio_id: str, db: AsyncSession = Depends(get_db)):
+async def list_portfolio_valuation_history(
+    portfolio_id: str,
+    limit: Optional[int] = Query(None, ge=1, le=500),
+    db: AsyncSession = Depends(get_db),
+):
     service = PositionValuationService(db)
-    return await service.repo.list_portfolio_snapshots(portfolio_id)
+    return await service.repo.list_portfolio_snapshots(portfolio_id, limit=limit)
 
 
 # ---------------------------------------------------------------------------

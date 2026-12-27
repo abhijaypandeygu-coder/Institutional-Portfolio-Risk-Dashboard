@@ -37,6 +37,12 @@ async def register_position_book(payload: PositionBookRegisterRequest, db: Async
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
 
+@router.get("/reconciliation", response_model=List[PositionReconciliationResponse])
+async def list_reconciliations(portfolio_id: Optional[str] = None, db: AsyncSession = Depends(get_db)):
+    service = PositionManagementService(db)
+    return await service.repo.list_reconciliations(portfolio_id)
+
+
 @router.get("/{position_id}", response_model=PositionBookResponse)
 async def get_position_book(position_id: str, db: AsyncSession = Depends(get_db)):
     service = PositionManagementService(db)
@@ -152,12 +158,6 @@ async def submit_reconciliation(payload: PositionReconciliationSubmitRequest, db
     return await service.submit_reconciliation(payload)
 
 
-@router.get("/reconciliation", response_model=List[PositionReconciliationResponse])
-async def list_reconciliations(portfolio_id: Optional[str] = None, db: AsyncSession = Depends(get_db)):
-    service = PositionManagementService(db)
-    return await service.repo.list_reconciliations(portfolio_id)
-
-
 # ---------------------------------------------------------------------------
 # 7. DETERMINISTIC REBUILD
 # ---------------------------------------------------------------------------
@@ -167,5 +167,7 @@ async def rebuild_position(position_id: str, db: AsyncSession = Depends(get_db))
     try:
         return await service.rebuild_position_history(position_id)
     except ValueError as e:
+        if "not found" in str(e).lower():
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 

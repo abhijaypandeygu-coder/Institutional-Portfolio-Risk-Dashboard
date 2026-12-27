@@ -64,7 +64,7 @@ function Stories({ topic }: { topic: string }) {
       e.preventDefault(); setRequest(old => ({ revision: old.revision + 1, credential: topic === 'broker' ? key.trim() : '' }));
     }}>
       {topic === 'broker' && <label className="grid gap-1">Operator access key<input className="rounded-lg border border-line p-2" type="password" required autoComplete="off" value={key} onChange={e => setKey(e.target.value)} /></label>}
-      <button className="rounded-lg border border-line px-3 py-1 text-brand" disabled={busy || (topic === 'broker' && !key.trim())}>{topic === 'broker' && !feed ? 'Load broker news' : 'Refresh news'}</button>
+      <button type="submit" className="rounded-lg border border-line px-3 py-1 text-brand" disabled={busy || (topic === 'broker' && !key.trim())}>{topic === 'broker' && !feed ? 'Load broker news' : 'Refresh news'}</button>
     </form>
     <p role="status" className="mt-3 text-xs text-muted">{busy ? 'Loading headlines…' : error || (feed && !feed.articles.length ? 'No articles returned for this selection.' : '')}</p>
     {feed && <><p className="mt-2 text-xs text-muted">{feed.source} · Last retrieved {dateTime(feed.retrieved_at) || 'at an unknown time'}</p>
@@ -73,7 +73,7 @@ function Stories({ topic }: { topic: string }) {
         <a href={article.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-brand hover:underline">{article.title} <ArrowUpRight aria-hidden="true" className="inline size-3.5" /></a>
         {article.summary && article.summary !== article.title && <p className="mt-1 text-sm text-secondary">{article.summary}</p>}
       </li>)}</ul>
-      {feed.articles.length > 4 && <button className="text-sm font-medium text-brand" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
+      {feed.articles.length > 4 && <button type="button" className="text-sm font-medium text-brand" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
         {expanded ? 'Show fewer headlines' : 'Show all ' + feed.articles.length + ' headlines'}</button>}</>}
   </>;
 }

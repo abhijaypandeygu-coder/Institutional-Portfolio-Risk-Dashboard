@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useId } from 'react';
 import { AlertTriangle } from 'lucide-react';
 
 interface ActionModalProps {
@@ -18,7 +18,7 @@ export const AlertActionModal: React.FC<ActionModalProps> = ({
   isOpen,
   title,
   confirmLabel,
-  confirmColorClass = 'bg-brand hover:bg-brand-hover',
+  confirmColorClass = 'bg-brand hover:bg-brand-hover text-white',
   warningNotice,
   requiresRationale = false,
   requiresAssignee = false,
@@ -29,6 +29,19 @@ export const AlertActionModal: React.FC<ActionModalProps> = ({
   const [notes, setNotes] = useState('');
   const [rationale, setRationale] = useState('');
   const [assignee, setAssignee] = useState('');
+  const titleId = useId();
+  const assigneeId = useId();
+  const rationaleId = useId();
+  const notesId = useId();
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !loading) onClose();
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, loading, onClose]);
 
   if (!isOpen) return null;
 
@@ -45,9 +58,19 @@ export const AlertActionModal: React.FC<ActionModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 ">
-      <div className="bg-surface border border-line-strong rounded-lg max-w-md w-full p-5 shadow-xl text-ink">
-        <h3 className="text-base font-semibold mb-3">{title}</h3>
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+      onClick={(e) => {
+        if (e.target === e.currentTarget && !loading) onClose();
+      }}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        className="bg-surface border border-line-strong rounded-lg max-w-md w-full p-5 shadow-xl text-ink"
+      >
+        <h3 id={titleId} className="text-base font-semibold mb-3">{title}</h3>
 
         {warningNotice && (
           <div className="mb-4 p-3 rounded bg-warning-soft/60 border border-warning/20 text-warning text-xs">
@@ -62,10 +85,11 @@ export const AlertActionModal: React.FC<ActionModalProps> = ({
         <form onSubmit={handleSubmit} className="space-y-3">
           {requiresAssignee && (
             <div>
-              <label className="block text-xs font-medium text-muted mb-1">
+              <label htmlFor={assigneeId} className="block text-xs font-medium text-muted mb-1">
                 Assignee User ID / Name <span className="text-negative">*</span>
               </label>
               <input
+                id={assigneeId}
                 type="text"
                 value={assignee}
                 onChange={(e) => setAssignee(e.target.value)}
@@ -78,10 +102,11 @@ export const AlertActionModal: React.FC<ActionModalProps> = ({
 
           {requiresRationale && (
             <div>
-              <label className="block text-xs font-medium text-muted mb-1">
+              <label htmlFor={rationaleId} className="block text-xs font-medium text-muted mb-1">
                 Mandatory Resolution Rationale <span className="text-negative">*</span>
               </label>
               <textarea
+                id={rationaleId}
                 value={rationale}
                 onChange={(e) => setRationale(e.target.value)}
                 placeholder="Provide detailed institutional reason for closing this risk alert..."
@@ -93,8 +118,9 @@ export const AlertActionModal: React.FC<ActionModalProps> = ({
           )}
 
           <div>
-            <label className="block text-xs font-medium text-muted mb-1">Operational Notes (Optional)</label>
+            <label htmlFor={notesId} className="block text-xs font-medium text-muted mb-1">Operational Notes (Optional)</label>
             <textarea
+              id={notesId}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Audit log / contextual notes..."
@@ -115,7 +141,7 @@ export const AlertActionModal: React.FC<ActionModalProps> = ({
             <button
               type="submit"
               disabled={loading || (requiresRationale && !rationale.trim()) || (requiresAssignee && !assignee.trim())}
-              className={`px-3 py-1.5 rounded text-xs font-semibold text-ink transition ${confirmColorClass} disabled:opacity-50`}
+              className={`px-3 py-1.5 rounded text-xs font-semibold transition ${confirmColorClass} disabled:opacity-50`}
             >
               {loading ? 'Processing...' : confirmLabel}
             </button>

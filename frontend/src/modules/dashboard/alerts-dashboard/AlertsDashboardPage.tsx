@@ -68,10 +68,31 @@ export const AlertsDashboardPage: React.FC<AlertsDashboardPageProps> = ({ portfo
   // Loading & Feedback
   const [loading, setLoading] = useState<boolean>(false);
   const [historyLoading, setHistoryLoading] = useState<boolean>(false);
-  const [bannerMessage, setBannerMessage] = useState<{ text: string; type: 'info' | 'warn' | 'success' } | null>(null);
+  const [fetchError, setFetchError] = useState<string | null>(null);
+  const [bannerMessage, setBannerMessage] = useState<{ text: string; type: 'info' | 'warn' | 'success' | 'error' } | null>(null);
+
+  const selectedAlertId = selectedAlertDetail?.alert?.alert_id ?? selectedAlertDetail?.alert_id;
+  const activeBreachCount = breachSummary?.counts?.total_active ?? breachSummary?.total_active_breaches ?? 0;
+  const unacknowledgedAlertCount = alertSummary?.counts?.unacknowledged ?? alertSummary?.unacknowledged_alerts ?? 0;
+
+  const extractErrorMessage = async (res: Response, fallback: string): Promise<string> => {
+    try {
+      const body = await res.json();
+      if (typeof body?.detail === 'string') return body.detail;
+      if (Array.isArray(body?.detail)) {
+        return body.detail.map((d: any) => d?.msg || String(d)).join('; ');
+      }
+      if (body?.error?.message) return body.error.message;
+      if (body?.message) return body.message;
+    } catch {
+      // ignore JSON parse failure
+    }
+    return `${fallback} (HTTP ${res.status})`;
+  };
 
   // Fetch Summaries & Feeds
   const fetchData = useCallback(async () => {
+    const errors: string[] = [];
     try {
       // 1. Breach Summary & List
       const breachSumParams = new URLSearchParams();
@@ -79,6 +100,8 @@ export const AlertsDashboardPage: React.FC<AlertsDashboardPageProps> = ({ portfo
       const bSumRes = await fetch(`/api/v1/dashboard/alerts/breaches/summary?${breachSumParams.toString()}`);
       if (bSumRes.ok) {
         setBreachSummary(await bSumRes.json());
+      } else {
+        errors.push(`Breach summary failed (HTTP ${bSumRes.status})`);
       }
 
       const breachListParams = new URLSearchParams();
@@ -88,6 +111,8 @@ export const AlertsDashboardPage: React.FC<AlertsDashboardPageProps> = ({ portfo
       if (bListRes.ok) {
         const bData = await bListRes.json();
         setBreaches(Array.isArray(bData) ? bData : (bData.items || []));
+      } else {
+        errors.push(`Active breaches list failed (HTTP ${bListRes.status})`);
       }
 
       // 2. Alert Summary & Feed
@@ -96,6 +121,8 @@ export const AlertsDashboardPage: React.FC<AlertsDashboardPageProps> = ({ portfo
       const aSumRes = await fetch(`/api/v1/dashboard/alerts/summary?${alertSumParams.toString()}`);
       if (aSumRes.ok) {
         setAlertSummary(await aSumRes.json());
+      } else {
+        errors.push(`Alert summary failed (HTTP ${aSumRes.status})`);
       }
 
       const alertFeedParams = new URLSearchParams();
@@ -106,9 +133,14 @@ export const AlertsDashboardPage: React.FC<AlertsDashboardPageProps> = ({ portfo
       if (aFeedRes.ok) {
         const aData = await aFeedRes.json();
         setAlertFeed(Array.isArray(aData) ? aData : (aData.items || []));
+      } else {
+        errors.push(`Alert feed failed (HTTP ${aFeedRes.status})`);
       }
+
+      setFetchError(errors.length > 0 ? errors.join(' · ') : null);
     } catch (err) {
       console.error('Error fetching alerts dashboard data:', err);
+      setFetchError('Unable to load alerts and breaches from the server. Displayed data may be incomplete.');
     }
   }, [selectedPortfolioId, severityFilter, statusFilter]);
 
@@ -134,7 +166,8 @@ export const AlertsDashboardPage: React.FC<AlertsDashboardPageProps> = ({ portfo
         if (pRes.ok) {
           const p = await pRes.json();
           setPreferences(p);
-          if (p.auto_refresh_interval_sec) setRefreshInterval(p.auto_refresh_interval_sec);
+          const intervalSec = p.auto_refresh_interval_seconds ?? p.auto_refresh_interval_sec;
+          if (intervalSec) setRefreshInterval(intervalSec);
         }
         const vRes = await fetch('/api/v1/dashboard/alerts/saved-views');
         if (vRes.ok) {
@@ -169,82 +202,112 @@ export const AlertsDashboardPage: React.FC<AlertsDashboardPageProps> = ({ portfo
 
   // Actions
   const handleAcknowledgeAlert = async (alertId: string, notes?: string) => {
-    const res = await fetch(`/api/v1/dashboard/alerts/${alertId}/acknowledge`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ notes }),
-    });
-    if (res.ok) {
-      const data = await res.json();
-      setBannerMessage({ text: data.message, type: 'success' });
-      fetchData();
-      if (selectedAlertDetail?.alert_id === alertId) {
-        handleSelectAlert({ ...selectedAlertDetail, alert_id: alertId } as AlertFeedItem);
+    try {
+      const res = await fetch(`/api/v1/dashboard/alerts/${alertId}/acknowledge`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ notes }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setBannerMessage({ text: data.message || 'Alert acknowledged.', type: 'success' });
+        fetchData();
+        if (selectedAlertId === alertId) {
+          handleSelectAlert({ alert_id: alertId } as AlertFeedItem);
+        }
+      } else {
+        setBannerMessage({ text: await extractErrorMessage(res, 'Failed to acknowledge alert'), type: 'error' });
       }
+    } catch {
+      setBannerMessage({ text: 'Network error while acknowledging alert.', type: 'error' });
     }
   };
 
   const handleAssignAlert = async (alertId: string, assignedTo: string, notes?: string) => {
-    const res = await fetch(`/api/v1/dashboard/alerts/${alertId}/assign`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ assigned_to: assignedTo, notes }),
-    });
-    if (res.ok) {
-      const data = await res.json();
-      setBannerMessage({ text: data.message, type: 'success' });
-      fetchData();
-      if (selectedAlertDetail?.alert_id === alertId) {
-        handleSelectAlert({ ...selectedAlertDetail, alert_id: alertId } as AlertFeedItem);
+    try {
+      const res = await fetch(`/api/v1/dashboard/alerts/${alertId}/assign`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ assigned_to: assignedTo, notes }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setBannerMessage({ text: data.message || 'Alert assigned.', type: 'success' });
+        fetchData();
+        if (selectedAlertId === alertId) {
+          handleSelectAlert({ alert_id: alertId } as AlertFeedItem);
+        }
+      } else {
+        setBannerMessage({ text: await extractErrorMessage(res, 'Failed to assign alert'), type: 'error' });
       }
+    } catch {
+      setBannerMessage({ text: 'Network error while assigning alert.', type: 'error' });
     }
   };
 
   const handleCloseAlert = async (alertId: string, rationale: string, notes?: string) => {
-    const res = await fetch(`/api/v1/dashboard/alerts/${alertId}/close`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ resolution_rationale: rationale, notes }),
-    });
-    if (res.ok) {
-      const data = await res.json();
-      setBannerMessage({
-        text: data.warning_note ? `${data.message} (${data.warning_note})` : data.message,
-        type: data.warning_note ? 'warn' : 'success',
+    try {
+      const res = await fetch(`/api/v1/dashboard/alerts/${alertId}/close`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ resolution_rationale: rationale, notes }),
       });
-      fetchData();
-      if (selectedAlertDetail?.alert_id === alertId) {
-        handleSelectAlert({ ...selectedAlertDetail, alert_id: alertId } as AlertFeedItem);
+      if (res.ok) {
+        const data = await res.json();
+        setBannerMessage({
+          text: data.warning_note ? `${data.message} (${data.warning_note})` : (data.message || 'Alert closed.'),
+          type: data.warning_note ? 'warn' : 'success',
+        });
+        fetchData();
+        if (selectedAlertId === alertId) {
+          handleSelectAlert({ alert_id: alertId } as AlertFeedItem);
+        }
+      } else {
+        setBannerMessage({ text: await extractErrorMessage(res, 'Failed to close alert'), type: 'error' });
       }
+    } catch {
+      setBannerMessage({ text: 'Network error while closing alert.', type: 'error' });
     }
   };
 
   const handleReopenAlert = async (alertId: string, notes?: string) => {
-    const res = await fetch(`/api/v1/dashboard/alerts/${alertId}/reopen`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ notes }),
-    });
-    if (res.ok) {
-      const data = await res.json();
-      setBannerMessage({ text: data.message, type: 'info' });
-      fetchData();
-      if (selectedAlertDetail?.alert_id === alertId) {
-        handleSelectAlert({ ...selectedAlertDetail, alert_id: alertId } as AlertFeedItem);
+    try {
+      const res = await fetch(`/api/v1/dashboard/alerts/${alertId}/reopen`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ notes }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setBannerMessage({ text: data.message || 'Alert reopened.', type: 'info' });
+        fetchData();
+        if (selectedAlertId === alertId) {
+          handleSelectAlert({ alert_id: alertId } as AlertFeedItem);
+        }
+      } else {
+        setBannerMessage({ text: await extractErrorMessage(res, 'Failed to reopen alert'), type: 'error' });
       }
+    } catch {
+      setBannerMessage({ text: 'Network error while reopening alert.', type: 'error' });
     }
   };
 
   const handleAcknowledgeBreach = async (breachId: string) => {
-    const res = await fetch(`/api/v1/dashboard/alerts/breaches/${breachId}/acknowledge`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ notes: 'Acknowledged via Institutional Alerts Dashboard' }),
-    });
-    if (res.ok) {
-      const data = await res.json();
-      setBannerMessage({ text: data.message, type: 'success' });
-      fetchData();
+    try {
+      const res = await fetch(`/api/v1/dashboard/alerts/breaches/${breachId}/acknowledge`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ notes: 'Acknowledged via Institutional Alerts Dashboard' }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setBannerMessage({ text: data.message || 'Breach acknowledged.', type: 'success' });
+        fetchData();
+      } else {
+        setBannerMessage({ text: await extractErrorMessage(res, 'Failed to acknowledge breach'), type: 'error' });
+      }
+    } catch {
+      setBannerMessage({ text: 'Network error while acknowledging breach.', type: 'error' });
     }
   };
 
@@ -277,6 +340,7 @@ export const AlertsDashboardPage: React.FC<AlertsDashboardPageProps> = ({ portfo
 
           {/* Severity filter */}
           <select
+            aria-label="Filter alerts by severity"
             value={severityFilter}
             onChange={(e) => setSeverityFilter(e.target.value)}
             className="max-w-full px-3 py-1.5 bg-surface border border-line-strong rounded text-xs text-secondary font-sans focus:outline-none focus:border-indigo-500"
@@ -285,20 +349,24 @@ export const AlertsDashboardPage: React.FC<AlertsDashboardPageProps> = ({ portfo
             <option value="EMERGENCY">Emergency (L3)</option>
             <option value="CRITICAL">Critical (L2)</option>
             <option value="WARNING">Warning (L1)</option>
+            <option value="LOW">Low</option>
             <option value="INFO">Info</option>
           </select>
 
           {/* Status filter */}
           <select
+            aria-label="Filter alerts by status"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
             className="max-w-full px-3 py-1.5 bg-surface border border-line-strong rounded text-xs text-secondary font-sans focus:outline-none focus:border-indigo-500"
           >
             <option value="">All Statuses</option>
+            <option value="OPEN">Open</option>
             <option value="TRIGGERED">Triggered</option>
             <option value="ACKNOWLEDGED">Acknowledged</option>
             <option value="INVESTIGATING">Investigating</option>
             <option value="ESCALATED">Escalated</option>
+            <option value="REOPENED">Reopened</option>
             <option value="RESOLVED">Resolved</option>
             <option value="CLOSED">Closed</option>
           </select>
@@ -326,11 +394,31 @@ export const AlertsDashboardPage: React.FC<AlertsDashboardPageProps> = ({ portfo
         </div>
       </div>
 
+      {/* Fetch Error Banner */}
+      {fetchError && (
+        <div
+          role="alert"
+          className="p-3 rounded text-xs flex items-center justify-between border bg-negative-soft/70 border-negative/20 text-negative"
+        >
+          <span>{fetchError}</span>
+          <button
+            type="button"
+            onClick={() => fetchData()}
+            className="ml-4 px-2 py-0.5 rounded border border-negative/30 hover:bg-negative-soft text-negative font-semibold"
+          >
+            Retry
+          </button>
+        </div>
+      )}
+
       {/* Banner Notice */}
       {bannerMessage && (
         <div
+          role={bannerMessage.type === 'error' ? 'alert' : 'status'}
           className={`p-3 rounded text-xs flex items-center justify-between border ${
-            bannerMessage.type === 'warn'
+            bannerMessage.type === 'error'
+              ? 'bg-negative-soft/70 border-negative/20 text-negative'
+              : bannerMessage.type === 'warn'
               ? 'bg-warning-soft/70 border-warning/20 text-warning'
               : bannerMessage.type === 'info'
               ? 'bg-brand-soft/70 border-brand/20 text-brand'
@@ -372,9 +460,9 @@ export const AlertsDashboardPage: React.FC<AlertsDashboardPageProps> = ({ portfo
           }`}
         >
           <span>Active Limit Breaches</span>
-          {(breachSummary?.total_active_breaches || 0) > 0 && (
+          {activeBreachCount > 0 && (
             <span className="px-1.5 py-0.2 bg-negative-soft text-negative rounded-full text-[10px] font-sans">
-              {breachSummary?.total_active_breaches}
+              {activeBreachCount}
             </span>
           )}
         </button>
@@ -388,9 +476,9 @@ export const AlertsDashboardPage: React.FC<AlertsDashboardPageProps> = ({ portfo
           }`}
         >
           <span>Alerts Feed</span>
-          {(alertSummary?.unacknowledged_alerts || 0) > 0 && (
+          {unacknowledgedAlertCount > 0 && (
             <span className="px-1.5 py-0.2 bg-warning-soft text-warning rounded-full text-[10px] font-sans">
-              {alertSummary?.unacknowledged_alerts}
+              {unacknowledgedAlertCount}
             </span>
           )}
         </button>
@@ -438,7 +526,7 @@ export const AlertsDashboardPage: React.FC<AlertsDashboardPageProps> = ({ portfo
           <RecentAlertFeed
             alerts={alertFeed}
             loading={loading}
-            selectedAlertId={selectedAlertDetail?.alert_id}
+            selectedAlertId={selectedAlertId}
             onSelectAlert={handleSelectAlert}
             onQuickAcknowledge={(alertId) => handleAcknowledgeAlert(alertId)}
           />

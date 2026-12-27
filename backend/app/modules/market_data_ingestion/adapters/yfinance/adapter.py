@@ -166,45 +166,46 @@ class YFinanceMarketDataAdapter:
                 "SPY": "SPDR S&P 500 ETF",
                 "QQQ": "Invesco QQQ Trust",
             }
+            def _format_price(sym: str, val: float) -> str:
+                if sym.startswith("^"):
+                    return f"{val:,.2f}"
+                if sym.endswith((".NS", ".BO")):
+                    return f"₹{val:,.2f}"
+                return f"${val:,.2f}"
+
             results = []
+            seen: set[str] = set()
+            tickers_map: Dict[str, Any] = {}
             try:
                 tickers_obj = yf.Tickers(" ".join(target_symbols))
-                for sym in target_symbols:
-                    ticker = tickers_obj.tickers.get(sym) or yf.Ticker(sym)
+                tickers_map = getattr(tickers_obj, "tickers", {}) or {}
+            except Exception:
+                tickers_map = {}
+
+            for sym in target_symbols:
+                if not sym or sym in seen:
+                    continue
+                seen.add(sym)
+                try:
+                    ticker = tickers_map.get(sym) or yf.Ticker(sym)
                     fi = ticker.fast_info
                     price = float(getattr(fi, "last_price", 0.0) or 0.0)
+                    if price <= 0.0:
+                        continue
                     prev_close = float(getattr(fi, "previous_close", price) or price)
                     change_pct = ((price - prev_close) / prev_close * 100.0) if prev_close > 0 else 0.0
-                    
+
                     results.append({
                         "symbol": sym,
                         "name": name_map.get(sym, sym),
-                        "price": f"${price:,.2f}",
+                        "price": _format_price(sym, price),
                         "raw_price": round(price, 2),
                         "change": f"{change_pct:+.2f}%",
                         "raw_change_pct": round(change_pct, 2),
                         "up": change_pct >= 0.0,
                     })
-            except Exception:
-                # Fallback to individual quote fetch if batch fails
-                for sym in target_symbols:
-                    try:
-                        t = yf.Ticker(sym)
-                        fi = t.fast_info
-                        p = float(getattr(fi, "last_price", 0.0) or 0.0)
-                        pc = float(getattr(fi, "previous_close", p) or p)
-                        chg = ((p - pc) / pc * 100.0) if pc > 0 else 0.0
-                        results.append({
-                            "symbol": sym,
-                            "name": name_map.get(sym, sym),
-                            "price": f"${p:,.2f}",
-                            "raw_price": round(p, 2),
-                            "change": f"{chg:+.2f}%",
-                            "raw_change_pct": round(chg, 2),
-                            "up": chg >= 0.0,
-                        })
-                    except Exception:
-                        pass
+                except Exception:
+                    continue
             return results
 
         return await asyncio.to_thread(_fetch_all)

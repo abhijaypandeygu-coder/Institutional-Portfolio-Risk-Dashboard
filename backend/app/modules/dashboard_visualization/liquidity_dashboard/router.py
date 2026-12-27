@@ -81,7 +81,7 @@ async def get_latest_market_quote(
 
 @router.get("/stock-history")
 async def stock_price_history(
-    symbol: str = Query(..., min_length=1, max_length=24, pattern=r"^[A-Za-z0-9][A-Za-z0-9.\-^=]{0,23}$"),
+    symbol: str = Query(..., min_length=1, max_length=24, pattern=r"^[A-Za-z0-9^][A-Za-z0-9.\-^=]{0,23}$"),
 ):
     """One month of adjusted daily closes for the exact requested symbol."""
     from backend.app.modules.market_data_ingestion.adapters.yfinance.stock_history import get_stock_history
@@ -116,7 +116,7 @@ async def get_live_market_watch(
 @router.get("/benchmark-history")
 async def get_dated_benchmark_history(
     symbol: str = Query("SPY", min_length=1, max_length=24, pattern=r"^[A-Za-z0-9^][A-Za-z0-9.\-^=]{0,23}$"),
-    range: str = Query("1Y", pattern=r"^(1D|1W|1M|3M|6M|1Y|All)$"),
+    range: str = Query("1Y", pattern=r"^(?i:1D|1W|1M|3M|6M|1Y|ALL)$"),
 ):
     from backend.app.modules.market_data_ingestion.adapters.yfinance.benchmark_history import benchmark_history
     return await benchmark_history(symbol.upper(), range.upper())
@@ -124,8 +124,8 @@ async def get_dated_benchmark_history(
 
 @router.get("/benchmark-performance")
 async def get_benchmark_performance(
-    range: str = Query("1Y", description="Time horizon: 1D, 1W, 1M, 3M, 6M, 1Y, All"),
-    nav: float = Query(1000000.0, description="Current portfolio NAV to scale against"),
+    range: str = Query("1Y", pattern=r"^(?i:1D|1W|1M|3M|6M|1Y|ALL)$", description="Time horizon: 1D, 1W, 1M, 3M, 6M, 1Y, All"),
+    nav: float = Query(1000000.0, gt=0, description="Current portfolio NAV to scale against"),
 ):
     """
     Returns real benchmark price trajectory (SPY) scaled to the portfolio's active NAV.

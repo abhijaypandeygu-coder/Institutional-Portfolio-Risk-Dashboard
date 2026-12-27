@@ -30,46 +30,26 @@ export class ErrorBoundary extends Component<Props, State> {
   public render() {
     if (this.state.hasError) {
       return (
-        <div style={{
-          padding: '24px',
-          margin: '16px',
-          backgroundColor: '#450a0a',
-          border: '1px solid #dc2626',
-          borderRadius: '8px',
-          color: '#fecaca',
-          fontFamily: 'monospace'
-        }}>
-          <h2 style={{ fontSize: '18px', fontWeight: 'bold', color: '#f87171', marginBottom: '8px' }}>
+        <div
+          role="alert"
+          className="m-4 rounded-xl border border-negative/30 bg-negative-soft p-6 text-ink shadow-sm"
+        >
+          <h2 className="mb-2 text-lg font-bold text-negative">
             {this.props.fallbackTitle || 'Component Error'}
           </h2>
-          <p style={{ fontSize: '14px', marginBottom: '12px' }}>
-            <strong>Error:</strong> {this.state.error?.message}
+          <p className="mb-3 text-sm text-secondary">
+            <strong>Error:</strong> {this.state.error?.message || 'An unexpected rendering error occurred.'}
           </p>
-          <pre style={{
-            fontSize: '12px',
-            backgroundColor: '#1c1917',
-            padding: '12px',
-            borderRadius: '6px',
-            overflowX: 'auto',
-            whiteSpace: 'pre-wrap',
-            color: '#fca5a5'
-          }}>
-            {this.state.error?.stack}
-            {'\n\nComponent Stack:\n'}
-            {this.state.errorInfo?.componentStack}
-          </pre>
+          {import.meta.env.DEV && (this.state.error?.stack || this.state.errorInfo?.componentStack) && (
+            <pre className="overflow-x-auto whitespace-pre-wrap rounded-lg border border-line bg-surface p-3 text-xs text-secondary">
+              {this.state.error?.stack}
+              {this.state.errorInfo?.componentStack ? `\n\nComponent Stack:\n${this.state.errorInfo.componentStack}` : ''}
+            </pre>
+          )}
           <button
+            type="button"
             onClick={() => this.setState({ hasError: false, error: null, errorInfo: null })}
-            style={{
-              marginTop: '16px',
-              padding: '6px 14px',
-              backgroundColor: '#b91c1c',
-              color: 'white',
-              border: 'none',
-              borderRadius: '4px',
-              cursor: 'pointer',
-              fontWeight: 'bold'
-            }}
+            className="mt-4 rounded-lg bg-negative px-3.5 py-1.5 text-xs font-semibold text-white hover:opacity-90 transition-opacity"
           >
             Retry Component
           </button>

@@ -1,5 +1,5 @@
 import { ModalSurface } from './ModalSurface';
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { X, Download, FileSpreadsheet, FileText, Check, Loader2, ShieldAlert, Calendar } from 'lucide-react';
 
 interface ExportModalProps {
@@ -71,6 +71,19 @@ export const ExportModal: React.FC<ExportModalProps> = ({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successInfo, setSuccessInfo] = useState<{ code: string; count: number } | null>(null);
 
+  useEffect(() => {
+    if (selectedPortfolio) {
+      setTargetPortfolio(selectedPortfolio);
+    }
+  }, [selectedPortfolio, isOpen]);
+
+  useEffect(() => {
+    if (isOpen) {
+      setErrorMsg(null);
+      setSuccessInfo(null);
+    }
+  }, [isOpen]);
+
   if (!isOpen) return null;
 
   const currentDataset = DATASETS.find((d) => d.id === selectedDataset) || DATASETS[0];
@@ -106,7 +119,13 @@ export const ExportModal: React.FC<ExportModalProps> = ({
 
       if (!res.ok) {
         const errData = await res.json().catch(() => ({}));
-        throw new Error(errData?.error?.message || `Export failed with status ${res.status}`);
+        const detailMsg =
+          typeof errData?.detail === 'string'
+            ? errData.detail
+            : Array.isArray(errData?.detail) && errData.detail.length > 0
+            ? errData.detail.map((d: any) => d?.msg || String(d)).join('; ')
+            : undefined;
+        throw new Error(errData?.error?.message || detailMsg || `Export failed with status ${res.status}`);
       }
 
       const jobData = await res.json();
@@ -319,7 +338,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
             >
               {isExporting ? (
                 <>
-                  <Loader2 className="size-3.5 " />
+                  <Loader2 className="size-3.5 animate-spin" />
                   <span>Processing...</span>
                 </>
               ) : (

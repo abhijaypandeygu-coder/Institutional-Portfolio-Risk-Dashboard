@@ -25,15 +25,15 @@ export function StockSparkline({ symbol }: { symbol: string }) {
   });
   const loading=!data&&refresh.running;
   const points = data?.points || [];
-  if (loading) return <span role="status" className="mt-4 flex h-20 items-center text-xs text-muted">Loading price history…</span>;
-  if (data?.status !== 'available' || points.length < 2) return <span className="mt-4 flex h-20 items-center text-xs text-muted">Price history unavailable</span>;
+  if (loading) return <span role="status" className="flex h-16 items-center text-xs text-muted">Loading price history…</span>;
+  if (data?.status !== 'available' || points.length < 2) return <span className="flex h-16 items-center text-xs text-muted">Price history unavailable</span>;
   const min = Math.min(...points.map(p => p.close)), max = Math.max(...points.map(p => p.close));
   const change = (points[points.length - 1].close / points[0].close - 1) * 100;
   const positive = change >= 0;
   const label = `${symbol}: ${change >= 0 ? '+' : ''}${change.toFixed(2)}% over one month of adjusted daily closes. ${points[0].timestamp.slice(0, 10)} to ${points[points.length - 1].timestamp.slice(0, 10)}. Source: Yahoo Finance.`;
-  return <span className="mt-4 block">
-    <span className="mb-2 flex items-center justify-between gap-2 text-xs"><span className="text-muted">Stock price · 1M</span><span className={cn('tabular-nums', positive ? 'text-positive' : 'text-negative')}>{positive ? '+' : ''}{change.toFixed(2)}%</span></span>
-    <svg role="img" aria-label={label} viewBox="0 0 240 52" className="h-12 w-full" preserveAspectRatio="none"><title>{label}</title><line x1="2" x2="238" y1="49" y2="49" stroke="#e5e5ea" /><polyline fill="none" stroke={positive ? '#18743b' : '#b4232c'} strokeWidth="1.8" vectorEffect="non-scaling-stroke" strokeLinejoin="round" points={points.map((p, i) => `${2 + i / (points.length - 1) * 236},${max === min ? 26 : 47 - (p.close - min) / (max - min) * 42}`).join(' ')} /></svg>
+  return <span className="block min-w-[110px]">
+    <span className="mb-1.5 flex items-center justify-between gap-2 text-xs"><span className="text-muted">Stock price · 1M</span><span className={cn('tabular-nums', positive ? 'text-positive' : 'text-negative')}>{positive ? '+' : ''}{change.toFixed(2)}%</span></span>
+    <svg role="img" aria-label={label} viewBox="0 0 240 52" className="h-12 w-full min-w-[110px]" preserveAspectRatio="none"><title>{label}</title><line x1="2" x2="238" y1="49" y2="49" stroke="#e5e5ea" /><polyline fill="none" stroke={positive ? '#18743b' : '#b4232c'} strokeWidth="1.8" vectorEffect="non-scaling-stroke" strokeLinejoin="round" points={points.map((p, i) => `${2 + i / (points.length - 1) * 236},${max === min ? 26 : 47 - (p.close - min) / (max - min) * 42}`).join(' ')} /></svg>
     <span title={refresh.error||'Provider historical bars, automatically checked; not a tick feed.'} className="mt-1 block text-xs text-muted">Daily bar · {points[points.length - 1]?.timestamp.slice(0, 10)} · {refresh.error?'refresh failed':refresh.lastChecked?`checked ${new Date(refresh.lastChecked).toLocaleTimeString()}`:'checking…'}</span>
   </span>;
 }

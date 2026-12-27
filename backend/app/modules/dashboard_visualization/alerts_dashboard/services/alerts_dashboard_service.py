@@ -193,6 +193,10 @@ class AlertsDashboardService:
                     BreachEpisode.episode_status == status.upper(),
                 )
             )
+        else:
+            stmt = stmt.where(
+                ~BreachEpisode.episode_status.in_(["RECOVERED", "CLOSED"])
+            )
         if assigned_to:
             stmt = stmt.where(RiskBreachWorkflow.current_owner_user_id == assigned_to)
         if detected_from:
@@ -588,6 +592,12 @@ class AlertsDashboardService:
 
     async def get_alert_history(self, alert_id: str) -> AlertHistoryResponse:
         """Retrieves chronological immutable timeline of events for an alert."""
+        al_stmt = select(AlertEvent.title).where(AlertEvent.id == alert_id)
+        al_res = await self.db.execute(al_stmt)
+        title = al_res.scalar_one_or_none()
+        if title is None:
+            raise HTTPException(status_code=404, detail=f"Alert {alert_id} not found")
+
         stmt = (
             select(AlertLifecycleEvent)
             .where(AlertLifecycleEvent.alert_id == alert_id)
@@ -609,11 +619,6 @@ class AlertsDashboardService:
                     details={"note": e.action_note} if e.action_note else {},
                 )
             )
-
-        # Lookup alert title
-        al_stmt = select(AlertEvent.title).where(AlertEvent.id == alert_id)
-        al_res = await self.db.execute(al_stmt)
-        title = al_res.scalar_one_or_none() or f"Alert {alert_id}"
 
         return AlertHistoryResponse(
             alert_id=alert_id,

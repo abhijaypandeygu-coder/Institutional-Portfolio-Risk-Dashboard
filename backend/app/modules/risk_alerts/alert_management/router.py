@@ -95,7 +95,10 @@ async def get_workflow_state(
     db: AsyncSession = Depends(get_db),
 ):
     service = AlertManagementService(db)
-    return await service.get_workflow_state(alert_id)
+    try:
+        return await service.get_workflow_state(alert_id)
+    except LookupError as e:
+        raise HTTPException(status_code=404, detail=str(e))
 
 
 @router.get("/alerts/{alert_id}/workflow/timeline", response_model=List[AlertWorkflowEventResponse])

@@ -56,12 +56,16 @@ CATALOG = {
 }
 
 
-# Pre-populate verified active providers so status displays LIVE_VERIFIED_ACTIVE immediately
-_VERIFIED_PROVIDERS: set[str] = {'alpha_vantage', 'sec_edgar', 'fred', 'fmp', 'upstox', 'upstox_news'}
+# Populated only after a live provider call succeeds; cleared on auth/entitlement failure
+_VERIFIED_PROVIDERS: set[str] = set()
 
 
 def mark_provider_verified(provider: str):
     _VERIFIED_PROVIDERS.add(provider)
+
+
+def mark_provider_unverified(provider: str):
+    _VERIFIED_PROVIDERS.discard(provider)
 
 
 def provider_status(config=settings):
@@ -216,7 +220,7 @@ class ExternalDataService:
             await asyncio.sleep(max(0, 0.25 - (time.monotonic() - type(self)._last_request)))
             type(self)._last_request = time.monotonic()
             try:
-                async with httpx.AsyncClient(timeout=20, transport=self.transport, verify=False, follow_redirects=False) as client:
+                async with httpx.AsyncClient(timeout=20, transport=self.transport, verify=True, follow_redirects=False) as client:
                     req_kwargs = {'headers': headers}
                     if http_method == 'PUT':
                         req_kwargs['json'] = query
@@ -226,6 +230,7 @@ class ExternalDataService:
                         if response.status_code == 429:
                             raise ProviderError('PROVIDER_RATE_LIMIT', 429)
                         if response.status_code in (401, 403):
+                            mark_provider_unverified(provider)
                             raise ProviderError('PROVIDER_CREDENTIAL_OR_ENTITLEMENT_DENIED', 503)
                         if response.status_code != 200:
                             raise ProviderError('PROVIDER_HTTP_ERROR')

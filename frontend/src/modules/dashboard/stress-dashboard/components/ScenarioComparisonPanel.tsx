@@ -74,7 +74,7 @@ export const ScenarioComparisonPanel: React.FC<ScenarioComparisonPanelProps> = (
               <th className="py-2.5 px-3 text-center">Action</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-800/60 font-sans">
+          <tbody className="divide-y divide-line font-sans">
             {scenarios.map((scen) => {
               const pnl = Number(scen.stressed_pnl) || 0;
               const isLoss = pnl < 0;
@@ -138,6 +138,7 @@ export const ScenarioComparisonPanel: React.FC<ScenarioComparisonPanelProps> = (
                   <td className="py-2.5 px-3 text-center font-sans">
                     {onSelectScenario && (
                       <button
+                        type="button"
                         onClick={() => onSelectScenario(scen.calculation_id)}
                         className="px-2 py-1 text-[11px] font-medium text-brand hover:text-brand hover:bg-brand-hover-soft/60 rounded border border-brand/20 transition"
                       >

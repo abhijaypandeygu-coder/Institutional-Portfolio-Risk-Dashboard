@@ -56,7 +56,7 @@ export function monthly(rows:Observation[]) {
 }
 export function recovery(rows:Observation[]) {
   let peak=rows[0],start:Observation|null=null,worst=0,maxDays=0; const episodes:{start:number;end:number|null;days:number}[]=[];
-  rows.forEach(p=>{ if(!peak||p.value>=peak.value){if(start){const days=(p.time-start.time)/86400000;episodes.push({start:start.time,end:p.time,days});maxDays=Math.max(maxDays,days);start=null;}peak=p;}else{if(!start)start=peak;worst=Math.min(worst,p.value/peak.value-1);} });
+  rows.forEach(p=>{ if(!peak||p.value>=peak.value){if(start){const days=(p.time-start.time)/86400000;episodes.push({start:start.time,end:p.time,days});maxDays=Math.max(maxDays,days);start=null;}peak=p;}else{if(!start)start=peak;if(peak.value>0)worst=Math.min(worst,p.value/peak.value-1);} });
   if(start&&rows.length){const s=start as Observation,days=(rows[rows.length-1].time-s.time)/86400000;episodes.push({start:s.time,end:null,days});maxDays=Math.max(maxDays,days);}
   return {episodes,worst,maxDays};
 }

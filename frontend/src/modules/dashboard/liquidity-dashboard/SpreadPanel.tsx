@@ -75,6 +75,7 @@ export const SpreadPanel: React.FC<SpreadPanelProps> = ({
           <div className="inline-flex rounded-md shadow-sm border border-line-strong bg-canvas p-0.5">
             {(['BPS', 'RELATIVE', 'ABSOLUTE'] as const).map((u) => (
               <button
+                type="button"
                 key={u}
                 onClick={() => onUnitChange(u)}
                 className={`px-2.5 py-1 text-xs font-medium rounded ${spreadUnit === u

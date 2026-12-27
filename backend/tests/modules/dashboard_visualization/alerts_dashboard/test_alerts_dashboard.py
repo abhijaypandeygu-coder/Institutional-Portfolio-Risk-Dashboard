@@ -15,7 +15,7 @@ from decimal import Decimal
 import pytest
 from httpx import AsyncClient, ASGITransport
 
-from backend.app.core.database import AsyncSessionLocal
+from backend.app.core.database import AsyncSessionLocal, init_db
 from backend.app.main import app
 
 # Models
@@ -53,6 +53,12 @@ from backend.app.modules.dashboard_visualization.alerts_dashboard.schemas.alerts
 
 def utc_now() -> datetime:
     return datetime.now(timezone.utc)
+
+
+@pytest.fixture(autouse=True)
+async def setup_test_db():
+    await init_db()
+    yield
 
 
 @pytest.mark.asyncio

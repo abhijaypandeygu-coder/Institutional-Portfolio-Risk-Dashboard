@@ -572,10 +572,31 @@ class LiquidityDashboardService:
         if not score_snap:
             # Dynamically derive empirical liquidity subscores from market data or live quote
             quote = await self.get_current_quote(instrument_id)
+            has_quote = bool(
+                quote
+                and (quote.spread_bps is not None or quote.mid_price is not None)
+                and getattr(quote, "quote_condition", None) != "UNAVAILABLE"
+            )
+            volume_info = await volume_context(
+                self.db, instrument_id, symbol, (quote.currency if quote else None) or native_currency(symbol)
+            )
+            if not has_quote and not volume_info.get("observation_count"):
+                return InstrumentLiquidityScore(
+                    instrument_id=instrument_id,
+                    symbol=symbol,
+                    composite_score=Decimal("0.0"),
+                    liquidity_bucket="UNAVAILABLE",
+                    components=[],
+                    adv_shares_20d=None,
+                    adtv_usd_20d=None,
+                    turnover_ratio=None,
+                    data_quality_coverage=Decimal("0"),
+                    calculated_at=utc_now(),
+                )
+
             spread_bps_float = float(quote.spread_bps) if quote and quote.spread_bps is not None else 25.0
             _price_float = float(quote.mid_price) if quote and quote.mid_price is not None else 150.0
 
-            volume_info = await volume_context(self.db, instrument_id, symbol, quote.currency or native_currency(symbol))
             adv_float = float(volume_info['adv_shares'] or 0)
             adtv_float = float(volume_info['adtv_native'] or 0)
 

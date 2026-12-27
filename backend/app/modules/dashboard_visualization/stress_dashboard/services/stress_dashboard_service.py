@@ -235,14 +235,10 @@ class StressDashboardService:
                 created_at=to_utc(mc.created_at) or utc_now(),
             )
 
-        # Fallback placeholder
-        return ScenarioDefinitionDetail(
-            scenario_id=scenario_id,
-            scenario_code=scenario_id,
-            scenario_name=f"Scenario {scenario_id}",
-            category="HYPOTHETICAL",
-            description="Hypothetical Market Stress Scenario",
-            created_at=utc_now(),
+        from fastapi import HTTPException
+        raise HTTPException(
+            status_code=404,
+            detail=f"Stress scenario '{scenario_id}' not found.",
         )
 
     # ---------------------------------------------------------------------------
@@ -378,6 +374,13 @@ class StressDashboardService:
         mc_run_res = await self.db.execute(mc_run_stmt)
         mc_run = mc_run_res.scalar_one_or_none()
 
+        if mc_run is None:
+            from fastapi import HTTPException
+            raise HTTPException(
+                status_code=404,
+                detail=f"Monte Carlo distribution '{calculation_id}' not found.",
+            )
+
         if mc_run:
             definition = await self.get_scenario_definition(mc_run.scenario_id)
 
@@ -497,6 +500,13 @@ class StressDashboardService:
         mc_run_stmt = select(MonteCarloSimulationRun).where(MonteCarloSimulationRun.id == calculation_id)
         mc_run_res = await self.db.execute(mc_run_stmt)
         mc_run = mc_run_res.scalar_one_or_none()
+
+        if mc_run is None:
+            from fastapi import HTTPException
+            raise HTTPException(
+                status_code=404,
+                detail=f"Monte Carlo distribution '{calculation_id}' not found.",
+            )
 
         sum_stmt = select(MonteCarloSimulationSummary).where(MonteCarloSimulationSummary.run_id == calculation_id)
         sum_res = await self.db.execute(sum_stmt)
@@ -1289,9 +1299,14 @@ class StressDashboardService:
         step_vol = p_vol / math.sqrt(steps_per_year)
         step_inflation = (1.0 + inflation_rate) ** (1.0 / steps_per_year) - 1.0
 
-        # Run 2,000 multi-step Monte Carlo trajectories
-        n_mc = 2000
-        rng = np.random.default_rng(seed=42)
+        portfolio_id = str(config.get("portfolio_id") or "PORT_CUSTOM")
+        raw_n_mc = config.get("num_simulations")
+        n_mc = max(100, min(10000, int(raw_n_mc))) if raw_n_mc is not None else 2000
+        raw_seed = config.get("random_seed")
+        random_seed = int(raw_seed) if raw_seed is not None else 42
+
+        # Run multi-step Monte Carlo trajectories
+        rng = np.random.default_rng(seed=random_seed)
         sim_trajectories = np.empty((n_mc, years + 1), dtype=np.float64)
         sim_trajectories[:, 0] = initial_amount
 
@@ -1547,7 +1562,7 @@ class StressDashboardService:
             simulation_id=f"PV_SIM_{uuid.uuid4().hex[:8]}",
             scenario_id="SCEN_PORTFOLIO_VISUALIZER",
             calculation_id=f"CALC_PV_{uuid.uuid4().hex[:8]}",
-            portfolio_id="PORT_CUSTOM",
+            portfolio_id=portfolio_id,
             scenario_name=f"Portfolio Visualizer ({years}Y Simulation)",
             horizon_days=years * 252,
             n_paths=n_mc,
@@ -1574,7 +1589,7 @@ class StressDashboardService:
             cvar_99_loss=Decimal(str(round(cvar99, 2))),
             generator_algorithm="PCG64_BOOTSTRAP",
             matrix_was_repaired=False,
-            random_seed=42,
+            random_seed=random_seed,
             histogram_bins=hist_bins,
             simulation_paths=display_paths,
             benchmark_path=benchmark_path,

@@ -35,8 +35,9 @@ export class RealtimeClient {
   private streamSequences: Map<string, number> = new Map();
   private pingIntervalId: any = null;
 
-  constructor(url: string = `ws://${window.location.host}/api/v1/ws`) {
-    this.url = url;
+  constructor(url?: string) {
+    const protocol = typeof window !== 'undefined' && window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+    this.url = url ?? `${protocol}//${window.location.host}/api/v1/ws`;
   }
 
   public connect(token?: string) {

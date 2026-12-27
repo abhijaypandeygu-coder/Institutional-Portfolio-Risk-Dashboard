@@ -28,6 +28,7 @@ export const ExposureOverviewSection: React.FC<ExposureOverviewSectionProps> = (
           </span>
           {onNavigateDetail && (
             <button
+              type="button"
               onClick={() => onNavigateDetail('exposures')}
               className="text-xs font-medium text-brand hover:text-brand"
             >

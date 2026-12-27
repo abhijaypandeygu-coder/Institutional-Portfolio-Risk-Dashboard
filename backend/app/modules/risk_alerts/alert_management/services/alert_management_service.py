@@ -590,6 +590,12 @@ class AlertManagementService:
 
     # ------------------ Query Services ------------------
     async def get_workflow_state(self, alert_id: str) -> AlertWorkflowState:
+        state = await self.repo.get_workflow_state(alert_id)
+        if state is not None:
+            return state
+        master = await self.repo.get_master_alert(alert_id)
+        if master is None:
+            raise LookupError(f"Alert {alert_id} not found")
         return await self.repo.create_or_init_workflow_state(alert_id)
 
     async def get_workflow_timeline(self, alert_id: str) -> List[AlertWorkflowEvent]:

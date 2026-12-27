@@ -25,13 +25,13 @@ export const ActiveBreachTable: React.FC<ActiveBreachTableProps> = ({
         );
       case 'CRITICAL':
         return (
-          <span className="px-2 py-0.5 text-xs font-bold rounded bg-orange-950 text-orange-300 border border-orange-700">
+          <span className="px-2 py-0.5 text-xs font-bold rounded bg-orange-100 text-orange-800 border border-orange-300">
             CRITICAL
           </span>
         );
       case 'WARNING':
         return (
-          <span className="px-2 py-0.5 text-xs font-semibold rounded bg-yellow-950/80 text-yellow-300 border border-yellow-700/80">
+          <span className="px-2 py-0.5 text-xs font-semibold rounded bg-warning-soft text-warning border border-warning/25">
             WARNING
           </span>
         );
@@ -106,7 +106,7 @@ export const ActiveBreachTable: React.FC<ActiveBreachTableProps> = ({
               <th className="py-2.5 px-3 text-right">Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-800/80 text-secondary">
+          <tbody className="divide-y divide-line text-secondary">
             {breaches.map((b) => {
               const ruleName = b.rule_name || b.risk_limit_id || b.risk_metric || 'Limit Breach';
               const ruleCategory = b.rule_category || b.breach_type || 'RISK';
@@ -134,8 +134,16 @@ export const ActiveBreachTable: React.FC<ActiveBreachTableProps> = ({
               return (
                 <tr
                   key={b.breach_id}
-                  className="hover:bg-subtle/50 transition cursor-pointer"
+                  tabIndex={0}
+                  role="button"
+                  className="hover:bg-subtle/50 focus-visible:outline-2 focus-visible:outline-brand transition cursor-pointer"
                   onClick={() => onSelectBreach(b)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      onSelectBreach(b);
+                    }
+                  }}
                 >
                   <td className="py-2.5 px-3 whitespace-nowrap">{getSeverityBadge(b.severity)}</td>
                   <td className="py-2.5 px-3 font-medium text-ink">
@@ -160,7 +168,7 @@ export const ActiveBreachTable: React.FC<ActiveBreachTableProps> = ({
                         utilPct >= 100
                           ? 'text-negative'
                           : utilPct >= 85
-                          ? 'text-yellow-400'
+                          ? 'text-warning'
                           : 'text-secondary'
                       }
                     >

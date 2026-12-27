@@ -48,8 +48,17 @@ export const AlertDetailDrawer: React.FC<AlertDetailDrawerProps> = ({
   const thresholdVal = alert.threshold_value ?? a.threshold_value ?? null;
   const unit = alert.unit || alert.metric_unit || a.unit || '';
   const evidence = alert.evidence_payload || {};
-  const resolutionNotes = alert.resolution_notes || null;
-  const hasLinkedBreach = alert.has_linked_breach || a.has_linked_breach || Boolean(a.related_breach_id);
+  const resolutionNotes = alert.resolution_notes || a.resolution_notes || null;
+  const resolvedAt = alert.resolved_at || a.resolved_at || null;
+  const isAcknowledged = Boolean(
+    alert.is_acknowledged ||
+    a.is_acknowledged ||
+    a.acknowledged_by ||
+    alert.acknowledged_by ||
+    a.acknowledged_at ||
+    alert.acknowledged_at
+  );
+  const hasLinkedBreach = Boolean(alert.has_linked_breach || a.has_linked_breach || a.related_breach_id || alert.linked_breach_id);
   const linkedBreachId = alert.linked_breach_id || a.linked_breach_id || a.related_breach_id || null;
   const breachWarningNotice = alert.breach_warning_notice || (hasLinkedBreach ? `Associated limit breach event ${linkedBreachId}` : null);
 
@@ -191,10 +200,10 @@ export const AlertDetailDrawer: React.FC<AlertDetailDrawerProps> = ({
               Resolution Rationale
             </h4>
             <div className="p-3 bg-positive-soft/30 rounded border border-positive/20 text-positive font-sans">
-              {alert.resolution_notes}
-              {alert.resolved_at && (
+              {resolutionNotes}
+              {resolvedAt && (
                 <div className="text-[10px] text-muted mt-1">
-                  Resolved at: {new Date(alert.resolved_at).toLocaleString()}
+                  Resolved at: {new Date(resolvedAt).toLocaleString()}
                 </div>
               )}
             </div>
@@ -213,11 +222,11 @@ export const AlertDetailDrawer: React.FC<AlertDetailDrawerProps> = ({
       {/* Footer Actions */}
       <div className="p-3 border-t border-line bg-canvas flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          {!alert.is_acknowledged && (
+          {!isAcknowledged && (
             <button
               type="button"
               onClick={() => setActiveModal('ack')}
-              className="px-3 py-1.5 rounded bg-amber-600 hover:bg-amber-500 text-ink font-semibold text-xs transition"
+              className="px-3 py-1.5 rounded bg-amber-600 hover:bg-amber-700 text-white font-semibold text-xs transition"
             >
               Acknowledge
             </button>
@@ -232,7 +241,7 @@ export const AlertDetailDrawer: React.FC<AlertDetailDrawerProps> = ({
         </div>
 
         <div className="flex items-center gap-2">
-          {alert.status === 'CLOSED' || alert.status === 'RESOLVED' ? (
+          {status === 'CLOSED' || status === 'RESOLVED' ? (
             <button
               type="button"
               onClick={() => setActiveModal('reopen')}
@@ -244,7 +253,7 @@ export const AlertDetailDrawer: React.FC<AlertDetailDrawerProps> = ({
             <button
               type="button"
               onClick={() => setActiveModal('close')}
-              className="px-3 py-1.5 rounded bg-emerald-700 hover:bg-brand-hover text-white font-semibold text-xs transition"
+              className="px-3 py-1.5 rounded bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-xs transition"
             >
               Close Alert
             </button>
@@ -257,7 +266,7 @@ export const AlertDetailDrawer: React.FC<AlertDetailDrawerProps> = ({
         isOpen={activeModal === 'ack'}
         title="Acknowledge Alert"
         confirmLabel="Confirm Acknowledgement"
-        confirmColorClass="bg-amber-600 hover:bg-amber-500"
+        confirmColorClass="bg-amber-600 hover:bg-amber-700 text-white"
         onClose={() => setActiveModal(null)}
         onConfirm={handleAction}
         loading={modalLoading}
@@ -267,7 +276,7 @@ export const AlertDetailDrawer: React.FC<AlertDetailDrawerProps> = ({
         isOpen={activeModal === 'assign'}
         title="Assign Alert"
         confirmLabel="Assign Alert"
-        confirmColorClass="bg-brand hover:bg-brand-hover"
+        confirmColorClass="bg-brand hover:bg-brand-hover text-white"
         requiresAssignee
         onClose={() => setActiveModal(null)}
         onConfirm={handleAction}
@@ -278,10 +287,10 @@ export const AlertDetailDrawer: React.FC<AlertDetailDrawerProps> = ({
         isOpen={activeModal === 'close'}
         title="Close Alert"
         confirmLabel="Close Alert with Rationale"
-        confirmColorClass="bg-brand hover:bg-brand-hover"
+        confirmColorClass="bg-brand hover:bg-brand-hover text-white"
         requiresRationale
         warningNotice={
-          alert.has_linked_breach
+          hasLinkedBreach
             ? 'This alert is linked to an active M11 Risk Limit Breach. Closing this alert will NOT resolve, cure, or dismiss the underlying breach in the Risk Limits & Escalation system.'
             : undefined
         }
@@ -294,7 +303,7 @@ export const AlertDetailDrawer: React.FC<AlertDetailDrawerProps> = ({
         isOpen={activeModal === 'reopen'}
         title="Reopen Alert"
         confirmLabel="Reopen Alert"
-        confirmColorClass="bg-hover hover:bg-line-strong"
+        confirmColorClass="bg-hover hover:bg-line-strong text-ink"
         onClose={() => setActiveModal(null)}
         onConfirm={handleAction}
         loading={modalLoading}

@@ -93,6 +93,7 @@ export const PortfolioOverviewPage: React.FC<PortfolioOverviewPageProps> = ({
         <p className="text-xs mt-1">{error}</p>
         <div className="mt-3 flex gap-2">
           <button
+            type="button"
             onClick={() => fetchOverview(activePortfolioId)}
             className="px-3 py-1 bg-rose-600 text-white rounded text-xs hover:bg-rose-700"
           >
